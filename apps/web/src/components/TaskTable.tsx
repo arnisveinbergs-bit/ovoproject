@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useTranslation } from 'react-i18next';
 import { commitDuration, commitFinish, commitName, commitPercent, commitPredecessors, commitStart, deleteSelected, indentSelected, insertTaskAbove, outdentSelected } from '@/app/actions';
 import { predecessorTexts, resourceTexts } from '@/app/predecessors';
-import { selectOnly, selectRange, selectToggle, session, setUi, useSession, useUi } from '@/app/store';
+import { getUi, selectOnly, selectRange, selectToggle, session, setUi, useSession, useUi } from '@/app/store';
 import { currentLocale } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { RowContextMenu, type RowMenuState } from './RowContextMenu';
@@ -174,7 +174,8 @@ export const TaskTable = ({ rows, scrollTop, onScrollTop, onOpenTask }: TaskTabl
   }, [editing, doc, ctx]);
 
   const moveSelection = (delta: number, extend: boolean) => {
-    const next = Math.min(rows.length - 1, Math.max(0, (selectedIndex < 0 ? 0 : selectedIndex) + delta));
+    const fromIndex = rows.findIndex((r) => r.uid === getUi().selectedUid);
+    const next = Math.min(rows.length - 1, Math.max(0, (fromIndex < 0 ? 0 : fromIndex) + delta));
     const row = rows[next];
     if (!row) return;
     if (extend) selectRange(row.uid, visibleUids);
@@ -184,7 +185,10 @@ export const TaskTable = ({ rows, scrollTop, onScrollTop, onOpenTask }: TaskTabl
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (editing) return;
-    const current = selectedIndex >= 0 ? rows[selectedIndex] : undefined;
+    // Read the selection from the store, not the render closure: a click and a key press can
+    // arrive before React has re-rendered.
+    const liveIndex = rows.findIndex((r) => r.uid === getUi().selectedUid);
+    const current = liveIndex >= 0 ? rows[liveIndex] : undefined;
     const colIndex = COLUMNS.findIndex((c) => c.key === column);
     const alt = e.altKey && e.shiftKey;
     switch (e.key) {
@@ -300,7 +304,11 @@ export const TaskTable = ({ rows, scrollTop, onScrollTop, onOpenTask }: TaskTabl
           const rowEl = (e.target as HTMLElement).closest<HTMLElement>('[data-uid]');
           if (!rowEl) return;
           const task = rows.find((r) => r.uid === Number(rowEl.dataset.uid));
-          if (task && !(editing && editing.uid === task.uid)) onRowMouseDown(e, task, (cell?.dataset.col as ColumnKey | undefined) ?? 'name');
+          if (task && !(editing && editing.uid === task.uid)) {
+            onRowMouseDown(e, task, (cell?.dataset.col as ColumnKey | undefined) ?? 'name');
+            // Keep keyboard focus on the grid even when the click lands on a child that is focusable.
+            if (document.activeElement !== bodyRef.current && !(e.target as HTMLElement).closest('input')) bodyRef.current?.focus();
+          }
         }}
         onContextMenu={(e) => {
           const rowEl = (e.target as HTMLElement).closest<HTMLElement>('[data-uid]');

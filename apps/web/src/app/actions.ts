@@ -48,7 +48,11 @@ export const predecessorText = (doc: ProjectDocument, uid: number): string => {
   return formatPredecessors(doc, uid, { number: (v) => fmtNumber(v, locale, { maximumFractionDigits: 2 }), unit: (u) => unitLabel(u, locale), typeLabel: (type) => labels[type] });
 };
 
-export const commitName = (uid: number, value: string) => session.update(t('edit.rename'), nameTask(uid, value));
+/** Always "valid": an unchanged name is simply not recorded in the history. */
+export const commitName = (uid: number, value: string): boolean => {
+  session.update(t('edit.rename'), nameTask(uid, value));
+  return true;
+};
 
 export const commitDuration = (uid: number, text: string): boolean => {
   const trimmed = text.trim();
