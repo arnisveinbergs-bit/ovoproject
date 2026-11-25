@@ -47,6 +47,7 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
 
   const view = ui.view;
   const tableView = view === 'trackingGantt' ? 'trackingGantt' : view === 'taskSheet' ? 'taskSheet' : 'gantt';
+  // Usage, network, calendar and timeline views follow the Gantt table's filter, sort and group.
   const table = tableOf(tableView);
   const rows = useMemo(() => buildDisplayRows(doc, table, { collapsedGroups: ui.collapsedGroups, baselineIndex: ui.baselineIndex }), [doc, table, ui.collapsedGroups, ui.baselineIndex]);
   const zoom = zoomById(ui.zoomId) ?? DEFAULT_ZOOM;

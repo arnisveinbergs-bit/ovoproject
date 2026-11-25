@@ -3,7 +3,7 @@
  * with timephased work per bucket on the right. Self-contained: document and view state come
  * in as props, selection and open requests go out as callbacks.
  */
-import { visibleTasks, type ProjectDocument } from '@ovoproject/core';
+import { visibleTasks, type DisplayRow, type ProjectDocument } from '@ovoproject/core';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ZoomLevel } from '../../gantt/types';
@@ -26,6 +26,10 @@ export interface TaskUsageViewProps {
   onOpenTask: (uid: number) => void;
   /** Document version; bump to recompute timephased values. */
   version: number;
+  /** Filtered / grouped rows from the table settings; when absent every task is shown. */
+  displayRows?: DisplayRow[];
+  /** Scroll the timescale to this instant when it changes. */
+  scrollToMs?: number | null;
 }
 
 const taskKey = (uid: number) => `t:${uid}`;
@@ -41,14 +45,35 @@ export const TaskUsageView = (p: TaskUsageViewProps) => {
 
   const model = useMemo(() => buildUsageModel(doc, version, originMs, endMs), [doc, version, originMs, endMs]);
 
+  const groupMembers = useMemo(() => {
+    const map = new Map<string, number[]>();
+    if (!p.displayRows) return map;
+    let current: string | null = null;
+    for (const r of p.displayRows) {
+      if (r.kind === 'group') {
+        current = r.key;
+        map.set(r.key, []);
+      } else if (current) map.get(current)!.push(r.task.uid);
+    }
+    return map;
+  }, [p.displayRows]);
   const rows = useMemo<UsageRow[]>(() => {
     const out: UsageRow[] = [];
-    for (const task of visibleTasks(model.doc.tasks)) {
+    const source: { task: (typeof model.doc.tasks)[number]; depth: number; group?: Extract<DisplayRow, { kind: 'group' }> }[] = p.displayRows
+      ? p.displayRows.map((r) => (r.kind === 'group' ? { task: model.doc.tasks[0]!, depth: 0, group: r } : { task: r.task, depth: r.depth }))
+      : visibleTasks(model.doc.tasks).map((task) => ({ task, depth: Math.max(0, task.outlineLevel - 1) }));
+    for (const entry of source) {
+      if (entry.group) {
+        const g = entry.group;
+        out.push({ key: g.key, kind: 'group', label: g.label, depth: 0, uid: -1, work: g.workMinutes, cost: g.cost, expandable: false, expanded: true });
+        continue;
+      }
+      const task = entry.task;
       if (task.blank) continue;
       const assignments = task.summary ? [] : (model.index.assignmentsByTask.get(task.uid) ?? []);
       const expandable = assignments.length > 0;
       const expanded = expandable && !collapsed.has(task.uid);
-      const depth = Math.max(0, task.outlineLevel - 1);
+      const depth = entry.depth + (p.displayRows ? 0 : 0);
       out.push({ key: taskKey(task.uid), kind: 'task', label: task.name, depth, uid: task.uid, work: task.work?.minutes ?? 0, cost: task.cost ?? 0, expandable, expanded });
       if (!expanded) continue;
       for (const a of assignments) {
@@ -68,7 +93,7 @@ export const TaskUsageView = (p: TaskUsageViewProps) => {
       }
     }
     return out;
-  }, [model, collapsed]);
+  }, [model, collapsed, p.displayRows]);
 
   const cellValue = useCallback(
     (row: UsageRow, from: number, to: number): number => {
@@ -76,9 +101,14 @@ export const TaskUsageView = (p: TaskUsageViewProps) => {
         const a = row.assignmentUid !== undefined ? model.doc.assignments.find((x) => x.uid === row.assignmentUid) : undefined;
         return a ? assignmentWork(model, a, from, to) : 0;
       }
+      if (row.kind === 'group') {
+        let sum = 0;
+        for (const uid of groupMembers.get(row.key) ?? []) sum += taskWork(model, uid, from, to);
+        return sum;
+      }
       return taskWork(model, row.uid, from, to);
     },
-    [model],
+    [model, groupMembers],
   );
 
   const onToggle = useCallback((key: string) => {
@@ -105,6 +135,7 @@ export const TaskUsageView = (p: TaskUsageViewProps) => {
   return (
     <UsageGrid
       rows={rows}
+      scrollToMs={p.scrollToMs}
       zoom={p.zoom}
       originMs={originMs}
       endMs={endMs}

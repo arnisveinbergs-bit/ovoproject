@@ -12,7 +12,7 @@ import { FormatMenu } from './format';
 
 const VIEWS: ViewKind[] = ['gantt', 'trackingGantt', 'taskSheet', 'taskUsage', 'resourceSheet', 'resourceUsage', 'network', 'calendar', 'timeline'];
 const PRESETS: TaskFilter['preset'][] = ['all', 'active', 'critical', 'milestones', 'summary', 'incomplete', 'completed', 'inProgress', 'late'];
-const TASK_VIEWS = new Set<ViewKind>(['gantt', 'trackingGantt', 'taskSheet', 'taskUsage', 'network', 'calendar']);
+const TASK_VIEWS = new Set<ViewKind>(['gantt', 'trackingGantt', 'taskSheet', 'taskUsage', 'resourceUsage', 'network', 'calendar', 'timeline']);
 
 const content = 'z-50 min-w-52 rounded-md border bg-surface p-1 shadow-panel';
 const item = 'flex items-center gap-2 rounded px-2 py-1.5 text-sm outline-none cursor-default select-none data-[highlighted]:bg-surface-2';
@@ -22,13 +22,13 @@ export const ViewBar = () => {
   const { t } = useTranslation();
   const ui = useUi();
   const { doc } = useSession();
-  const view = ui.view;
+  const view = ui.view === 'trackingGantt' ? 'trackingGantt' : ui.view === 'taskSheet' ? 'taskSheet' : 'gantt';
   const table = tableOf(view);
   const [dlg, setDlg] = useState<'filter' | 'range' | 'resource' | 'group' | 'sort' | 'setBaseline' | 'clearBaseline' | null>(null);
   const applyFilter = (f: TaskFilter) => updateTable(view, { filter: f });
   const filterName = table.filter.preset === 'custom' ? t('tableui:filter.preset.custom').replace('…', '') : t(`tableui:filter.preset.${table.filter.preset}`).replace('…', '');
   const hasFilter = table.filter.preset !== 'all' || table.filter.conditions.length > 0;
-  const taskView = TASK_VIEWS.has(view);
+  const taskView = TASK_VIEWS.has(ui.view);
   const baselineName = ui.baselineIndex === 0 ? t('tableui:baseline.name') : t('tableui:baseline.numbered', { n: ui.baselineIndex });
 
   return (
@@ -37,7 +37,7 @@ export const ViewBar = () => {
         <Dropdown.Trigger asChild>
           <Button size="sm" variant="outline" aria-label={t('tableui:view.menu')}>
             <LayoutGrid className="h-3.5 w-3.5" />
-            {t(`tableui:view.${view}`)}
+            {t(`tableui:view.${ui.view}`)}
             <ChevronDown className="h-3 w-3" />
           </Button>
         </Dropdown.Trigger>
@@ -45,7 +45,7 @@ export const ViewBar = () => {
           <Dropdown.Content align="start" sideOffset={4} className={content}>
             {VIEWS.map((v) => (
               <Dropdown.Item key={v} className={item} onSelect={() => setUi({ view: v, showBaseline: v === 'trackingGantt' ? true : ui.showBaseline })}>
-                <span className="w-4">{v === view ? <Check className="h-4 w-4" /> : null}</span>
+                <span className="w-4">{v === ui.view ? <Check className="h-4 w-4" /> : null}</span>
                 {t(`tableui:view.${v}`)}
               </Dropdown.Item>
             ))}

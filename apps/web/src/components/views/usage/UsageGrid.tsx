@@ -12,7 +12,7 @@
 import { FALLBACK_LOCALE, fmtCurrency, fmtPercent, fmtWork, isLocale, type Locale } from '@ovoproject/shared';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
 import { DAY_MS, tierCells, type TierCell } from '../../gantt/timescale';
@@ -65,6 +65,8 @@ export interface UsageGridProps {
   endMs: number;
   /** Vertical scroll position shared between the two panes (controlled, like the Gantt). */
   scrollTop: number;
+  /** When it changes, the timescale scrolls so this instant is at the left edge. */
+  scrollToMs?: number | null;
   onScrollTop: (top: number) => void;
   /** Width of the left pane in pixels; the splitter reports changes through `onTableWidth`. */
   tableWidth: number;
@@ -169,6 +171,19 @@ export const UsageGrid = (p: UsageGridProps) => {
   const [viewportWidth, setViewportWidth] = useState(1200);
 
   const layout = useMemo(() => buildLayout(zoom, originMs, endMs, weekStartsOn, localeTag), [zoom, originMs, endMs, weekStartsOn, localeTag]);
+
+  // Initial / requested horizontal position (e.g. the project start instead of the earliest task).
+  const scrollToMs = p.scrollToMs;
+  useEffect(() => {
+    if (scrollToMs == null) return;
+    const el = rightRef.current;
+    if (!el) return;
+    const b = layout.buckets.find((x) => x.endMs > scrollToMs) ?? layout.buckets[0];
+    if (b) {
+      el.scrollLeft = b.x;
+      setScrollLeft(b.x);
+    }
+  }, [scrollToMs, layout]);
 
   // Cell cache: cleared whenever the document version or the timescale changes. The stamp is
   // stored with the maps so the memo really depends on it.

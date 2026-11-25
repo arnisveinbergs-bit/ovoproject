@@ -31,6 +31,10 @@ export interface ResourceUsageViewProps {
   onOpenResource?: (uid: number) => void;
   /** Document version; bump to recompute timephased values. */
   version: number;
+  /** Only assignments of these tasks are listed (table filter); all when absent. */
+  taskUids?: ReadonlySet<number>;
+  /** Scroll the timescale to this instant when it changes. */
+  scrollToMs?: number | null;
 }
 
 const resourceKey = (uid: number) => `r:${uid}`;
@@ -50,7 +54,7 @@ export const ResourceUsageView = (p: ResourceUsageViewProps) => {
   const rows = useMemo<UsageRow[]>(() => {
     const out: UsageRow[] = [];
     for (const r of model.doc.resources) {
-      const assignments = model.index.assignmentsByResource.get(r.uid) ?? [];
+      const assignments = (model.index.assignmentsByResource.get(r.uid) ?? []).filter((a) => !p.taskUids || p.taskUids.has(a.taskUid));
       const expandable = assignments.length > 0;
       const expanded = expandable && !collapsed.has(r.uid);
       const work = r.work?.minutes ?? assignments.reduce((s, a) => s + (a.work?.minutes ?? 0), 0);
@@ -73,7 +77,7 @@ export const ResourceUsageView = (p: ResourceUsageViewProps) => {
       }
     }
     return out;
-  }, [model, collapsed]);
+  }, [model, collapsed, p.taskUids]);
 
   const assignmentOf = useCallback((row: UsageRow) => (row.assignmentUid !== undefined ? model.doc.assignments.find((x) => x.uid === row.assignmentUid) : undefined), [model]);
 
@@ -136,6 +140,7 @@ export const ResourceUsageView = (p: ResourceUsageViewProps) => {
   return (
     <UsageGrid
       rows={rows}
+      scrollToMs={p.scrollToMs}
       zoom={p.zoom}
       originMs={originMs}
       endMs={endMs}

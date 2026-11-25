@@ -34,7 +34,11 @@ export const OtherViews = (p: OtherViewsProps) => {
   const ui = useUi();
   const locale = currentLocale();
   const localeTag = LOCALE_TAGS[locale];
-  const tasks = useMemo(() => doc.tasks.filter((x) => !x.blank && x.outlineLevel > 0), [doc.tasks]);
+  // Tasks in the order of the table's display rows (filter, sort and group applied); group
+  // headers are skipped for the views that cannot show them.
+  const tasks = useMemo(() => p.rows.filter((r): r is Extract<DisplayRow, { kind: 'task' }> => r.kind === 'task').map((r) => r.task).filter((x) => !x.blank), [p.rows]);
+  const taskUids = useMemo(() => new Set(tasks.map((x) => x.uid)), [tasks]);
+  const scrollToMs = useMemo(() => (p.projectStartMs ?? p.originMs) - 3 * 86_400_000, [p.projectStartMs, p.originMs]);
   const [monthMs, setMonthMs] = useState(() => {
     const base = p.projectStartMs ?? p.todayMs;
     const d = new Date(base);
@@ -60,9 +64,9 @@ export const OtherViews = (p: OtherViewsProps) => {
   };
   switch (p.view) {
     case 'taskUsage':
-      return <TaskUsageView {...common} selectedUid={ui.selectedUid} onSelectTask={selectOnly} onOpenTask={p.onOpenTask} />;
+      return <TaskUsageView {...common} displayRows={p.rows} scrollToMs={scrollToMs} selectedUid={ui.selectedUid} onSelectTask={selectOnly} onOpenTask={p.onOpenTask} />;
     case 'resourceUsage':
-      return <ResourceUsageView {...common} selectedResourceUid={ui.selectedResourceUid} onSelectResource={(uid) => setUi({ selectedResourceUid: uid })} onSelectTask={selectOnly} onOpenTask={p.onOpenTask} />;
+      return <ResourceUsageView {...common} taskUids={taskUids} scrollToMs={scrollToMs} selectedResourceUid={ui.selectedResourceUid} onSelectResource={(uid) => setUi({ selectedResourceUid: uid })} onSelectTask={selectOnly} onOpenTask={p.onOpenTask} />;
     case 'network':
       return (
         <NetworkDiagram
