@@ -49,3 +49,50 @@ Nav pārbaudīts / ierobežojumi:
   no sesijas pagaidu mapes (README: `OVOPROJECT_JAVA_HOME`, `OVOPROJECT_MAVEN`).
 - Saglabāšana tikai `.ovoproj` (MSPDI/.mpp — 3. fāze). Jauns projekts vēl bez uzdevumu
   pievienošanas (2. fāze). Timephased dati netiek lasīti (4. fāze).
+
+## 2. fāze — uzdevumu tabula, Gants, hierarhija, saites, plānošanas dzinējs (2026-11-25)
+
+Rezultāts: pilnībā rediģējams plāns ar Ganta diagrammu; datumi pēc katras izmaiņas tiek
+pārrēķināti un parauga failam sakrīt ar Microsoft Project saglabātajiem.
+
+Izdarīts:
+- **Plānošanas dzinējs** (`packages/core/src/scheduler`): kalendāra aritmētika (darba laiks,
+  izņēmumi, atkārtojošies izņēmumi, darba nedēļas, bāzes kalendāri), forward/backward pass,
+  saites FS/SS/FF/SF ar lag/lead (arī kalendārajā laikā un procentos), ierobežojumi (ASAP,
+  ALAP, SNET, SNLT, FNET, FNLT, MSO, MFO), deadline, kopsavilkumu rollups un saites uz
+  kopsavilkumiem, neaktīvi un manuāli uzdevumi, ciklu noteikšana, kopējā/brīvā rezerve,
+  kritiskais ceļš. MS Project īpatnības, kas bija jāatkārto: SNET/FNET uzdevums bez priekštečiem
+  sākas konstrukcijas datumā arī pirms projekta sākuma; FF/SF pēctecis beidzas tieši uz
+  robežas (piem. pirmdien 08:00); atskaites punkts sēž priekšteča beigu laikā; neaktīvie
+  uzdevumi paliek iesaldēti.
+- **References tests**: 343/343 lapu uzdevumi un 88/88 kopsavilkumi sakrīt ar parauga
+  failā saglabātajiem datumiem (pielaide 1 min). Atverot paraugu, neviens datums nemainās.
+- **Rediģēšana ar pārrēķinu**: ilgums ("10d", "2 ned", "3 дня", "?" = aptuvens), sākums
+  (→ SNET), beigas (→ FNET + ilguma maiņa, kā MS Project), % izpilde (+ faktiskie datumi),
+  priekšteču teksts "12FS+2d;7SS", atskaites punkts, aktīvs/neaktīvs, ierobežojumi,
+  deadline, kalendārs, režīms; ievietošana virs/zem, dzēšana ar apakškoku, pakārtošana un
+  pacelšana (outdent paņem līdzi nākamos brāļus kā MS Project), pārvietošana, saites
+  pievienošana/noņemšana ar ciklu pārbaudi; pēc struktūras maiņas WBS/ID pārnumurējas un
+  nederīgās kopsavilkuma–bērna saites tiek dzēstas.
+- **Tabula**: šūnu kursors, rediģēšana ar dubultklikšķi/Enter/F2/rakstot, Tab starp
+  kolonnām, Shift/⌘ izvēle, Insert/Delete, ⌥⇧←/→, konteksta izvēlne.
+- **Ganta diagramma** (Canvas): divu līmeņu laika skala ar 8 mērogiem (gadi/ceturkšņi līdz
+  dienas/stundas), nedarba dienu ēnojums, šodienas/projekta līnijas, kopsavilkuma iekavas,
+  joslas, atskaites punkti, progress, kritiskais ceļš sarkanā, saites ar MS Project
+  maršrutēšanu; vilkšana (pārvietot, mainīt ilgumu, progresu, zīmēt saiti), saites dzēšana
+  ar klikšķi, sinhronā ritināšana ar tabulu, splitteris, ⌘+ritenis zoom, "Ietilpināt".
+- **Uzdevuma informācijas dialogs**: Vispārīgi / Priekšteči / Papildu / Piezīmes ar
+  katra lauka undo.
+- Veiktspēja: 5000 uzdevumu pilns pārrēķins ~60 ms; viens labojums ar pārrēķinu ~100–180 ms
+  (Immer patch veidošana; incrementāls pārrēķins atlikts uz 5. fāzi); tabula un Gants
+  virtualizēti, 63 rindas DOM neatkarīgi no plāna lieluma.
+
+Pārbaudīts: `pnpm typecheck`, `pnpm lint`, `pnpm test` (core 40, shared 6, web 28 testi);
+pārlūkā uz parauga un uz sintētiska 5000 uzdevumu plāna (`scripts/gen-large.ts`): vilkšana,
+undo, zoom, ritināšana.
+
+Nav pārbaudīts / ierobežojumi:
+- Resursu kalendāri vēl neietekmē plānošanu (4. fāze); darbs/vienības trijstūris (fixed
+  units/work) — 4. fāze.
+- Splits (Stop/Resume) un izlīdzināšana (leveling) nav.
+- Tauri apvalks joprojām nav kompilēts (nav Rust).
