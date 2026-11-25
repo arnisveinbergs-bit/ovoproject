@@ -5,6 +5,9 @@
  *   node scripts/filebridge.mjs build [--with-tests]   Maven package -> apps/filebridge/target/filebridge.jar
  *   node scripts/filebridge.mjs test                   Maven test
  *   node scripts/filebridge.mjs read <file> [out.json] Print (or save) the document JSON of a project file
+ *   node scripts/filebridge.mjs write <format> <out> <doc.json> [sourcePath]
+ *                                                      Write a document as mspdi (.xml) or mpp (Aspose adapter)
+ *   node scripts/filebridge.mjs capabilities           Print what the built jar can read and write
  *   node scripts/filebridge.mjs serve [port]           HTTP server on 127.0.0.1 (default 4711)
  *   node scripts/filebridge.mjs stdio                  JSON-lines protocol on stdin/stdout
  *
@@ -173,6 +176,19 @@ const main = async () => {
       }
       return runJar(['read', resolve(file)]);
     }
+    case 'write': {
+      const [format, out, doc, sourcePath] = rest;
+      if (!format || !out || !doc) fail('usage: write <mspdi|mpp> <out-path> <document.json> [sourcePath]');
+      if (!existsSync(doc)) fail(`document not found: ${doc}`);
+      if (sourcePath && !existsSync(sourcePath)) fail(`source file not found: ${sourcePath}`);
+      const args = ['write', format, resolve(out), resolve(doc)];
+      if (sourcePath) args.push(resolve(sourcePath));
+      const code = await runJar(args);
+      if (code === 0) console.error(`wrote ${out}`);
+      return code;
+    }
+    case 'capabilities':
+      return runJar(['capabilities']);
     case 'serve': {
       const [port] = rest;
       if (port && !/^\d+$/.test(port)) fail(`invalid port: ${port}`);
@@ -182,7 +198,8 @@ const main = async () => {
       return runJar(['stdio']);
     default:
       console.error(
-        'usage: node scripts/filebridge.mjs <build [--with-tests] | test | read <file> [out.json] | serve [port] | stdio>',
+        'usage: node scripts/filebridge.mjs <build [--with-tests] | test | read <file> [out.json]' +
+          ' | write <mspdi|mpp> <out> <doc.json> [sourcePath] | capabilities | serve [port] | stdio>',
       );
       return 2;
   }

@@ -120,4 +120,55 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!--
+      Optional .mpp writing through Aspose.Tasks. Not built by default: it needs the commercial
+      library and a licence file (see README, "Writing .mpp files"). Enable with `mvn -Paspose package`.
+      The adapter sources live in src/aspose/java and are compiled only inside this profile.
+    -->
+    <profile>
+      <id>aspose</id>
+      <properties>
+        <aspose.tasks.version>24.12</aspose.tasks.version>
+      </properties>
+      <repositories>
+        <repository>
+          <id>aspose-maven-repository</id>
+          <url>https://releases.aspose.com/java/repo/</url>
+        </repository>
+      </repositories>
+      <dependencies>
+        <dependency>
+          <groupId>com.aspose</groupId>
+          <artifactId>aspose-tasks</artifactId>
+          <version>${aspose.tasks.version}</version>
+          <classifier>jdk18</classifier>
+        </dependency>
+      </dependencies>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>build-helper-maven-plugin</artifactId>
+            <version>3.6.0</version>
+            <executions>
+              <execution>
+                <id>add-aspose-sources</id>
+                <phase>generate-sources</phase>
+                <goals>
+                  <goal>add-source</goal>
+                </goals>
+                <configuration>
+                  <sources>
+                    <source>${project.basedir}/src/aspose/java</source>
+                  </sources>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

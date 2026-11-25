@@ -78,7 +78,7 @@ const basg = new Map(B.assignments.map((x) => [asgKey(x), x]));
 for (const x of A.assignments) {
   const u = basg.get(asgKey(x));
   if (!u) note(`assignment ${asgKey(x)} missing`);
-  else if (!near(x.units, u.units) || !near(x.work?.minutes ?? null, u.work?.minutes ?? null)) note(`assignment ${asgKey(x)}: units ${x.units}->${u.units}, work ${x.work?.minutes}->${u.work?.minutes}`);
+  else if (!near(x.units, u.units) || !near(x.work?.minutes ?? 0, u.work?.minutes ?? 0)) note(`assignment ${asgKey(x)}: units ${x.units}->${u.units}, work ${x.work?.minutes}->${u.work?.minutes}`);
 }
 if (A.calendars.length !== B.calendars.length) note(`calendars: ${A.calendars.length} -> ${B.calendars.length}`);
 const bcal = byUid(B.calendars);
