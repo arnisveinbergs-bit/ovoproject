@@ -75,6 +75,19 @@ pnpm exec tsx scripts/validate-doc.ts out.json   # validate bridge output agains
 - Working time (calendars, exceptions, work weeks) and project information (start, status
   date, currency, hours per day) have their own dialogs in the task toolbar.
 
+## Views, filters and baselines
+
+- The view bar switches between Gantt Chart, Tracking Gantt, Task Sheet, Task Usage,
+  Resource Sheet, Resource Usage, Network Diagram, Calendar and Timeline.
+- Filters (built-in presets, date range, using resource, custom conditions), grouping (with
+  intervals) and sorting (three keys, outline kept or flattened) apply per view and are saved in
+  the `.ovoproj` file together with columns and zoom.
+- Columns: right-click a header to insert a column (any built-in or custom field such as
+  Text30), hide it or rename a custom field; drag the header edge to resize. Custom field
+  values are edited inline; aliases are written to Project XML.
+- Baseline menu: set or clear baselines 0–10 for the whole project or the selected tasks;
+  the Tracking Gantt shows baseline bars and variance columns against the chosen baseline.
+
 ## Files
 
 - Opening: `.mpp`, `.mpt`, `.xml` (MSPDI), `.mpx` through the bridge; `.ovoproj` directly.
