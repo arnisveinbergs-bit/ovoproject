@@ -16,7 +16,7 @@ import {
   type SyncResult,
 } from '@ovoproject/ovotask';
 import { AlertTriangle } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { selectedUids } from '@/app/actions';
@@ -73,18 +73,8 @@ export const SyncDialog = ({
   const [result, setResult] = useState<SyncResult | null>(null);
   const [, bump] = useState(0);
 
-  const selection = useMemo(
-    () => (mode === 'exportSelection' ? selectedUids() : null),
-    [mode, ui.selectedUids, ui.selectedUid],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
-  const selectedTask =
-    ui.selectedUid !== null ? session.doc.tasks.find((x) => x.uid === ui.selectedUid) : undefined;
-  const title =
-    mode === 'import'
-      ? t('sync.importTitle')
-      : mode === 'export'
-        ? t('sync.exportTitle')
-        : t('sync.exportSelectionTitle');
+  // Cheap enough to recompute on every render; it follows the live selection in the store.
+  const selection = mode === 'exportSelection' ? selectedUids() : null;
 
   useEffect(() => {
     if (!open) return;
