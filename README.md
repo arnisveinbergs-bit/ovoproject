@@ -62,6 +62,19 @@ pnpm test:bridge           # JUnit: reads the sample plan and checks counts
 pnpm exec tsx scripts/validate-doc.ts out.json   # validate bridge output against the schema
 ```
 
+## Resources and calendars
+
+- The toolbar switches between the Gantt Chart and the Resource Sheet. Resources have a type
+  (work, material, cost), rates typed as `60/h` or `480/d`, max units and a base calendar;
+  each work resource gets its own derived calendar for personal exceptions.
+- Assign resources in the task table's Resource names column (`Anna[50%]; Steel[10]; Bob`,
+  unknown names become new work resources) or in Task information → Resources.
+- Work = duration × units on the resource calendar; cost = work × rate plus cost per use and
+  the task's fixed cost, rolled up to summaries. Over-allocated resources and their tasks show
+  a red indicator.
+- Working time (calendars, exceptions, work weeks) and project information (start, status
+  date, currency, hours per day) have their own dialogs in the task toolbar.
+
 ## Files
 
 - Opening: `.mpp`, `.mpt`, `.xml` (MSPDI), `.mpx` through the bridge; `.ovoproj` directly.

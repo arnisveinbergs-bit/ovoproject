@@ -140,3 +140,31 @@ Nav pārbaudīts / ierobežojumi:
 - XML nenes skatus/formatējumu un projekta `baselineDates` (formāta ierobežojums).
 - Java runtime vēl nav iepakots lietotnē (`OVOPROJECT_JAVA_HOME`/`JAVA_HOME`/PATH); jlink
   runtime iepakošana — 7. fāzē.
+
+## 4. fāze — kalendāri, resursi, piešķīrumi, izmaksas (2026-11-25)
+
+Rezultāts: resursi ar likmēm un kalendāriem, piešķīrumi uzdevumiem, darbs un izmaksas, kas
+sakrīt ar Microsoft Project vērtībām paraugā, pārslodzes indikācija, Resursu lapa un dialogi
+darba laika un projekta informācijas rediģēšanai.
+
+Izdarīts:
+- **Dzinējs**: piešķīrumi tiek plānoti pēc resursa kalendāra (uzdevuma kalendārs, ja tāds ir,
+  ņem virsroku); fixed duration uzdevumiem beigas nāk no uzdevuma kalendāra, fixed units/work
+  — no pēdējā piešķīruma beigām. Darbs = ilgums × vienības (resursa kalendārā), izmaksas =
+  darbs × likme (+ izmaksas par lietojumu), materiāliem daudzums × likme, izmaksu resursiem
+  ievadītā summa; uzdevuma izmaksas + fiksētās izmaksas; rollups kopsavilkumos; faktiskās un
+  atlikušās izmaksas pēc % izpildes. Pārslodze: pa dienām summētas vienības pret max units;
+  atzīmē resursu un uzdevumus.
+- **References tests**: 87/87 piešķīrumu un 83/83 uzdevumu darba vērtības sakrīt ar paraugu;
+  datumi joprojām 100 %.
+- **Rediģēšana**: resursi (pievienot ar personīgo kalendāru, mainīt laukus un likmes, dzēst
+  ar piešķīrumiem), piešķīrumi (piešķirt/noņemt/vienības/darbs/izmaksas) ar MS Project
+  trijstūri (fixed units/duration/work, effort driven), "Resursu nosaukumi" teksts
+  "Anna[50%]; Betons[20]" ar jaunu resursu izveidi, kalendāri (jauns/pārdēvēt/dzēst, nedēļas
+  dienas, izņēmumi ar atkārtošanos), projekta kalendārs, resursa kalendārs, projekta
+  informācija (sākums, statusa datums, valūta, stundas dienā/nedēļā, noklusējumi).
+- **UI**: skatu pārslēgs Gants / Resursu lapa; Resursu lapa ar rediģējamām kolonnām (tips,
+  likmes ar vienību "60/d", max vienības, uzkrāšana, bāzes kalendārs) un darbu/izmaksām;
+  uzdevumu tabulā rediģējama resursu kolonna, Darbs un Izmaksas kolonnas, pārslodzes ikona;
+  dialogi "Mainīt darba laiku" (kalendāri, mēneša skats, darba nedēļa, izņēmumi), "Projekta
+  informācija" un Resursu cilne uzdevuma informācijā.
