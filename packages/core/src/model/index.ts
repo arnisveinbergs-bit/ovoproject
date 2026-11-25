@@ -7,3 +7,4 @@ export * from './assignment.js';
 export * from './calendar.js';
 export * from './project.js';
 export * from './document.js';
+export * from './view.js';

@@ -6,3 +6,7 @@ export * from './links.js';
 export * from './task-edits.js';
 export * from './resources.js';
 export * from './calendars.js';
+export * from './baselines.js';
+export * from './dates.js';
+export * from './fields.js';
+export * from './view-rows.js';

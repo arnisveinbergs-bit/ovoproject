@@ -6,6 +6,7 @@ import { ProjectPropertiesSchema } from './project.js';
 import { RelationSchema } from './relation.js';
 import { ResourceSchema } from './resource.js';
 import { TaskSchema } from './task.js';
+import { ViewSettingsSchema } from './view.js';
 
 export const DOCUMENT_FORMAT_VERSION = 1;
 
@@ -32,6 +33,8 @@ export const ProjectDocumentSchema = z.object({
   assignments: z.array(AssignmentSchema).default([]),
   calendars: z.array(CalendarSchema).default([]),
   customFields: z.array(CustomFieldDefinitionSchema).default([]),
+  /** OvoProject view state (columns, filter, zoom…); not part of the MS Project model. */
+  views: ViewSettingsSchema.default(() => ViewSettingsSchema.parse({})),
 });
 export type ProjectDocument = z.infer<typeof ProjectDocumentSchema>;
 export type ProjectDocumentInput = z.input<typeof ProjectDocumentSchema>;
