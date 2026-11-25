@@ -244,5 +244,31 @@
       "work": "Darbs",
       "cost": "Izmaksas"
     }
+  },
+  "lookup": {
+    "title": "Uzmeklēšanas tabula",
+    "hint": "Vērtības, ko piedāvā, rediģējot šo lauku. Saglabājas failā (arī Project XML).",
+    "value": "Vērtība",
+    "description": "Apraksts",
+    "add": "Pievienot vērtību",
+    "only": "Atļaut tikai vērtības no tabulas"
+  },
+  "indicator": {
+    "title": "Grafiskie indikatori",
+    "hint": "Pirmais atbilstošais noteikums no augšas nosaka ikonu tabulās.",
+    "icon": "Ikona",
+    "add": "Pievienot noteikumu",
+    "hideValue": "Rādīt ikonu vērtības vietā",
+    "icons": {
+      "circle": "Aplis",
+      "check": "Ķeksis",
+      "warning": "Brīdinājums",
+      "flag": "Karogs",
+      "star": "Zvaigzne",
+      "arrowUp": "Bulta uz augšu",
+      "arrowDown": "Bulta uz leju",
+      "dash": "Svītra",
+      "dot": "Punkts"
+    }
   }
 }

@@ -244,5 +244,31 @@
       "work": "Work",
       "cost": "Cost"
     }
+  },
+  "lookup": {
+    "title": "Lookup table",
+    "hint": "Values offered when editing this field. Saved in the file (Project XML keeps lookup tables).",
+    "value": "Value",
+    "description": "Description",
+    "add": "Add value",
+    "only": "Only allow values from the table"
+  },
+  "indicator": {
+    "title": "Graphical indicators",
+    "hint": "The first matching rule, top to bottom, decides the icon shown in tables.",
+    "icon": "Icon",
+    "add": "Add rule",
+    "hideValue": "Show the icon instead of the value",
+    "icons": {
+      "circle": "Circle",
+      "check": "Check",
+      "warning": "Warning",
+      "flag": "Flag",
+      "star": "Star",
+      "arrowUp": "Arrow up",
+      "arrowDown": "Arrow down",
+      "dash": "Dash",
+      "dot": "Dot"
+    }
   }
 }

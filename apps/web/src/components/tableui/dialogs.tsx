@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { allCustomFieldKeys, BUILTIN_TASK_FIELDS, clearBaseline, fieldDef, saveBaseline, setCustomFieldAlias, type ColumnConfig, type FilterCondition, type FilterOperator, type TaskFilter, type TaskGroup, type TaskSort } from '@ovoproject/core';
+import { allCustomFieldKeys, BUILTIN_TASK_FIELDS, clearBaseline, customFieldDefinition, fieldDef, saveBaseline, setCustomFieldAlias, setCustomFieldIndicators, setCustomFieldLookup, FORMAT_COLORS, type ColumnConfig, type FilterCondition, type FilterOperator, type IndicatorRule, type TaskFilter, type TaskGroup, type TaskSort } from '@ovoproject/core';
 import { fmtDateTime } from '@ovoproject/shared';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -64,31 +64,120 @@ export const ColumnPickerDialog = ({ open, onOpenChange, onPick }: { open: boole
 
 // ---- field settings (alias) ------------------------------------------------------------
 
+const INDICATOR_ICONS: IndicatorRule['icon'][] = ['circle', 'check', 'warning', 'flag', 'star', 'arrowUp', 'arrowDown', 'dash', 'dot'];
+const INDICATOR_OPS: FilterOperator[] = ['eq', 'ne', 'lt', 'le', 'gt', 'ge', 'contains', 'notContains', 'isEmpty', 'notEmpty', 'between'];
+
 export const FieldSettingsDialog = ({ field, onOpenChange }: { field: string | null; onOpenChange: (o: boolean) => void }) => {
   const { t } = useTranslation();
   const { doc } = useSession();
   const [alias, setAlias] = useState('');
+  const [lookup, setLookup] = useState<{ value: string; description: string | null }[]>([]);
+  const [lookupOnly, setLookupOnly] = useState(false);
+  const [rules, setRules] = useState<IndicatorRule[]>([]);
+  const [hideValue, setHideValue] = useState(true);
+  const [tab, setTab] = useState<'general' | 'lookup' | 'indicators'>('general');
   useEffect(() => {
-    if (field) setAlias(doc.customFields.find((f) => f.entity === 'task' && `${f.kind}${f.index}` === field)?.alias ?? '');
-  }, [field, doc.customFields]);
+    if (!field) return;
+    const def = customFieldDefinition(doc, field);
+    setAlias(def?.alias ?? '');
+    setLookup(def?.lookup ?? []);
+    setLookupOnly(def?.lookupOnly ?? false);
+    setRules(def?.indicators ?? []);
+    setHideValue(def?.indicatorsHideValue ?? true);
+    setTab('general');
+  }, [field, doc]);
   if (!field) return null;
+  const kind = fieldDef(field)?.kind ?? 'text';
+  const save = () => {
+    session.update(t('edit.fieldAlias'), (d) => {
+      setCustomFieldAlias(field, alias.trim() || null)(d);
+      setCustomFieldLookup(field, lookup.filter((e) => e.value.trim() !== ''), lookupOnly && lookup.length > 0)(d);
+      setCustomFieldIndicators(field, rules, hideValue)(d);
+    });
+    onOpenChange(false);
+  };
+  const tabBtn = (k: typeof tab, label: string) => (
+    <button type="button" role="tab" aria-selected={tab === k} className={cn('rounded px-2 py-1 text-sm', tab === k ? 'bg-accent text-accent-fg' : 'hover:bg-surface-2')} onClick={() => setTab(k)}>
+      {label}
+    </button>
+  );
+  const valueInput = (r: IndicatorRule, i: number, key: 'value' | 'value2') => (
+    <input
+      className={input}
+      type={kind === 'date' ? 'date' : kind === 'number' || kind === 'currency' ? 'number' : 'text'}
+      aria-label={t(`tableui:filter.${key}`)}
+      value={r[key] === null || r[key] === undefined ? '' : String(r[key])}
+      onChange={(e) => setRules(rules.map((x, k) => (k === i ? { ...x, [key]: e.target.value === '' ? null : kind === 'number' || kind === 'currency' ? Number(e.target.value) : e.target.value } : x)))}
+    />
+  );
   return (
     <Shell
       open={!!field}
       onOpenChange={onOpenChange}
       title={t('tableui:column.aliasTitle', { field: fieldLabel(doc, field) })}
+      width={680}
       footer={
         <>
           <Dialog.Close asChild><Button variant="outline">{t('action.cancel')}</Button></Dialog.Close>
-          <Button variant="primary" onClick={() => { session.update(t('edit.fieldAlias'), setCustomFieldAlias(field, alias.trim() || null)); onOpenChange(false); }}>{t('action.ok')}</Button>
+          <Button variant="primary" onClick={save}>{t('action.ok')}</Button>
         </>
       }
     >
-      <label className="block text-sm">
-        <span className="mb-1 block text-fg-muted">{t('tableui:column.alias')}</span>
-        <input className={input} value={alias} onChange={(e) => setAlias(e.target.value)} />
-      </label>
-      <p className="mt-2 text-xs text-fg-muted">{t('tableui:column.aliasHint')}</p>
+      <div className="mb-3 flex gap-1" role="tablist">
+        {tabBtn('general', t('tableui:column.alias'))}
+        {kind === 'text' || kind === 'number' || kind === 'currency' ? tabBtn('lookup', t('tableui:lookup.title')) : null}
+        {tabBtn('indicators', t('tableui:indicator.title'))}
+      </div>
+      {tab === 'general' ? (
+        <>
+          <label className="block text-sm">
+            <span className="mb-1 block text-fg-muted">{t('tableui:column.alias')}</span>
+            <input className={input} value={alias} onChange={(e) => setAlias(e.target.value)} />
+          </label>
+          <p className="mt-2 text-xs text-fg-muted">{t('tableui:column.aliasHint')}</p>
+        </>
+      ) : null}
+      {tab === 'lookup' ? (
+        <div className="flex flex-col gap-2 text-sm">
+          <p className="text-xs text-fg-muted">{t('tableui:lookup.hint')}</p>
+          {lookup.map((e, i) => (
+            <div key={i} className="grid grid-cols-[1fr_1fr_32px] gap-2">
+              <input className={input} aria-label={t('tableui:lookup.value')} placeholder={t('tableui:lookup.value')} value={e.value} onChange={(ev) => setLookup(lookup.map((x, k) => (k === i ? { ...x, value: ev.target.value } : x)))} />
+              <input className={input} aria-label={t('tableui:lookup.description')} placeholder={t('tableui:lookup.description')} value={e.description ?? ''} onChange={(ev) => setLookup(lookup.map((x, k) => (k === i ? { ...x, description: ev.target.value || null } : x)))} />
+              <Button size="sm" variant="ghost" aria-label={t('tableui:filter.remove')} onClick={() => setLookup(lookup.filter((_x, k) => k !== i))}>×</Button>
+            </div>
+          ))}
+          <div className="flex items-center justify-between">
+            <Button size="sm" variant="outline" onClick={() => setLookup([...lookup, { value: '', description: null }])}>{t('tableui:lookup.add')}</Button>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={lookupOnly} onChange={(e) => setLookupOnly(e.target.checked)} />{t('tableui:lookup.only')}</label>
+          </div>
+        </div>
+      ) : null}
+      {tab === 'indicators' ? (
+        <div className="flex flex-col gap-2 text-sm">
+          <p className="text-xs text-fg-muted">{t('tableui:indicator.hint')}</p>
+          {rules.map((r, i) => (
+            <div key={i} className="grid grid-cols-[1.3fr_1fr_1fr_90px_80px_32px] items-center gap-2">
+              <select className={select} value={r.op} aria-label={t('tableui:filter.operator')} onChange={(e) => setRules(rules.map((x, k) => (k === i ? { ...x, op: e.target.value as IndicatorRule['op'] } : x)))}>
+                {INDICATOR_OPS.map((o) => <option key={o} value={o}>{t(`tableui:filter.op.${o}`)}</option>)}
+              </select>
+              {r.op === 'isEmpty' || r.op === 'notEmpty' ? <span /> : valueInput(r, i, 'value')}
+              {r.op === 'between' ? valueInput(r, i, 'value2') : <span />}
+              <select className={select} value={r.icon} aria-label={t('tableui:indicator.icon')} onChange={(e) => setRules(rules.map((x, k) => (k === i ? { ...x, icon: e.target.value as IndicatorRule['icon'] } : x)))}>
+                {INDICATOR_ICONS.map((ic) => <option key={ic} value={ic}>{t(`tableui:indicator.icons.${ic}`)}</option>)}
+              </select>
+              <select className={select} value={r.color} aria-label={t('tableui:format.color')} style={{ color: r.color }} onChange={(e) => setRules(rules.map((x, k) => (k === i ? { ...x, color: e.target.value } : x)))}>
+                {FORMAT_COLORS.slice(0, 14).map((c) => <option key={c} value={c} style={{ color: c }}>{'●'} {c}</option>)}
+              </select>
+              <Button size="sm" variant="ghost" aria-label={t('tableui:filter.remove')} onClick={() => setRules(rules.filter((_x, k) => k !== i))}>×</Button>
+            </div>
+          ))}
+          <div className="flex items-center justify-between">
+            <Button size="sm" variant="outline" onClick={() => setRules([...rules, { op: 'notEmpty', value: null, value2: null, icon: 'circle', color: '#15803d' }])}>{t('tableui:indicator.add')}</Button>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={hideValue} onChange={(e) => setHideValue(e.target.checked)} />{t('tableui:indicator.hideValue')}</label>
+          </div>
+        </div>
+      ) : null}
     </Shell>
   );
 };

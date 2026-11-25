@@ -244,5 +244,31 @@
       "work": "Werk",
       "cost": "Kosten"
     }
+  },
+  "lookup": {
+    "title": "Opzoektabel",
+    "hint": "Waarden die bij het bewerken van dit veld worden aangeboden. Bewaard in het bestand (ook in Project XML).",
+    "value": "Waarde",
+    "description": "Beschrijving",
+    "add": "Waarde toevoegen",
+    "only": "Alleen waarden uit de tabel toestaan"
+  },
+  "indicator": {
+    "title": "Grafische indicatoren",
+    "hint": "De eerste passende regel van boven naar beneden bepaalt het pictogram in tabellen.",
+    "icon": "Pictogram",
+    "add": "Regel toevoegen",
+    "hideValue": "Pictogram tonen in plaats van de waarde",
+    "icons": {
+      "circle": "Cirkel",
+      "check": "Vinkje",
+      "warning": "Waarschuwing",
+      "flag": "Vlag",
+      "star": "Ster",
+      "arrowUp": "Pijl omhoog",
+      "arrowDown": "Pijl omlaag",
+      "dash": "Streepje",
+      "dot": "Punt"
+    }
   }
 }

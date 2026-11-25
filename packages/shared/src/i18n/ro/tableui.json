@@ -244,5 +244,31 @@
       "work": "Muncă",
       "cost": "Cost"
     }
+  },
+  "lookup": {
+    "title": "Tabel de valori",
+    "hint": "Valorile oferite la editarea câmpului. Se salvează în fișier (și în Project XML).",
+    "value": "Valoare",
+    "description": "Descriere",
+    "add": "Adaugă valoare",
+    "only": "Permite doar valori din tabel"
+  },
+  "indicator": {
+    "title": "Indicatori grafici",
+    "hint": "Prima regulă potrivită, de sus în jos, decide pictograma afișată în tabele.",
+    "icon": "Pictogramă",
+    "add": "Adaugă regulă",
+    "hideValue": "Afișează pictograma în locul valorii",
+    "icons": {
+      "circle": "Cerc",
+      "check": "Bifă",
+      "warning": "Avertisment",
+      "flag": "Steag",
+      "star": "Stea",
+      "arrowUp": "Săgeată sus",
+      "arrowDown": "Săgeată jos",
+      "dash": "Linie",
+      "dot": "Punct"
+    }
   }
 }

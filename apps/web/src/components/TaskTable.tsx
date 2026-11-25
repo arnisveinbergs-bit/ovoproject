@@ -77,7 +77,8 @@ export const TaskTable = ({ rows, view, scrollTop, onScrollTop, onOpenTask, onIn
     const saved = ui.tables[view]?.columns;
     return saved && saved.length ? saved : defaultColumns(view);
   }, [ui.tables, view]);
-  const columns = useMemo(() => configs.map((c) => columnFor(c.field, c.width)).filter((c): c is TaskColumn => c !== null), [configs]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const columns = useMemo(() => configs.map((c) => columnFor(c.field, c.width)).filter((c): c is TaskColumn => c !== null), [configs, doc.customFields]);
   const totalWidth = columns.reduce((w, c) => w + c.width, 0);
   const ctx = useMemo<CellCtx>(
     () => ({
@@ -243,7 +244,7 @@ export const TaskTable = ({ rows, view, scrollTop, onScrollTop, onOpenTask, onIn
     }
     if (current && e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const c = columns.find((x) => x.key === column);
-      if (!c?.editor || c.editor === 'date' || c.editor === 'flag') return;
+      if (!c?.editor || c.editor === 'date' || c.editor === 'flag' || c.editor === 'select') return;
       e.preventDefault();
       startEditing(current, column, e.key);
     }
@@ -400,7 +401,31 @@ export const TaskTable = ({ rows, view, scrollTop, onScrollTop, onOpenTask, onIn
                           <span className="w-4 shrink-0" />
                         )
                       ) : null}
-                      {isEditing ? (
+                      {isEditing && c.editor === 'select' ? (
+                        <select
+                          className="h-6 w-full rounded border border-focus bg-surface text-[13px] outline-none"
+                          // eslint-disable-next-line jsx-a11y/no-autofocus
+                          autoFocus
+                          value={editing.value}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setEditing(null);
+                            c.commit?.(task, value);
+                            bodyRef.current?.focus();
+                          }}
+                          onBlur={() => setEditing(null)}
+                          onKeyDown={(e) => {
+                            e.stopPropagation();
+                            if (e.key === 'Escape') setEditing(null);
+                          }}
+                        >
+                          {(c.options?.(ctx) ?? []).map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
+                            </option>
+                          ))}
+                        </select>
+                      ) : isEditing ? (
                         <input
                           className="h-6 w-full rounded border border-focus bg-surface px-1 text-[13px] outline-none"
                           type={c.editor === 'date' ? 'date' : 'text'}

@@ -1,4 +1,5 @@
-import { fieldDef, setCustomFieldValue, taskFieldValue, type ColumnConfig, type ProjectDocument, type Task } from '@ovoproject/core';
+import { customFieldDefinition, fieldDef, indicatorFor, setCustomFieldValue, taskFieldValue, type ColumnConfig, type ProjectDocument, type Task } from '@ovoproject/core';
+import { IndicatorIcon } from '@/components/tableui/IndicatorIcon';
 import { fmtCurrency, fmtDate, fmtDuration, fmtNumber, fmtPercent, fmtWork, unitAliases } from '@ovoproject/shared';
 import { parseDuration, reschedule } from '@ovoproject/core';
 import type { ReactNode } from 'react';
@@ -21,7 +22,9 @@ export interface TaskColumn {
   key: string;
   width: number;
   align?: 'left' | 'right' | 'center';
-  editor?: 'text' | 'date' | 'number' | 'flag';
+  editor?: 'text' | 'date' | 'number' | 'flag' | 'select';
+  /** Options for the select editor (lookup tables). */
+  options?: (ctx: CellCtx) => { value: string; label: string }[];
   editable?: (t: Task) => boolean;
   cell: (t: Task, ctx: CellCtx) => ReactNode;
   editValue?: (t: Task, ctx: CellCtx) => string;
@@ -104,8 +107,7 @@ export const columnFor = (field: string, width?: number): TaskColumn | null => {
   }
   // Custom fields are editable; computed fields are read-only.
   const custom = def.custom;
-  const cell = (x: Task, ctx: CellCtx): ReactNode => {
-    if (x.blank) return '';
+  const plainCell = (x: Task, ctx: CellCtx): ReactNode => {
     const v = taskFieldValue(ctx.doc, x, field, ctx.baselineIndex);
     switch (def.kind) {
       case 'date':
@@ -124,13 +126,32 @@ export const columnFor = (field: string, width?: number): TaskColumn | null => {
         return typeof v === 'string' ? v : v === null || v === undefined ? '' : String(v);
     }
   };
+  const cell = (x: Task, ctx: CellCtx): ReactNode => {
+    if (x.blank) return '';
+    if (custom) {
+      const rule = indicatorFor(ctx.doc, x, field);
+      if (rule) {
+        const hide = customFieldDefinition(ctx.doc, field)?.indicatorsHideValue ?? true;
+        return (
+          <span className="inline-flex items-center gap-1">
+            <IndicatorIcon icon={rule.icon} color={rule.color} />
+            {hide ? null : plainCell(x, ctx)}
+          </span>
+        );
+      }
+    }
+    return plainCell(x, ctx);
+  };
   if (!custom) return { key: field, width: w, align: def.kind === 'text' || def.kind === 'date' || def.kind === 'enum' ? 'left' : 'right', cell };
-  const editor = def.kind === 'date' ? 'date' : def.kind === 'flag' ? 'flag' : def.kind === 'number' || def.kind === 'currency' ? 'number' : 'text';
+  const lookupDef = customFieldDefinition(session.doc, field);
+  const hasLookup = !!lookupDef && lookupDef.lookup.length > 0 && lookupDef.lookupOnly;
+  const editor = hasLookup ? 'select' : def.kind === 'date' ? 'date' : def.kind === 'flag' ? 'flag' : def.kind === 'number' || def.kind === 'currency' ? 'number' : 'text';
   return {
     key: field,
     width: w,
     align: def.kind === 'number' || def.kind === 'currency' || def.kind === 'duration' ? 'right' : 'left',
     editor,
+    options: (ctx) => [{ value: '', label: '' }, ...(customFieldDefinition(ctx.doc, field)?.lookup ?? []).map((e) => ({ value: e.value, label: e.description ? `${e.value} — ${e.description}` : e.value }))],
     editable: notBlank,
     cell,
     editValue: (x, ctx) => {
