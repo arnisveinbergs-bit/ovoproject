@@ -1,0 +1,39 @@
+{
+  "app": { "name": "{appName}", "untitled": "Untitled project" },
+  "menu": { "file": "File", "edit": "Edit", "view": "View", "help": "Help" },
+  "action": {
+    "new": "New",
+    "open": "Open…",
+    "save": "Save",
+    "saveAs": "Save as…",
+    "close": "Close",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "undo": "Undo",
+    "redo": "Redo",
+    "undoNamed": "Undo: {label}",
+    "redoNamed": "Redo: {label}",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "outlineLevel": "Outline level {level}",
+    "retry": "Retry"
+  },
+  "settings": { "language": "Language", "theme": "Theme", "themeLight": "Light", "themeDark": "Dark", "themeSystem": "System" },
+  "file": {
+    "openTitle": "Open a project",
+    "supported": "Microsoft Project files (.mpp, .mpt), Project XML (.xml), MPX (.mpx) and {appName} files (.ovoproj)",
+    "dropHint": "Drop a file here or use Open…",
+    "opening": "Opening {name}…",
+    "opened": "Opened {name}: {tasks} tasks, {relations} links, {resources} resources",
+    "openFailed": "Could not open {name}",
+    "saved": "Saved {name}",
+    "unsaved": "Unsaved changes",
+    "nativeOnly": "In this phase files are saved in the {appName} format (.ovoproj); Project XML and .mpp saving arrive in Phase 3.",
+    "bridgeUnavailable": "The file bridge is not running. Microsoft Project files need it; {appName} files (.ovoproj) open without it.",
+    "bridgeDevHint": "Start it with: pnpm dev:bridge",
+    "readOnlySource": "Opened from {format}; saving writes a copy in the .ovoproj format."
+  },
+  "status": { "tasks": "{count, plural, one {# task} other {# tasks}}", "selected": "Row {row}", "bridge": "File bridge: {state}", "bridgeOn": "connected", "bridgeOff": "not connected" },
+  "edit": { "rename": "Rename task", "notes": "Edit notes", "expand": "Expand", "collapse": "Collapse", "expandAll": "Expand all", "collapseAll": "Collapse all", "outlineLevel": "Show outline level {level}" },
+  "project": { "start": "Project start", "finish": "Project finish", "statusDate": "Status date", "calendar": "Calendar", "currency": "Currency" }
+}

@@ -1,0 +1,39 @@
+{
+  "app": { "name": "{appName}", "untitled": "Проєкт без назви" },
+  "menu": { "file": "Файл", "edit": "Редагувати", "view": "Вигляд", "help": "Довідка" },
+  "action": {
+    "new": "Створити",
+    "open": "Відкрити…",
+    "save": "Зберегти",
+    "saveAs": "Зберегти як…",
+    "close": "Закрити",
+    "cancel": "Скасувати",
+    "ok": "Гаразд",
+    "undo": "Скасувати дію",
+    "redo": "Повторити",
+    "undoNamed": "Скасувати: {label}",
+    "redoNamed": "Повторити: {label}",
+    "expandAll": "Розгорнути все",
+    "collapseAll": "Згорнути все",
+    "outlineLevel": "Рівень {level}",
+    "retry": "Спробувати ще раз"
+  },
+  "settings": { "language": "Мова", "theme": "Тема", "themeLight": "Світла", "themeDark": "Темна", "themeSystem": "Як у системі" },
+  "file": {
+    "openTitle": "Відкрити проєкт",
+    "supported": "Файли Microsoft Project (.mpp, .mpt), Project XML (.xml), MPX (.mpx) і файли {appName} (.ovoproj)",
+    "dropHint": "Перетягніть файл сюди або натисніть Відкрити…",
+    "opening": "Відкривається {name}…",
+    "opened": "Відкрито {name}: завдань — {tasks}, зв’язків — {relations}, ресурсів — {resources}",
+    "openFailed": "Не вдалося відкрити {name}",
+    "saved": "Збережено: {name}",
+    "unsaved": "Незбережені зміни",
+    "nativeOnly": "На цьому етапі файли зберігаються у форматі {appName} (.ovoproj); збереження в Project XML і .mpp з’явиться на етапі 3.",
+    "bridgeUnavailable": "Файловий міст не запущено. Він потрібен для файлів Microsoft Project; файли {appName} (.ovoproj) відкриваються і без нього.",
+    "bridgeDevHint": "Запустіть його командою: pnpm dev:bridge",
+    "readOnlySource": "Відкрито з {format}; під час збереження записується копія у форматі .ovoproj."
+  },
+  "status": { "tasks": "{count, plural, one {# завдання} few {# завдання} other {# завдань}}", "selected": "Рядок {row}", "bridge": "Файловий міст: {state}", "bridgeOn": "підключено", "bridgeOff": "не підключено" },
+  "edit": { "rename": "Перейменувати завдання", "notes": "Редагувати нотатки", "expand": "Розгорнути", "collapse": "Згорнути", "expandAll": "Розгорнути все", "collapseAll": "Згорнути все", "outlineLevel": "Показати рівень {level}" },
+  "project": { "start": "Початок проєкту", "finish": "Завершення проєкту", "statusDate": "Дата звіту", "calendar": "Календар", "currency": "Валюта" }
+}

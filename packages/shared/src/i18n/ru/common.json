@@ -1,0 +1,39 @@
+{
+  "app": { "name": "{appName}", "untitled": "Проект без названия" },
+  "menu": { "file": "Файл", "edit": "Правка", "view": "Вид", "help": "Справка" },
+  "action": {
+    "new": "Создать",
+    "open": "Открыть…",
+    "save": "Сохранить",
+    "saveAs": "Сохранить как…",
+    "close": "Закрыть",
+    "cancel": "Отмена",
+    "ok": "ОК",
+    "undo": "Отменить",
+    "redo": "Повторить",
+    "undoNamed": "Отменить: {label}",
+    "redoNamed": "Повторить: {label}",
+    "expandAll": "Развернуть всё",
+    "collapseAll": "Свернуть всё",
+    "outlineLevel": "Уровень {level}",
+    "retry": "Повторить попытку"
+  },
+  "settings": { "language": "Язык", "theme": "Тема", "themeLight": "Светлая", "themeDark": "Тёмная", "themeSystem": "Как в системе" },
+  "file": {
+    "openTitle": "Открыть проект",
+    "supported": "Файлы Microsoft Project (.mpp, .mpt), Project XML (.xml), MPX (.mpx) и файлы {appName} (.ovoproj)",
+    "dropHint": "Перетащите файл сюда или нажмите Открыть…",
+    "opening": "Открывается {name}…",
+    "opened": "Открыт {name}: задач — {tasks}, связей — {relations}, ресурсов — {resources}",
+    "openFailed": "Не удалось открыть {name}",
+    "saved": "Сохранено: {name}",
+    "unsaved": "Несохранённые изменения",
+    "nativeOnly": "На этом этапе файлы сохраняются в формате {appName} (.ovoproj); сохранение в Project XML и .mpp появится на этапе 3.",
+    "bridgeUnavailable": "Файловый мост не запущен. Он нужен для файлов Microsoft Project; файлы {appName} (.ovoproj) открываются и без него.",
+    "bridgeDevHint": "Запустите его командой: pnpm dev:bridge",
+    "readOnlySource": "Открыт из {format}; при сохранении записывается копия в формате .ovoproj."
+  },
+  "status": { "tasks": "{count, plural, one {# задача} few {# задачи} other {# задач}}", "selected": "Строка {row}", "bridge": "Файловый мост: {state}", "bridgeOn": "подключён", "bridgeOff": "не подключён" },
+  "edit": { "rename": "Переименовать задачу", "notes": "Изменить заметки", "expand": "Развернуть", "collapse": "Свернуть", "expandAll": "Развернуть всё", "collapseAll": "Свернуть всё", "outlineLevel": "Показать уровень {level}" },
+  "project": { "start": "Начало проекта", "finish": "Окончание проекта", "statusDate": "Дата отчёта", "calendar": "Календарь", "currency": "Валюта" }
+}

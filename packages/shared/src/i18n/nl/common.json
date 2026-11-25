@@ -1,0 +1,39 @@
+{
+  "app": { "name": "{appName}", "untitled": "Naamloos project" },
+  "menu": { "file": "Bestand", "edit": "Bewerken", "view": "Weergave", "help": "Help" },
+  "action": {
+    "new": "Nieuw",
+    "open": "Openen…",
+    "save": "Opslaan",
+    "saveAs": "Opslaan als…",
+    "close": "Sluiten",
+    "cancel": "Annuleren",
+    "ok": "OK",
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw",
+    "undoNamed": "Ongedaan maken: {label}",
+    "redoNamed": "Opnieuw: {label}",
+    "expandAll": "Alles uitvouwen",
+    "collapseAll": "Alles samenvouwen",
+    "outlineLevel": "Niveau {level}",
+    "retry": "Opnieuw proberen"
+  },
+  "settings": { "language": "Taal", "theme": "Thema", "themeLight": "Licht", "themeDark": "Donker", "themeSystem": "Systeem" },
+  "file": {
+    "openTitle": "Een project openen",
+    "supported": "Microsoft Project-bestanden (.mpp, .mpt), Project XML (.xml), MPX (.mpx) en {appName}-bestanden (.ovoproj)",
+    "dropHint": "Sleep een bestand hierheen of gebruik Openen…",
+    "opening": "{name} wordt geopend…",
+    "opened": "{name} geopend: {tasks} taken, {relations} koppelingen, {resources} resources",
+    "openFailed": "Kan {name} niet openen",
+    "saved": "{name} opgeslagen",
+    "unsaved": "Niet-opgeslagen wijzigingen",
+    "nativeOnly": "In deze fase worden bestanden opgeslagen in de {appName}-indeling (.ovoproj); opslaan als Project XML en .mpp volgt in fase 3.",
+    "bridgeUnavailable": "De bestandsbrug draait niet. Microsoft Project-bestanden hebben die nodig; {appName}-bestanden (.ovoproj) openen ook zonder.",
+    "bridgeDevHint": "Start deze met: pnpm dev:bridge",
+    "readOnlySource": "Geopend vanuit {format}; bij opslaan wordt een kopie in de .ovoproj-indeling geschreven."
+  },
+  "status": { "tasks": "{count, plural, one {# taak} other {# taken}}", "selected": "Rij {row}", "bridge": "Bestandsbrug: {state}", "bridgeOn": "verbonden", "bridgeOff": "niet verbonden" },
+  "edit": { "rename": "Taak hernoemen", "notes": "Notities bewerken", "expand": "Uitvouwen", "collapse": "Samenvouwen", "expandAll": "Alles uitvouwen", "collapseAll": "Alles samenvouwen", "outlineLevel": "Niveau {level} tonen" },
+  "project": { "start": "Projectstart", "finish": "Projecteinde", "statusDate": "Statusdatum", "calendar": "Kalender", "currency": "Valuta" }
+}

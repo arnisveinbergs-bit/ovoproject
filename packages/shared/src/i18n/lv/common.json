@@ -1,0 +1,39 @@
+{
+  "app": { "name": "{appName}", "untitled": "Projekts bez nosaukuma" },
+  "menu": { "file": "Fails", "edit": "Rediģēt", "view": "Skats", "help": "Palīdzība" },
+  "action": {
+    "new": "Jauns",
+    "open": "Atvērt…",
+    "save": "Saglabāt",
+    "saveAs": "Saglabāt kā…",
+    "close": "Aizvērt",
+    "cancel": "Atcelt",
+    "ok": "Labi",
+    "undo": "Atsaukt",
+    "redo": "Atcelt atsaukšanu",
+    "undoNamed": "Atsaukt: {label}",
+    "redoNamed": "Atkārtot: {label}",
+    "expandAll": "Izvērst visu",
+    "collapseAll": "Sakļaut visu",
+    "outlineLevel": "{level}. līmenis",
+    "retry": "Mēģināt vēlreiz"
+  },
+  "settings": { "language": "Valoda", "theme": "Izskats", "themeLight": "Gaišs", "themeDark": "Tumšs", "themeSystem": "Kā sistēmā" },
+  "file": {
+    "openTitle": "Atvērt projektu",
+    "supported": "Microsoft Project faili (.mpp, .mpt), Project XML (.xml), MPX (.mpx) un {appName} faili (.ovoproj)",
+    "dropHint": "Ievelc failu šeit vai izmanto Atvērt…",
+    "opening": "Atver {name}…",
+    "opened": "Atvērts {name}: {tasks} uzdevumi, {relations} saites, {resources} resursi",
+    "openFailed": "Neizdevās atvērt {name}",
+    "saved": "Saglabāts {name}",
+    "unsaved": "Nesaglabātas izmaiņas",
+    "nativeOnly": "Šajā fāzē faili tiek saglabāti {appName} formātā (.ovoproj); Project XML un .mpp saglabāšana būs 3. fāzē.",
+    "bridgeUnavailable": "Failu tilts nav palaists. Microsoft Project failiem tas ir vajadzīgs; {appName} faili (.ovoproj) atveras arī bez tā.",
+    "bridgeDevHint": "Palaid to ar: pnpm dev:bridge",
+    "readOnlySource": "Atvērts no {format}; saglabājot tiek rakstīta kopija .ovoproj formātā."
+  },
+  "status": { "tasks": "{count, plural, zero {# uzdevumu} one {# uzdevums} other {# uzdevumi}}", "selected": "{row}. rinda", "bridge": "Failu tilts: {state}", "bridgeOn": "pieslēgts", "bridgeOff": "nav pieslēgts" },
+  "edit": { "rename": "Pārdēvēt uzdevumu", "notes": "Rediģēt piezīmes", "expand": "Izvērst", "collapse": "Sakļaut", "expandAll": "Izvērst visu", "collapseAll": "Sakļaut visu", "outlineLevel": "Rādīt {level}. līmeni" },
+  "project": { "start": "Projekta sākums", "finish": "Projekta beigas", "statusDate": "Statusa datums", "calendar": "Kalendārs", "currency": "Valūta" }
+}
