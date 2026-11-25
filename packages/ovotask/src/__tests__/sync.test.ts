@@ -162,13 +162,14 @@ describe('export → OvoTask', () => {
 describe('import ← OvoTask', () => {
   it('creates local tasks with dates, notes, percent, assignee, hierarchy and links', async () => {
     const { server, client, ctx } = await setup();
-    const parent = server.addTask({ title: 'Remote parent' });
+    const parent = server.addTask({ title: 'Remote parent', assignee: server.users[0]! });
     const a = server.addTask({
       title: 'Remote A',
       parentTaskId: parent.id,
       startAt: '2026-02-02T12:00:00.000Z',
       dueAt: '2026-02-04T12:00:00.000Z',
       assignee: server.users[1]!,
+      collaborators: [server.users[0]!],
       description: plainToRichText('Notes here'),
     });
     const b = server.addTask({
@@ -214,8 +215,14 @@ describe('import ← OvoTask', () => {
     expect(la.finish).toBe('2026-02-04T17:00:00');
     expect(la.notes).toBe('Notes here');
     expect(linkedId(la)).toBe(a.id);
-    expect(doc.resources.map((r) => r.name)).toEqual(['Jānis Ozols']);
-    expect(doc.assignments.some((x) => x.taskUid === la.uid)).toBe(true);
+    expect(doc.resources.map((r) => r.name).sort()).toEqual(['Anna Bērziņa', 'Jānis Ozols']);
+    expect(doc.assignments.filter((x) => x.taskUid === la.uid)).toHaveLength(2);
+    // Parent tasks get no assignment (summary rows cannot carry one).
+    expect(
+      doc.assignments.some(
+        (x) => x.taskUid === doc.tasks.find((t) => t.name === 'Remote parent')!.uid,
+      ),
+    ).toBe(false);
     const lb = doc.tasks.find((t) => t.name === 'Remote B')!;
     expect(lb.percentComplete).toBe(100);
     expect(doc.relations).toEqual([

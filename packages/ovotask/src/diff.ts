@@ -1,4 +1,10 @@
-import type { ProjectDocument, Task } from '@ovoproject/core';
+import {
+  localToMs,
+  msToLocal,
+  WorkingCalendar,
+  type ProjectDocument,
+  type Task,
+} from '@ovoproject/core';
 import {
   diffFields,
   guidOf,
@@ -83,6 +89,22 @@ export const buildPreview = (
   const { pairs, remoteOnly } = matchTasks(doc, localTasks, remote, ctx);
   const items: PreviewItem[] = [];
   const sourceSide: Side = direction === 'export' ? 'local' : 'remote';
+  // OvoTask dates may fall on non-working days; the plan can only start on the next and finish on
+  // the previous working day, so compare against those.
+  const cals = WorkingCalendar.buildAll(doc);
+  const cal =
+    (doc.project.defaultCalendarUid !== null
+      ? cals.get(doc.project.defaultCalendarUid)
+      : undefined) ?? WorkingCalendar.standard();
+  const snap = (f: MappedFields): MappedFields => ({
+    ...f,
+    start: f.start
+      ? msToLocal(cal.nextWorkingTime(localToMs(`${f.start}T08:00:00`))).slice(0, 10)
+      : null,
+    finish: f.finish
+      ? msToLocal(cal.prevWorkingTime(localToMs(`${f.finish}T17:00:00`))).slice(0, 10)
+      : null,
+  });
 
   const warningsFor = (t: Task): PreviewItem['warnings'] => {
     const w: PreviewItem['warnings'] = [];
@@ -111,7 +133,7 @@ export const buildPreview = (
     const pair = pairs.find((p) => p.local.uid === t.uid);
     const local = localFields(doc, t);
     if (pair) {
-      const remoteF = remoteFields(pair.remote, ctx);
+      const remoteF = snap(remoteFields(pair.remote, ctx));
       const changed = diffFields(local, remoteF);
       items.push({
         key: pair.remote.id,

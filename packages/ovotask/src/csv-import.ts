@@ -104,11 +104,14 @@ export const importCsvRows = (
       ? cals.get(doc.project.defaultCalendarUid)
       : undefined) ?? WorkingCalendar.standard();
   for (const { r } of ordered) {
-    const parentUid = (r.parentExternalId ? uidByExt.get(r.parentExternalId) : undefined) ?? underUid ?? null;
+    const parentUid =
+      (r.parentExternalId ? uidByExt.get(r.parentExternalId) : undefined) ?? underUid ?? null;
     const uid = nextUid(doc);
     if (parentUid === null) {
       const root = doc.tasks.find((t) => t.outlineLevel === 0);
-      doc.tasks.push(makeTask(doc, uid, root ? root.uid : null, 1, { name: r.title }));
+      let pos = doc.tasks.length;
+      while (pos > 1 && doc.tasks[pos - 1]!.blank) pos--;
+      doc.tasks.splice(pos, 0, makeTask(doc, uid, root ? root.uid : null, 1, { name: r.title }));
     } else {
       const i = doc.tasks.findIndex((t) => t.uid === parentUid);
       const parent = doc.tasks[i]!;

@@ -140,8 +140,9 @@ export const SyncDialog = ({
         setProjects((ps) => [...(ps ?? []), created]);
         setProjectId(pid);
       }
+      // Importing with GUID write-back needs the OvoTask-side fields too; a read-only import never creates anything.
       const fields =
-        mode === 'import'
+        mode === 'import' && !writeBack
           ? await lookupRemoteFields(client)
           : await ensureRemoteFields(client, pid);
       const [users, tasks] = await Promise.all([client.users(), client.tasksOfProject(pid)]);

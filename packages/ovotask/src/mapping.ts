@@ -173,14 +173,21 @@ export const diffFields = (a: MappedFields, b: MappedFields): (keyof MappedField
   const summary = a.summary || b.summary;
   for (const k of ['title', 'notes', 'start', 'finish', 'percentComplete', 'milestone'] as const) {
     if (k === 'start' && milestone) continue;
-    if ((k === 'start' || k === 'finish') && summary && (a[k] === null || b[k] === null)) continue;
-    if (k === 'percentComplete' && summary && (a[k] === 0 || b[k] === 0)) continue;
-    if (k === 'milestone' && summary) continue;
+    // A missing date in OvoTask means "not set", not "clear it"; plan dates are always computed.
+    if ((k === 'start' || k === 'finish') && (a[k] === null || b[k] === null)) continue;
+    // Summary rows roll up dates and progress in the plan; OvoTask parents carry their own values.
+    if (
+      (k === 'start' || k === 'finish' || k === 'percentComplete' || k === 'milestone') &&
+      summary
+    )
+      continue;
     if (a[k] !== b[k]) out.push(k);
   }
+  // Summary rows cannot carry assignments in the plan, so an assignee on an OvoTask parent is not a difference.
   if (
+    !summary &&
     (a.assigneeEmail ?? a.assigneeName?.toLowerCase() ?? null) !==
-    (b.assigneeEmail ?? b.assigneeName?.toLowerCase() ?? null)
+      (b.assigneeEmail ?? b.assigneeName?.toLowerCase() ?? null)
   )
     out.push('assigneeEmail');
   return out;

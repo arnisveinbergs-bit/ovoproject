@@ -136,7 +136,10 @@ const appendChild = (doc: ProjectDocument, parentUid: number | null, name: strin
   const uid = nextUid(doc);
   if (parentUid === null) {
     const root = doc.tasks.find((t) => t.outlineLevel === 0);
-    doc.tasks.push(makeTask(doc, uid, root ? root.uid : null, 1, { name }));
+    // Before trailing blank rows, so a fresh plan does not start with an empty line.
+    let pos = doc.tasks.length;
+    while (pos > 1 && doc.tasks[pos - 1]!.blank) pos--;
+    doc.tasks.splice(pos, 0, makeTask(doc, uid, root ? root.uid : null, 1, { name }));
   } else {
     const i = doc.tasks.findIndex((t) => t.uid === parentUid);
     const parent = doc.tasks[i]!;
@@ -223,10 +226,16 @@ const pullFields = (doc: ProjectDocument, uid: number, ot: OtTask, ctx: MappingC
   const people = [ot.assignee, ...(ot.collaborators ?? [])].filter(
     (u): u is NonNullable<typeof u> => !!u,
   );
-  for (const u of people) {
-    const ruid = resourceFor(doc, u);
-    if (!doc.assignments.some((a) => a.taskUid === uid && a.resourceUid === ruid))
-      assignResource(uid, ruid)(doc);
+  if (people.length && !t.summary) {
+    // Keep the dates OvoTask gave us: effort-driven shortening must not apply while importing.
+    const duration = t.duration ? { ...t.duration } : null;
+    for (const u of people) {
+      const ruid = resourceFor(doc, u);
+      if (!doc.assignments.some((a) => a.taskUid === uid && a.resourceUid === ruid))
+        assignResource(uid, ruid)(doc);
+    }
+    if (duration) t.duration = duration;
+    reschedule(doc);
   }
   setCustomFieldValue(uid, LINK_FIELD_KEY, ot.id)(doc);
   ensureLinkAlias(doc);
