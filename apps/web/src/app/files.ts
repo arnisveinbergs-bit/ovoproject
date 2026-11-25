@@ -1,4 +1,4 @@
-import { parseProjectDocument, type ProjectDocument } from '@ovoproject/core';
+import { normalizeAndSchedule, parseProjectDocument, type ProjectDocument } from '@ovoproject/core';
 import { BRIDGE_EXTENSIONS, NATIVE_EXTENSION } from '@ovoproject/shared';
 import { toast } from 'sonner';
 import { desktop } from '@/bridge/tauri';
@@ -28,10 +28,24 @@ const announceOpened = (name: string, doc: ProjectDocument) => {
   }
 };
 
+/** Dates of auto tasks before/after our recalculation, to tell the user what moved. */
+const countDateChanges = (before: ProjectDocument, after: ProjectDocument): number => {
+  const prev = new Map(before.tasks.map((t) => [t.uid, `${t.start}|${t.finish}`]));
+  let n = 0;
+  for (const t of after.tasks) if (!t.blank && t.outlineLevel > 0 && prev.get(t.uid) !== `${t.start}|${t.finish}`) n++;
+  return n;
+};
+
 const install = (doc: ProjectDocument, name: string, path: string | null) => {
-  session.replace(doc);
-  setUi({ fileName: name, filePath: path, hasProject: true, selectedUid: doc.tasks.find((x) => x.outlineLevel > 0)?.uid ?? null });
-  announceOpened(name, doc);
+  // Like MS Project with automatic calculation on: the plan is recalculated when opened.
+  const scheduled = structuredClone(doc);
+  normalizeAndSchedule(scheduled);
+  const moved = countDateChanges(doc, scheduled);
+  session.replace(scheduled);
+  const first = scheduled.tasks.find((x) => x.outlineLevel > 0 && !x.blank)?.uid ?? null;
+  setUi({ fileName: name, filePath: path, hasProject: true, selectedUid: first, selectedUids: first === null ? [] : [first], anchorUid: first });
+  announceOpened(name, scheduled);
+  if (moved > 0) toast.message(t('msg.rescheduled', { count: moved }), { duration: 6000 });
 };
 
 const fail = (name: string, err: unknown) => {
@@ -151,6 +165,13 @@ export const openDevPathFromUrl = async () => {
   const name = baseName(path);
   setUi({ busy: t('file.opening', { name }) });
   try {
+    if (fileExtension(name) === NATIVE_EXTENSION) {
+      // Vite serves files under the project root at /@fs/<absolute path> in development.
+      const res = await fetch(`/@fs${path}`);
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      install(parseProjectDocument(await res.json()), name, path);
+      return;
+    }
     const reader = projectReader();
     if (!(await reader.available())) {
       toast.error(t('file.bridgeUnavailable'), { description: t('file.bridgeDevHint') });
@@ -166,7 +187,10 @@ export const openDevPathFromUrl = async () => {
 
 export const newProject = () => {
   const doc = parseProjectDocument({
-    tasks: [{ uid: 0, id: 0, name: '', outlineLevel: 0, summary: true }],
+    tasks: [
+      { uid: 0, id: 0, name: '', outlineLevel: 0, summary: true },
+      { uid: 1, id: 1, name: '', outlineLevel: 1, parentUid: 0, blank: true },
+    ],
     calendars: [
       {
         uid: 1,
@@ -180,8 +204,9 @@ export const newProject = () => {
     ],
     project: { defaultCalendarUid: 1 },
   });
+  normalizeAndSchedule(doc);
   session.replace(doc);
-  setUi({ fileName: null, filePath: null, hasProject: true, selectedUid: null });
+  setUi({ fileName: null, filePath: null, hasProject: true, selectedUid: null, selectedUids: [], anchorUid: null });
 };
 
 export const refreshBridgeState = async () => {

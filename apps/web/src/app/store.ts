@@ -11,8 +11,22 @@ export interface UiState {
   filePath: string | null;
   hasProject: boolean;
   busy: string | null;
+  /** Focused row (keyboard cursor). */
   selectedUid: number | null;
+  /** All selected rows (range/toggle selection); always contains selectedUid when not null. */
+  selectedUids: number[];
+  /** Anchor for shift-range selection. */
+  anchorUid: number | null;
   bridgeAvailable: boolean | null;
+  /** Gantt zoom level id and whether the chart pane is shown. */
+  zoomId: string;
+  showGantt: boolean;
+  /** Width of the table pane in px (the Gantt takes the rest). */
+  tableWidth: number;
+  /** Ask the table to open an editor (after inserting a task). */
+  editRequest: { uid: number; column: string } | null;
+  /** Timestamp token: ask the Gantt to scroll to the selected task. */
+  scrollToSelected: number;
 }
 
 let ui: UiState = {
@@ -21,7 +35,14 @@ let ui: UiState = {
   hasProject: false,
   busy: null,
   selectedUid: null,
+  selectedUids: [],
+  anchorUid: null,
   bridgeAvailable: null,
+  zoomId: 'months-weeks',
+  showGantt: true,
+  tableWidth: 620,
+  editRequest: null,
+  scrollToSelected: 0,
 };
 const uiListeners = new Set<() => void>();
 
@@ -36,6 +57,28 @@ const subscribeUi = (l: () => void) => {
 };
 
 export const useUi = (): UiState => useSyncExternalStore(subscribeUi, () => ui, () => ui);
+export const getUi = (): UiState => ui;
+
+/** Select one row (plain click / keyboard move). */
+export const selectOnly = (uid: number | null) => setUi({ selectedUid: uid, selectedUids: uid === null ? [] : [uid], anchorUid: uid });
+
+/** Toggle a row in the selection (Ctrl/Cmd+click). */
+export const selectToggle = (uid: number) => {
+  const set = new Set(ui.selectedUids);
+  if (set.has(uid)) set.delete(uid);
+  else set.add(uid);
+  setUi({ selectedUid: uid, selectedUids: [...set], anchorUid: uid });
+};
+
+/** Select the range between the anchor and `uid` in the given visible row order (Shift+click / Shift+arrows). */
+export const selectRange = (uid: number, visibleUids: readonly number[]) => {
+  const anchor = ui.anchorUid ?? ui.selectedUid ?? uid;
+  const a = visibleUids.indexOf(anchor);
+  const b = visibleUids.indexOf(uid);
+  if (a < 0 || b < 0) return selectOnly(uid);
+  const [lo, hi] = a < b ? [a, b] : [b, a];
+  setUi({ selectedUid: uid, selectedUids: visibleUids.slice(lo, hi + 1), anchorUid: anchor });
+};
 
 // The session emits on every change; React re-renders from the new document reference.
 let version = 0;

@@ -6,7 +6,7 @@ import { durationValue, type ProjectDocument, type Relation, type Task } from '@
  * MS Project style predecessor text: "12", "12SS+2 d", "7FS-1 w". Uses row IDs, as the
  * Predecessors column does. Returns a map task uid -> text.
  */
-export const predecessorTexts = (doc: ProjectDocument, locale: Locale): Map<number, string> => {
+export const predecessorTexts = (doc: ProjectDocument, locale: Locale, typeLabels?: Record<string, string>): Map<number, string> => {
   const idByUid = new Map<number, number>();
   for (const t of doc.tasks) idByUid.set(t.uid, t.id);
   const byTask = new Map<number, Relation[]>();
@@ -23,7 +23,7 @@ export const predecessorTexts = (doc: ProjectDocument, locale: Locale): Map<numb
         .map((r) => {
           const id = idByUid.get(r.predecessorUid) ?? r.predecessorUid;
           const lag = r.lag.minutes;
-          const type = r.type === 'FS' && lag === 0 ? '' : r.type;
+          const type = r.type === 'FS' && lag === 0 ? '' : (typeLabels?.[r.type] ?? r.type);
           const lagText =
             lag === 0
               ? ''

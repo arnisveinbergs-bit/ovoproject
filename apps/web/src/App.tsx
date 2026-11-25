@@ -3,7 +3,8 @@ import { Toaster } from 'sonner';
 import { openDevPathFromUrl, openFileObject, openPath, openWithDialog, refreshBridgeState, saveAs } from '@/app/files';
 import { session, useUi } from '@/app/store';
 import { StatusBar } from '@/components/StatusBar';
-import { TaskTable } from '@/components/TaskTable';
+import { PlanView } from '@/components/PlanView';
+import { useTaskInfoDialog } from '@/components/task-info';
 import { Toolbar } from '@/components/Toolbar';
 import { Welcome } from '@/components/Welcome';
 import { isTauri } from '@/lib/platform';
@@ -77,6 +78,7 @@ const useFileDrop = () => {
 
 export const App = () => {
   const ui = useUi();
+  const taskInfo = useTaskInfoDialog();
   useShortcuts();
   const { dragging, browserProps } = useFileDrop();
   useEffect(() => {
@@ -87,7 +89,8 @@ export const App = () => {
   return (
     <div className={cn('flex h-full flex-col', dragging && 'ring-2 ring-inset ring-accent')} {...browserProps}>
       <Toolbar />
-      <main className="min-h-0 flex-1">{ui.hasProject ? <TaskTable /> : <Welcome />}</main>
+      <main className="min-h-0 flex-1">{ui.hasProject ? <PlanView onOpenTask={taskInfo.open} /> : <Welcome />}</main>
+      {taskInfo.element}
       <StatusBar />
       <Toaster richColors position="bottom-right" />
     </div>

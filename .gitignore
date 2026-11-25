@@ -13,3 +13,4 @@ apps/desktop/src-tauri/binaries/
 *.ovoproj.bak
 .tools/
 coverage/
+samples/large-*.ovoproj
