@@ -3,8 +3,25 @@ mod bridge;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use std::sync::Mutex;
+
 use bridge::{BridgeError, BridgeState};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
+
+/// Files the OS asked us to open (Finder double-click, `open -a`) before the web view was ready.
+#[derive(Default)]
+pub struct PendingOpen(pub Mutex<Vec<String>>);
+
+/// The web app calls this once on start-up to pick up files passed at launch.
+#[tauri::command]
+fn take_pending_open_files(state: State<'_, PendingOpen>) -> Vec<String> {
+    let mut v = state.0.lock().map(|mut g| std::mem::take(&mut *g)).unwrap_or_default();
+    // Command line arguments (Windows/Linux file associations, manual launches).
+    if v.is_empty() {
+        v = std::env::args().skip(1).filter(|a| !a.starts_with('-') && std::path::Path::new(a).is_file()).collect();
+    }
+    v
+}
 
 /// True when the bridge answers a ping (starting it if needed).
 #[tauri::command]
@@ -71,19 +88,42 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .manage(BridgeState::default())
+        .manage(PendingOpen::default())
         .invoke_handler(tauri::generate_handler![
             bridge_available,
             bridge_read,
             bridge_request,
             read_text_file,
             write_text_file_with_backup,
-            write_temp_file
+            write_temp_file,
+            take_pending_open_files
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::Destroyed = event {
                 bridge::shutdown(window.state::<BridgeState>().inner());
             }
         })
-        .run(tauri::generate_context!())
-        .expect("error while running OvoProject");
+        .build(tauri::generate_context!())
+        .expect("error while building OvoProject")
+        .run(|app, event| {
+            // macOS delivers file associations and `open -a` arguments as "Opened" events.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = event {
+                let paths: Vec<String> = urls.iter().filter_map(|u| u.to_file_path().ok()).map(|p| p.to_string_lossy().to_string()).collect();
+                if paths.is_empty() {
+                    return;
+                }
+                if app.emit("open-files", paths.clone()).is_err() {
+                    if let Ok(mut pending) = app.state::<PendingOpen>().0.lock() {
+                        pending.extend(paths.clone());
+                    }
+                }
+                if let Ok(mut pending) = app.state::<PendingOpen>().0.lock() {
+                    // Keep a copy for the start-up pick-up as well: the web view may not listen yet.
+                    pending.extend(paths);
+                }
+            }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app, event);
+        });
 }

@@ -44,9 +44,13 @@ In the browser the app opens `.ovoproj` files on its own and sends Microsoft Pro
 the bridge. While developing, `http://localhost:5174/?open=/absolute/path/to/plan.mpp` opens a
 file by path through the bridge.
 
-Desktop shell (needs Rust): `pnpm desktop:dev`. The shell finds `java` through
+Desktop shell (needs Rust): `pnpm desktop:dev`, or a debug bundle with
+`pnpm --filter @ovoproject/desktop exec tauri build --debug --bundles app` (result under
+`apps/desktop/src-tauri/target/debug/bundle/macos/OvoProject.app`; launch it with
+`open --env OVOPROJECT_JAVA_HOME=<jdk> -a <app> plan.mpp`). The shell finds `java` through
 `OVOPROJECT_JAVA_HOME`, `JAVA_HOME`, a bundled runtime, then the PATH, and
-`filebridge.jar` as a bundled resource or in `apps/filebridge/target`.
+`filebridge.jar` as a bundled resource or in `apps/filebridge/target`. Files passed by the OS
+(file associations, `open -a`) are opened on start.
 
 ## Checks
 

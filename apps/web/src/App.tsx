@@ -84,6 +84,26 @@ export const App = () => {
   const taskInfo = useTaskInfoDialog();
   useShortcuts();
   const { dragging, browserProps } = useFileDrop();
+  // Desktop: files passed by the OS (file associations, `open -a`), at launch and later.
+  useEffect(() => {
+    if (!isTauri()) return;
+    let unlisten: (() => void) | undefined;
+    void (async () => {
+      const { invoke } = await import('@tauri-apps/api/core');
+      const { listen } = await import('@tauri-apps/api/event');
+      const opened = new Set<string>();
+      const handle = (paths: string[]) => {
+        const path = paths.find((p) => !opened.has(p));
+        if (!path) return;
+        opened.add(path);
+        void openPath(path);
+      };
+      unlisten = await listen<string[]>('open-files', (e) => handle(e.payload));
+      const pending = await invoke<string[]>('take_pending_open_files');
+      if (pending.length) handle(pending);
+    })();
+    return () => unlisten?.();
+  }, []);
   useEffect(() => {
     void refreshBridgeState().then(openDevPathFromUrl);
     const id = setInterval(() => void refreshBridgeState(), 10_000);

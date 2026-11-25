@@ -96,3 +96,47 @@ Nav pārbaudīts / ierobežojumi:
   units/work) — 4. fāze.
 - Splits (Stop/Resume) un izlīdzināšana (leveling) nav.
 - Tauri apvalks joprojām nav kompilēts (nav Rust).
+
+## 3. fāze — failu slānis (2026-11-25)
+
+Rezultāts: plānu var saglabāt kā Project XML (MSPDI) ar MPXJ un kā `.ovoproj`; `.mpp`
+rakstīšana ir adapteris aiz `ProjectFileWriter` saskarnes (Aspose, pēc licences).
+
+Izdarīts:
+- `packages/core/src/io`: `ProjectFileWriter` saskarne, `WriterRegistry`, formātu
+  paplašinājumi, `.ovoproj` serializācija.
+- `apps/web`: trīs rakstītāji (ovoproj, mspdi, mpp), "Saglabāt" (⌘S) pārraksta atvērto failu,
+  ja formāts rakstāms, citādi "Saglabāt kā…" (⇧⌘S) ar formāta izvēli un pieejamības
+  iemesliem (nav tilta / nav licences / nav adaptera); `.mpp` nepieejamības gadījumā tiek
+  piedāvāts XML. Pārlūkā — lejupielāde, darbvirsmā — fails ar `.bak`.
+- `apps/filebridge`: `Importer` (JSON → MPXJ `ProjectFile`), operācijas `capabilities`, `write`
+  (atomiska rakstīšana + `.bak`), `export`; HTTP `POST /write`, `POST /export`, `GET
+  /capabilities`; CLI `write`/`capabilities`; Aspose adaptera karkass `src/aspose` aiz Maven
+  profila `aspose` (noklusējumā netiek būvēts; licence no `OVOPROJECT_ASPOSE_LICENSE` vai
+  `~/.config/ovoproject/aspose.lic`).
+- `apps/desktop`: vispārīga `bridge_request` komanda; Rust uz šī Mac tagad ir (rustup),
+  apvalks kompilējas.
+- `scripts/roundtrip.mjs`: fails → JSON → XML → JSON ar lauku salīdzinājumu.
+
+Pārbaudīts:
+- Round-trip `node scripts/roundtrip.mjs samples/ProjectGrindu2026_10_ver1.mpp`: 517 uzdevumi,
+  383 saites, 13 resursi, 107 piešķīrumi, 16 kalendāri; visi salīdzinātie lauki vienādi
+  (vienīgā atšķirība — MPXJ "Unnamed Resource" atvasinātā kalendāra bāze, kas failam nav
+  būtiska). JUnit: 26 testi (RoundTrip 7, Importer 8, WriteOp 4, SampleFile 7).
+- Pārlūkā: Saglabāt kā → Project XML → lejupielāde; .mpp rāda "adapteris nav iebūvēts".
+- Darbvirsmā: `OvoProject.app` (debug būve ar Rust) atver paraugu, ko padod Finder/`open -a`
+  (failu asociācijas), pats palaiž `filebridge.jar stdio` no resursiem un rāda Gantu.
+- MSPDI rakstītājs: `MSPDIWriter` ar MS Project saderīgu izvadi un `SaveVersion` 2016
+  (`<SaveVersion>14`), timephased datus neraksta (MS Project tos pārģenerē).
+
+Nav pārbaudīts / ierobežojumi:
+- **Gala pārbaude Project Plan 365 ir tava**: XML no `Saglabāt kā → Project XML` jāatver bez
+  kļūdām ar tiem pašiem datumiem. Pirmais fails pārbaudei: round-trip XML no parauga.
+- Darbvirsmā saglabāšanas sistēmas dialogs netika vadīts automātiski (fona rīki to nespēj);
+  rakstīšanas ceļš caur Rust `bridge_request` ir tas pats, kas pārbaudīts pa HTTP.
+- `.mpp` rakstīšana: Aspose adaptera kods ir, bet netiek būvēts un nav pārbaudīts, kamēr nav
+  licences (`mvn -Paspose package`, licence `OVOPROJECT_ASPOSE_LICENSE` vai
+  `~/.config/ovoproject/aspose.lic`). Bez licences "Saglabāt kā MPP" piedāvā XML.
+- XML nenes skatus/formatējumu un projekta `baselineDates` (formāta ierobežojums).
+- Java runtime vēl nav iepakots lietotnē (`OVOPROJECT_JAVA_HOME`/`JAVA_HOME`/PATH); jlink
+  runtime iepakošana — 7. fāzē.
