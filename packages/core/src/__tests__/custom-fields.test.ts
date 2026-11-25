@@ -32,6 +32,7 @@ describe('custom field lookups and indicators', () => {
     const v = ViewSettingsSchema.parse({ barStyles: { task: { ...DEFAULT_BAR_STYLES.task, fill: '#123456' } }, taskBars: { '5': { fill: '#ff0000' } } });
     expect(v.barStyles.task!.fill).toBe('#123456');
     expect(v.barStyles.task!.textRight).toBe('resources');
-    expect(v.taskBars['5']).toEqual({ fill: '#ff0000', border: null, pattern: null });
+    expect(v.taskBars['5']).toEqual({ fill: '#ff0000' });
+    expect(DEFAULT_BAR_STYLES.milestone.start.shape).toBe('diamond');
   });
 });
