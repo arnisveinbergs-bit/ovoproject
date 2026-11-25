@@ -258,3 +258,65 @@ Pārbaudīts pārlūkā: rezerves joslas, "Formatēt joslu" (sarkana josla), fil
 Fonts/Joslu stili dialogi atveras; testi 54/6/56 zaļi.
 Ierobežojumi: joslu stili un rindu formāti netiek rakstīti XML/.mpp (MPXJ tos neatbalsta);
 lookup tabulas XML nes, grafiskos indikatorus — nē.
+
+## 6. fāze — OvoTask imports/eksports (2026-11-25)
+
+Jauna pakotne `packages/ovotask` un rīkjoslas izvēlne **OvoTask** tīmekļa/darbvirsmas lietotnē.
+
+### Kas uzbūvēts
+- **REST klients** (`client.ts`) OvoTask publiskajam API `/api/v1`: Bearer pilnvara (personīgā
+  `ovk_…` vai JWT), kursoru lapošana, RFC 7807 kļūdas, `If-Match` versijas, 429 atkārtojumi.
+  Projekta uzdevumi tiek ielasīti kopā ar apakšuzdevumiem (`/subtasks`), atkarībām un aprakstiem.
+- **Lauku kartējums** (`mapping.ts`): nosaukums ↔ `title`, piezīmes ↔ `description` (Tiptap
+  rindkopas ↔ vienkāršs teksts), sākums ↔ `startAt`, beigas ↔ `dueAt` (datumi bez laika),
+  atskaites punkts ↔ `kind: milestone`, % pabeigts ↔ `completed` + OvoTask pielāgotais skaitļa
+  lauks **“Percent complete”**, resursi ↔ atbildīgais un līdzstrādnieki (pēc e‑pasta, tad pēc
+  vārda), hierarhija ↔ `parentTaskId`, saites FS ar nobīdi dienās ↔ `dependencies` (`lagDays`).
+  SS/FF/SF saites OvoTask nav — tās netiek eksportētas un priekšskatījumā ir brīdinājums.
+- **Saite starp ierakstiem**: OvoTask uzdevuma ID glabājas **Text30 “OvoTaskID”** (paraugā
+  brīvs); OvoTask pusē uzdevumam tiek rakstīts pielāgotais teksta lauks **“OvoProject GUID”**
+  (uzdevumiem bez GUID tas tiek ģenerēts). Atkārtots imports/eksports **atjaunina, nevis dublē**.
+- **Priekšskatījums** (`diff.ts`): katram uzdevumam statuss *jauns / mainīts / dzēsts /
+  nemainīts*, atšķirīgie lauki (vecā → jaunā vērtība) un **uzvarētāja puse** (Plāns / OvoTask /
+  Izlaist) — pa vienam vai visiem uzreiz. Datumus salīdzina pa darba dienām (OvoTask datums
+  sestdienā = plāna piektdiena), tukšs OvoTask datums netiek uzskatīts par izmaiņu, kopsavilkuma
+  rindām datumus/procentus (plānā aprēķinātus) nesalīdzina.
+- **Sinhronizācija** (`sync.ts`): puse “Plāns” rada/atjaunina/dzēš OvoTask uzdevumus, puse
+  “OvoTask” rada/atjaunina/dzēš plāna uzdevumus; pēc tam saskaņo FS saites starp sasaistītajiem
+  uzdevumiem. Izmaiņas plānā ir viens atsaukšanas solis (“OvoTask sinhronizācija”).
+- **UI**: “Pieslēgties OvoTask…” (servera adrese, API pilnvara, pārbaude, organizācija; glabājas
+  tikai šajā datorā), “Importēt no OvoTask…” (jaunā plānā / plāna beigās / zem izvēlētā
+  uzdevuma), “Eksportēt uz OvoTask…” un “Eksportēt atlasītos…” (esošā vai jaunā OvoTask
+  projektā), progresa josla un rezultāta kopsavilkums.
+- **Rezerves ceļš bez API**: CSV OvoTask importa vedņa formātā (`external_id, title, description,
+  start_at, due_at, assignee_email, parent_external_id, blocked_by, completed, kind, section`)
+  — eksports (viss vai atlase) un imports (hierarhija, saites, atbildīgie pēc e‑pasta).
+- Valodas: LV, EN, RU, UK, RO, NL (`ovotask` nosaukumtelpa, paritātes tests).
+
+### Pārbaudīts
+- 10 vienībtesti ar iebūvētu viltotu OvoTask serveri: eksports (izveide, atjaunināšana,
+  dzēšana, hierarhija, saites, ID atpakaļraksts), imports (datumi, piezīmes, procenti,
+  atbildīgie, hierarhija, saites, GUID atpakaļraksts), konflikti ar pušu izvēli, lapošana, CSV.
+- **Lokālais OvoTask dev serveris** (`~/Projects/ovotask`, http://localhost:4000, demo
+  organizācija) — produkcija netika aiztikta, OvoTask repozitorijs nav mainīts:
+  - imports “Mājaslapas pārbūve” (23 uzdevumi, 3 līmeņi, atbildīgie, atskaites punkti) jaunā
+    plānā; atkārtots priekšskatījums: 0 jauni / 0 mainīti / 23 nemainīti;
+  - pārdēvēts uzdevums → eksports rāda 1 mainītu, pēc “Lietot” OvoTask nosaukums mainīts
+    (versija pieaugusi), GUID un laukus izveidojis pats;
+  - 3 atlasīti uzdevumi → jauns OvoTask projekts “OvoProject tests” (komanda, nosaukums) —
+    datumi, atbildīgie, lauki pareizi;
+  - CSV eksports (23 uzdevumi) un CSV ↔ plāns aplis testos.
+- Pēc izvēles dzīvais tests: `OVOTASK_LIVE=http://localhost:4000 pnpm --filter @ovoproject/ovotask test`
+  (importē projektu tukšā plānā un sagaida, ka otrs priekšskatījums ir bez atšķirībām).
+
+### Ierobežojumi un priekšlikumi OvoTask API
+- OvoTask uzdevumam nav sākuma/beigu **laika** un ilguma — plāns ilgumu rēķina no datumiem pēc
+  kalendāra; tukšs datums OvoTask pusē plānā nedzēš datumu.
+- OvoTask atbalsta tikai **beigas–sākums** saites ar nobīdi dienās; SS/FF/SF paliek tikai plānā.
+- % pabeigts OvoTask ir tikai “pabeigts/nav” — starpvērtības glabā pielāgotais lauks.
+- Priekšlikumi OvoTask API (nav obligāti, viss strādā arī bez tiem): `externalId` lauks
+  uzdevumam (tagad — pielāgotais lauks “OvoProject GUID”), `percentComplete` lauks, SS/FF/SF
+  atkarību tipi, `startAt`/`dueAt` ar laiku, masveida `POST /tasks/bulk` ātrākam eksportam.
+- Darbvirsmas lietotnē CSP `connect-src` paplašināts uz `https:`/`http:`; OvoTask serverim jāatļauj
+  izcelsme `tauri://localhost` / `http://tauri.localhost` (OvoTask noklusējumā to dara).
+- Pilnvara glabājas pārlūka/WebView `localStorage` (tikai šajā datorā); atslēgu ķēde — 7. fāzē, ja vajadzīgs.

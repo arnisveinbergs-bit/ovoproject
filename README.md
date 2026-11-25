@@ -113,6 +113,33 @@ pnpm exec tsx scripts/validate-doc.ts out.json   # validate bridge output agains
 - Round trip check: `node scripts/roundtrip.mjs samples/ProjectGrindu2026_10_ver1.mpp`
   (file → JSON → XML → JSON, field-by-field comparison).
 
+## OvoTask
+
+The toolbar menu **OvoTask** exchanges tasks with an OvoTask server (`packages/ovotask`).
+
+- **Connect to OvoTask…**: server URL, a personal API token (`ovk_…`, read + write scopes)
+  and the organisation. The settings live in the browser/WebView `localStorage` of this
+  computer only.
+- **Import from OvoTask…**: pick a project; tasks go into a new plan, to the end of the
+  current plan or under the selected task. **Export to OvoTask…** / **Export selected
+  tasks…**: pick an existing project or create one.
+- Every run shows a **preview** first: new / changed / deleted / unchanged items with the
+  differing fields, and a winner per item (Plan, OvoTask or Skip). Repeated runs update
+  rather than duplicate: the OvoTask task id is kept in custom field Text30 (alias
+  `OvoTaskID`), and OvoTask tasks get the custom fields `OvoProject GUID` and
+  `Percent complete` (created on first export).
+- Mapping: name ↔ title, notes ↔ description, start/finish ↔ startAt/dueAt (dates only),
+  milestone ↔ kind, % complete ↔ completed + `Percent complete`, resources ↔ assignee and
+  collaborators (matched by e-mail, then name), outline ↔ parent task, FS links with lag in
+  days ↔ dependencies. SS/FF/SF links are not exported (OvoTask has finish-to-start only).
+- Without API access: **Export CSV for the OvoTask import wizard** (all or selected tasks)
+  and **Import OvoTask CSV…** (same columns: `external_id, title, description, start_at,
+  due_at, assignee_email, parent_external_id, blocked_by, completed, kind, section`).
+- Tests run against an in-memory fake server. An opt-in round trip against a local OvoTask
+  development server (never production):
+  `OVOTASK_LIVE=http://localhost:4000 pnpm --filter @ovoproject/ovotask test`
+  (defaults to the seed user; override with `OVOTASK_EMAIL`, `OVOTASK_PASSWORD`, `OVOTASK_PROJECT`).
+
 ## Conventions
 
 Code, comments, commits and docs are in English; reports to the owner are in Latvian.
