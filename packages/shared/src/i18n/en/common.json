@@ -78,7 +78,9 @@
     },
     "backupMade": "The previous version was kept as {name}",
     "exported": "{name} is ready to download",
-    "saveAsXml": "Save as XML"
+    "saveAsXml": "Save as XML",
+    "omitCosts": "Leave costs out (Project Plan 365 for Mac)",
+    "omitCostsHint": "Writes no cost, rate or baseline-cost values. Project Plan 365 for Mac rejects any cost in XML when the system region uses a decimal comma; dates, links and resources are kept."
   },
   "status": {
     "tasks": "{count, plural, one {# task} other {# tasks}}",

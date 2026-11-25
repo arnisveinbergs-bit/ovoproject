@@ -110,6 +110,15 @@ pnpm exec tsx scripts/validate-doc.ts out.json   # validate bridge output agains
   without Aspose by default (`capabilities` reports `mpp: false`); see
   [apps/filebridge/README.md](apps/filebridge/README.md) for the `aspose` Maven profile and
   the licence file location.
+- **Project Plan 365 for Mac** rejects *any* cost value in Project XML (`Error Importing from
+  XML: Format_InvalidStringWithValue, 18500000.00`) when the macOS region uses a decimal comma
+  (for example `en_US@rg=lv`): it formats the number and parses it back with the regional
+  format. Microsoft Project's own XML fails the same way there. Save as… → XML offers **Leave
+  costs out (Project Plan 365 for Mac)**, which writes no cost, rate or baseline-cost values
+  (`document.export.omitCosts` for the bridge); dates, durations, links, resources and
+  assignments are kept. Switching the Mac's number format to a decimal point also fixes it.
+- Costs are written rounded to hundredths; roll-up costs of summary rows are left to the
+  reader, and a value above 21,474,836.47 is skipped (32-bit readers).
 - Round trip check: `node scripts/roundtrip.mjs samples/ProjectGrindu2026_10_ver1.mpp`
   (file → JSON → XML → JSON, field-by-field comparison).
 

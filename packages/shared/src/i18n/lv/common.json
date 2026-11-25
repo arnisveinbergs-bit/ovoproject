@@ -78,7 +78,9 @@
     },
     "backupMade": "Iepriekšējā versija saglabāta kā {name}",
     "exported": "{name} gatavs lejupielādei",
-    "saveAsXml": "Saglabāt kā XML"
+    "saveAsXml": "Saglabāt kā XML",
+    "omitCosts": "Bez izmaksām (Project Plan 365 Mac)",
+    "omitCostsHint": "Neraksta izmaksas, likmes un bāzes plāna izmaksas. Project Plan 365 Mac versija noraida jebkuru izmaksu vērtību XML, ja sistēmas reģions lieto decimālo komatu; datumi, saites un resursi saglabājas."
   },
   "status": {
     "tasks": "{count, plural, zero {# uzdevumu} one {# uzdevums} other {# uzdevumi}}",

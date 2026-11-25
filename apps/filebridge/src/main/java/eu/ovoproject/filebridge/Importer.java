@@ -98,6 +98,11 @@ public final class Importer {
 
   /** Validates the document shape and builds the project. */
   public static ProjectFile toProjectFile(JsonNode document) {
+    // Export option carried in the document ("export": {"omitCosts": true}): leave every cost,
+    // rate and baseline cost out. Project Plan 365 for Mac fails to import any cost value when
+    // the system region uses a decimal comma (it formats the number and parses it back with
+    // the regional format), so users can still exchange dates, links and resources with it.
+    omitCosts = document.path("export").path("omitCosts").asBoolean(false);
     validate(document);
     Importer importer = new Importer();
     importer.importProject(document.path("project"));
@@ -511,7 +516,9 @@ public final class Importer {
       double maxUnits = r.hasNonNull("maxUnits") ? number(r, "maxUnits", 100) : 100;
       resource.getAvailability().add(
           new Availability(LocalDateTimeHelper.START_DATE_NA, LocalDateTimeHelper.END_DATE_NA, Double.valueOf(maxUnits)));
-      costRateTables(resource, r.path("costRateTables"));
+      if (!omitCosts) {
+        costRateTables(resource, r.path("costRateTables"));
+      }
       resource.setAccrueAt(accrue(text(r, "accrueAt")));
       Integer calendarUid = integer(r, "calendarUid");
       if (calendarUid != null && calendarsByUid.containsKey(calendarUid)) {
@@ -523,7 +530,7 @@ public final class Importer {
       resource.setWork(duration(r.get("work")));
       resource.setActualWork(duration(r.get("actualWork")));
       resource.setRemainingWork(duration(r.get("remainingWork")));
-      resource.setCost(number(r, "cost"));
+      resource.setCost(currency(r, "cost"));
       resource.setOverAllocated(bool(r, "overallocated", false));
 
       JsonNode baselines = r.path("baselines");
@@ -534,7 +541,7 @@ public final class Importer {
             continue;
           }
           Duration work = duration(b.get("work"));
-          Double cost = number(b, "cost");
+          Double cost = currency(b, "cost");
           if (i == 0) {
             resource.setBaselineWork(work);
             resource.setBaselineCost(cost);
@@ -684,10 +691,14 @@ public final class Importer {
       task.setWork(duration(t.get("work")));
       task.setActualWork(duration(t.get("actualWork")));
       task.setRemainingWork(duration(t.get("remainingWork")));
-      task.setCost(number(t, "cost"));
-      task.setActualCost(number(t, "actualCost"));
-      task.setRemainingCost(number(t, "remainingCost"));
-      task.setFixedCost(number(t, "fixedCost"));
+      // Summary rows: cost, actual and remaining cost are roll-ups that every reader recomputes;
+      // writing them only risks the 32-bit overflow in Project Plan 365 (see currency()).
+      if (!bool(t, "summary", false)) {
+        task.setCost(currency(t, "cost"));
+        task.setActualCost(currency(t, "actualCost"));
+        task.setRemainingCost(currency(t, "remainingCost"));
+      }
+      task.setFixedCost(currency(t, "fixedCost"));
       task.setFixedCostAccrual(accrue(text(t, "fixedCostAccrual")));
 
       task.setPriority(Priority.getInstance(Math.max(0, Math.min(1000, intValue(t, "priority", 500)))));
@@ -731,8 +742,8 @@ public final class Importer {
       LocalDateTime finish = dateTime(b, "finish");
       Duration duration = duration(b.get("duration"));
       Duration work = duration(b.get("work"));
-      Double cost = number(b, "cost");
-      Double fixedCost = number(b, "fixedCost");
+      Double cost = currency(b, "cost");
+      Double fixedCost = currency(b, "fixedCost");
       if (i == 0) {
         task.setBaselineStart(start);
         task.setBaselineFinish(finish);
@@ -824,9 +835,9 @@ public final class Importer {
       assignment.setActualFinish(dateTime(a, "actualFinish"));
       assignment.setDelay(duration(a.get("delay")));
       assignment.setWorkContour(workContour(text(a, "workContour")));
-      assignment.setCost(number(a, "cost"));
-      assignment.setActualCost(number(a, "actualCost"));
-      assignment.setRemainingCost(number(a, "remainingCost"));
+      assignment.setCost(currency(a, "cost"));
+      assignment.setActualCost(currency(a, "actualCost"));
+      assignment.setRemainingCost(currency(a, "remainingCost"));
       assignment.setCostRateTableIndex(Math.max(0, Math.min(4, intValue(a, "costRateTable", 0))));
       assignment.setNotes(text(a, "notes"));
 
@@ -840,7 +851,7 @@ public final class Importer {
           LocalDateTime start = dateTime(b, "start");
           LocalDateTime finish = dateTime(b, "finish");
           Duration work = duration(b.get("work"));
-          Double cost = number(b, "cost");
+          Double cost = currency(b, "cost");
           if (i == 0) {
             assignment.setBaselineStart(start);
             assignment.setBaselineFinish(finish);
@@ -1422,6 +1433,27 @@ public final class Importer {
     }
     double d = v.asDouble();
     return Double.isNaN(d) || Double.isInfinite(d) ? fallback : d;
+  }
+
+  /**
+   * Currency value for MSPDI: rounded to hundredths (MSPDI stores costs x100, and a raw double
+   * prints as "5027749999.9999"), and dropped when the x100 value exceeds a signed 32-bit int:
+   * Project Plan 365 parses costs through a 32-bit path and refuses the whole file above
+   * 21,474,836.47. Such values only occur as roll-ups, which readers recompute anyway.
+   */
+  /** Set per import from the document's export options; see toProjectFile. */
+  private static boolean omitCosts;
+
+  static Double currency(JsonNode node, String field) {
+    Double v = omitCosts ? null : number(node, field);
+    if (v == null) {
+      return null;
+    }
+    double hundredths = Math.rint(v.doubleValue() * 100.0);
+    if (Math.abs(hundredths) > Integer.MAX_VALUE) {
+      return null;
+    }
+    return Double.valueOf(hundredths / 100.0);
   }
 
   /** Nullable number: JSON null or missing stays null. */

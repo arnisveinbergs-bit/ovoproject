@@ -370,3 +370,18 @@ Jauna pakotne `packages/ovotask` un rīkjoslas izvēlne **OvoTask** tīmekļa/da
   var izmantot pārlūka/WebView standarta druku); drukas iestatījumi netiek saglabāti failā.
 - `desktop.yml` vēl nav darbināts GitHub Actions vidē (pirmais palaidiens — ar tagu `v1.0.0` vai
   manuāli); Windows būvējums šajā Mac nav pārbaudāms.
+
+### Project Plan 365 pārbaude (2026-11-25, pēc 7. fāzes)
+
+Īpašnieks PP365 Mac versijā saņēma `Error Importing from XML: Format_InvalidStringWithValue,
+5704674816.00`. Izmeklēts ar PP365 pašā datorā (XML varianti bez atsevišķiem elementiem):
+- fails **bez izmaksu elementiem** atveras (uzdevumi, datumi, saites, resursi, Gants);
+- fails ar vienu vienīgu `<FixedCost>0</FixedCost>` krīt ar `0.00` — tātad PP365 Mac noraida
+  **jebkuru** izmaksu vērtību, ja macOS reģions lieto decimālo komatu (šeit `en_US@rg=lv`):
+  tas formatē skaitli ar punktu un parsē atpakaļ ar reģiona formātu. Tā ir PP365 kļūda; arī
+  MS Project paša XML šādā vidē krīt tāpat.
+Risinājums: “Saglabāt kā → Project XML” rūtiņa **“Bez izmaksām (Project Plan 365 Mac)”**
+(`document.export.omitCosts` tiltam — neraksta izmaksas, likmes, bāzes plāna izmaksas), kā arī
+izmaksas tagad vienmēr noapaļotas līdz centiem, kopsavilkumu aprēķinātās izmaksas netiek
+rakstītas un vērtības virs 21 474 836,47 tiek izlaistas (32 bitu lasītāji). Alternatīva lietotājam:
+macOS reģiona skaitļu formāts ar decimālpunktu.

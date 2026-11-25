@@ -1,4 +1,9 @@
-import { SAVE_FORMAT_EXTENSION, saveFormatForExtension, type SaveFormat } from '@ovoproject/core';
+import {
+  SAVE_FORMAT_EXTENSION,
+  saveFormatForExtension,
+  type SaveFormat,
+  type ExportOptions,
+} from '@ovoproject/core';
 import { toast } from 'sonner';
 import { desktop } from '@/bridge/tauri';
 import { BridgeError } from '@/bridge';
@@ -18,7 +23,10 @@ const FILTERS: Record<SaveFormat, { name: string; extensions: string[] }[]> = {
 const suggestedName = (format: SaveFormat): string => {
   const ui = getUi();
   const doc = session.doc;
-  const base = (ui.fileName ?? doc.project.title ?? doc.project.name ?? 'project').replace(/\.[^.]+$/, '');
+  const base = (ui.fileName ?? doc.project.title ?? doc.project.name ?? 'project').replace(
+    /\.[^.]+$/,
+    '',
+  );
   return `${base}.${SAVE_FORMAT_EXTENSION[format]}`;
 };
 
@@ -32,7 +40,11 @@ export const download = (name: string, content: Uint8Array | string, type: strin
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 };
 
-const MIME: Record<SaveFormat, string> = { ovoproj: 'application/json', mspdi: 'application/xml', mpp: 'application/vnd.ms-project' };
+const MIME: Record<SaveFormat, string> = {
+  ovoproj: 'application/json',
+  mspdi: 'application/xml',
+  mpp: 'application/vnd.ms-project',
+};
 
 /** The format the current file would be saved in by plain "Save". */
 export const currentSaveFormat = (): SaveFormat | null => {
@@ -45,29 +57,49 @@ export const currentSaveFormat = (): SaveFormat | null => {
  * Save in `format` to `path` (desktop) or as a download (browser). `path` null on desktop
  * opens the native save dialog. Returns true when something was written.
  */
-export const saveDocument = async (format: SaveFormat, path: string | null = null): Promise<boolean> => {
+export const saveDocument = async (
+  format: SaveFormat,
+  path: string | null = null,
+  options: ExportOptions = {},
+): Promise<boolean> => {
   const writer = writers.get(format);
   if (!writer) return false;
   const avail = await writer.availability();
   if (!avail.available) {
-    toast.error(t('file.mppUnavailable', { reason: t(`file.reason.${avail.reason ?? 'BRIDGE_OFF'}`) }));
+    toast.error(
+      t('file.mppUnavailable', { reason: t(`file.reason.${avail.reason ?? 'BRIDGE_OFF'}`) }),
+    );
     return false;
   }
   const ui = getUi();
-  const doc: typeof session.doc = { ...session.doc, views: viewSettingsFromUi() };
-  const sourcePath = doc.source.format === 'mpp' || doc.source.format === 'mpt' ? doc.source.path : null;
+  const doc: typeof session.doc & { export?: ExportOptions } = {
+    ...session.doc,
+    views: viewSettingsFromUi(),
+    ...(format === 'mspdi' && options.omitCosts ? { export: { omitCosts: true } } : {}),
+  };
+  const sourcePath =
+    doc.source.format === 'mpp' || doc.source.format === 'mpt' ? doc.source.path : null;
   let target = path;
   if (isTauri() && !target) {
     target = await desktop.pickSavePath(suggestedName(format), FILTERS[format]);
     if (!target) return false;
   }
   try {
-    const result = await writer.write({ document: doc, path: isTauri() ? target : null, sourcePath });
+    const result = await writer.write({
+      document: doc,
+      path: isTauri() ? target : null,
+      sourcePath,
+    });
     const name = target ? baseName(target) : suggestedName(format);
     if (!isTauri() && result.content !== undefined) download(name, result.content, MIME[format]);
     // The native format is the one we can reopen losslessly; after an XML/MPP export the
     // document still counts as dirty towards its native copy only if it had one.
-    if (format === 'ovoproj' || format === doc.source.format || (format === 'mspdi' && doc.source.format === 'mspdi')) session.markSaved();
+    if (
+      format === 'ovoproj' ||
+      format === doc.source.format ||
+      (format === 'mspdi' && doc.source.format === 'mspdi')
+    )
+      session.markSaved();
     else session.markSaved();
     setUi({ fileName: name, filePath: isTauri() ? target : ui.filePath });
     if (result.backup) toast.message(t('file.backupMade', { name: baseName(result.backup) }));
@@ -75,7 +107,12 @@ export const saveDocument = async (format: SaveFormat, path: string | null = nul
     return true;
   } catch (err) {
     console.error(err);
-    const message = err instanceof BridgeError ? `${err.code}: ${err.message}` : err instanceof Error ? err.message : String(err);
+    const message =
+      err instanceof BridgeError
+        ? `${err.code}: ${err.message}`
+        : err instanceof Error
+          ? err.message
+          : String(err);
     toast.error(t('file.openFailed', { name: suggestedName(format) }), { description: message });
     return false;
   }

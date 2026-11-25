@@ -78,7 +78,9 @@
     },
     "backupMade": "Versiunea anterioară a fost păstrată ca {name}",
     "exported": "{name} este gata de descărcare",
-    "saveAsXml": "Salvează ca XML"
+    "saveAsXml": "Salvează ca XML",
+    "omitCosts": "Fără costuri (Project Plan 365 pentru Mac)",
+    "omitCostsHint": "Nu scrie costuri, tarife sau costuri ale planului de referință. Project Plan 365 pentru Mac respinge orice valoare de cost din XML când regiunea sistemului folosește virgula zecimală; datele, legăturile și resursele se păstrează."
   },
   "status": {
     "tasks": "{count, plural, one {# activitate} few {# activități} other {# de activități}}",

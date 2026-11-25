@@ -78,7 +78,9 @@
     },
     "backupMade": "De vorige versie is bewaard als {name}",
     "exported": "{name} staat klaar om te downloaden",
-    "saveAsXml": "Opslaan als XML"
+    "saveAsXml": "Opslaan als XML",
+    "omitCosts": "Zonder kosten (Project Plan 365 voor Mac)",
+    "omitCostsHint": "Schrijft geen kosten, tarieven of basislijnkosten. Project Plan 365 voor Mac weigert elke kostenwaarde in XML wanneer de systeemregio een decimale komma gebruikt; datums, koppelingen en resources blijven behouden."
   },
   "status": {
     "tasks": "{count, plural, one {# taak} other {# taken}}",

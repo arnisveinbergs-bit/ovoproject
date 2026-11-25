@@ -3,7 +3,11 @@ import type { ProjectDocument } from '../model/document.js';
 /** File formats OvoProject can save. */
 export type SaveFormat = 'ovoproj' | 'mspdi' | 'mpp';
 
-export const SAVE_FORMAT_EXTENSION: Record<SaveFormat, string> = { ovoproj: 'ovoproj', mspdi: 'xml', mpp: 'mpp' };
+export const SAVE_FORMAT_EXTENSION: Record<SaveFormat, string> = {
+  ovoproj: 'ovoproj',
+  mspdi: 'xml',
+  mpp: 'mpp',
+};
 
 export const saveFormatForExtension = (ext: string): SaveFormat | null => {
   switch (ext.toLowerCase()) {
@@ -33,6 +37,13 @@ export interface WriteRequest {
   path: string | null;
   /** Original file the document was opened from (lets an .mpp writer keep views and formatting). */
   sourcePath: string | null;
+  /** Writer options carried to the bridge inside the document (`document.export`). */
+  options?: ExportOptions;
+}
+
+export interface ExportOptions {
+  /** Leave every cost, rate and baseline cost out (Project Plan 365 for Mac compatibility). */
+  omitCosts?: boolean;
 }
 
 /**
