@@ -1,5 +1,7 @@
 import type { ProjectDocument } from '../model/document.js';
+import type { Assignment } from '../model/assignment.js';
 import type { Relation } from '../model/relation.js';
+import type { Resource } from '../model/resource.js';
 import type { Task } from '../model/task.js';
 
 /** Index structures shared by the scheduler passes. */
@@ -16,6 +18,8 @@ export interface TaskGraph {
   order: Task[];
   /** Uids that were part of a dependency cycle; their incoming links were ignored. */
   cyclic: Set<number>;
+  resourcesByUid: Map<number, Resource>;
+  assignmentsByTask: Map<number, Assignment[]>;
 }
 
 const leafDescendants = (t: Task, children: Map<number, Task[]>, memo: Map<number, Task[]>): Task[] => {
@@ -98,5 +102,12 @@ export const buildGraph = (doc: ProjectDocument): TaskGraph => {
     rest.sort((a, b) => Number(a.summary) - Number(b.summary) || b.outlineLevel - a.outlineLevel);
     order.push(...rest);
   }
-  return { tasks, byUid, children, leavesOf, predecessorsOf, successorsOf, order, cyclic };
+  const resourcesByUid = new Map<number, Resource>();
+  for (const r of doc.resources) resourcesByUid.set(r.uid, r);
+  const assignmentsByTask = new Map<number, Assignment[]>();
+  for (const a of doc.assignments) {
+    if (!byUid.has(a.taskUid) || !resourcesByUid.has(a.resourceUid)) continue;
+    (assignmentsByTask.get(a.taskUid) ?? assignmentsByTask.set(a.taskUid, []).get(a.taskUid)!).push(a);
+  }
+  return { tasks, byUid, children, leavesOf, predecessorsOf, successorsOf, order, cyclic, resourcesByUid, assignmentsByTask };
 };

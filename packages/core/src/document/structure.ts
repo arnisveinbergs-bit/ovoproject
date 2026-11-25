@@ -121,6 +121,7 @@ export const makeTask = (doc: ProjectDocument, uid: number, parentUid: number | 
     totalSlack: null,
     freeSlack: null,
     critical: false,
+    overallocated: false,
     constraintType: 'asSoonAsPossible',
     constraintDate: null,
     deadline: null,

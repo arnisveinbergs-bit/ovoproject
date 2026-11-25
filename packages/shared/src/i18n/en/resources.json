@@ -1,0 +1,76 @@
+{
+  "view": {
+    "gantt": "Gantt Chart",
+    "resourceSheet": "Resource Sheet",
+    "switch": "View"
+  },
+  "column": {
+    "id": "ID",
+    "indicators": "Info",
+    "name": "Resource name",
+    "type": "Type",
+    "materialLabel": "Material label",
+    "initials": "Initials",
+    "group": "Group",
+    "maxUnits": "Max. units",
+    "standardRate": "Std. rate",
+    "overtimeRate": "Ovt. rate",
+    "costPerUse": "Cost/use",
+    "accrueAt": "Accrue at",
+    "calendar": "Base calendar",
+    "work": "Work",
+    "cost": "Cost",
+    "email": "E-mail",
+    "active": "Active"
+  },
+  "type": {
+    "work": "Work",
+    "material": "Material",
+    "cost": "Cost"
+  },
+  "accrue": {
+    "start": "Start",
+    "prorated": "Prorated",
+    "end": "End"
+  },
+  "action": {
+    "insert": "Insert resource",
+    "delete": "Delete resource",
+    "info": "Resource information",
+    "workingTime": "Change working time",
+    "projectInfo": "Project information"
+  },
+  "edit": {
+    "insert": "Insert resource",
+    "delete": "Delete resource",
+    "update": "Change resource",
+    "rate": "Change rate",
+    "assign": "Assign resource",
+    "unassign": "Remove assignment",
+    "units": "Change units",
+    "resourceNames": "Change resources",
+    "work": "Change work",
+    "calendar": "Change calendar",
+    "calendarDay": "Change working day",
+    "exception": "Change exception",
+    "project": "Change project information"
+  },
+  "indicator": {
+    "overallocated": "Overallocated: {name}",
+    "overallocatedResource": "Overallocated"
+  },
+  "msg": {
+    "invalidResources": "Not applied: {tokens}",
+    "createdResources": "New {count, plural, one {resource} other {resources}} added: {names}",
+    "calendarInUse": "The calendar is in use and cannot be deleted."
+  },
+  "empty": "No resources yet. Type a name in the Resource names column or insert one here.",
+  "rateUnit": {
+    "m": "/min",
+    "h": "/h",
+    "d": "/d",
+    "w": "/w",
+    "mo": "/mo",
+    "y": "/y"
+  }
+}

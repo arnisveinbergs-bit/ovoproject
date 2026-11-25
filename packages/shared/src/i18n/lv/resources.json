@@ -1,0 +1,76 @@
+{
+  "view": {
+    "gantt": "Ganta diagramma",
+    "resourceSheet": "Resursu lapa",
+    "switch": "Skats"
+  },
+  "column": {
+    "id": "ID",
+    "indicators": "Info",
+    "name": "Resursa nosaukums",
+    "type": "Tips",
+    "materialLabel": "Materiāla vienība",
+    "initials": "Iniciāļi",
+    "group": "Grupa",
+    "maxUnits": "Maks. vienības",
+    "standardRate": "Likme",
+    "overtimeRate": "Virsstundu likme",
+    "costPerUse": "Izmaksas/lietojums",
+    "accrueAt": "Uzkrāt",
+    "calendar": "Bāzes kalendārs",
+    "work": "Darbs",
+    "cost": "Izmaksas",
+    "email": "E-pasts",
+    "active": "Aktīvs"
+  },
+  "type": {
+    "work": "Darbs",
+    "material": "Materiāls",
+    "cost": "Izmaksas"
+  },
+  "accrue": {
+    "start": "Sākumā",
+    "prorated": "Proporcionāli",
+    "end": "Beigās"
+  },
+  "action": {
+    "insert": "Ievietot resursu",
+    "delete": "Dzēst resursu",
+    "info": "Resursa informācija",
+    "workingTime": "Mainīt darba laiku",
+    "projectInfo": "Projekta informācija"
+  },
+  "edit": {
+    "insert": "Ievietot resursu",
+    "delete": "Dzēst resursu",
+    "update": "Mainīt resursu",
+    "rate": "Mainīt likmi",
+    "assign": "Piešķirt resursu",
+    "unassign": "Noņemt piešķīrumu",
+    "units": "Mainīt vienības",
+    "resourceNames": "Mainīt resursus",
+    "work": "Mainīt darbu",
+    "calendar": "Mainīt kalendāru",
+    "calendarDay": "Mainīt darba dienu",
+    "exception": "Mainīt izņēmumu",
+    "project": "Mainīt projekta informāciju"
+  },
+  "indicator": {
+    "overallocated": "Pārslogots: {name}",
+    "overallocatedResource": "Pārslogots"
+  },
+  "msg": {
+    "invalidResources": "Netika piemērots: {tokens}",
+    "createdResources": "Pievienoti jauni {count, plural, one {resurss} other {resursi}}: {names}",
+    "calendarInUse": "Kalendārs tiek lietots, un to nevar dzēst."
+  },
+  "empty": "Resursu vēl nav. Ieraksti nosaukumu kolonnā Resursu nosaukumi vai ievieto šeit.",
+  "rateUnit": {
+    "m": "/min",
+    "h": "/st",
+    "d": "/d",
+    "w": "/ned",
+    "mo": "/mēn",
+    "y": "/g"
+  }
+}

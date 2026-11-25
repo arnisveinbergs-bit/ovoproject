@@ -22,7 +22,21 @@ describe('i18n parity', () => {
 
   it('ICU placeholders match the English source', () => {
     // Top-level ICU arguments only ({name} or {name, plural …}); plural bodies differ per language.
-    const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort();
+    const placeholders = (s: string) => {
+      const out: string[] = [];
+      let depth = 0;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === '{') {
+          depth++;
+          if (depth === 1) {
+            const m = /^\{\s*(\w+)\s*[,}]/.exec(s.slice(i));
+            if (m) out.push(m[1]!);
+          }
+        } else if (ch === '}') depth--;
+      }
+      return out.sort();
+    };
     const en = resources.en as Record<string, unknown>;
     for (const l of SUPPORTED_LOCALES) {
       const other = resources[l] as Record<string, unknown>;

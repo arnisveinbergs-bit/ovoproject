@@ -1,0 +1,76 @@
+{
+  "view": {
+    "gantt": "Gantt-diagram",
+    "resourceSheet": "Resourceblad",
+    "switch": "Weergave"
+  },
+  "column": {
+    "id": "ID",
+    "indicators": "Info",
+    "name": "Resourcenaam",
+    "type": "Type",
+    "materialLabel": "Materiaaleenheid",
+    "initials": "Initialen",
+    "group": "Groep",
+    "maxUnits": "Max. eenheden",
+    "standardRate": "Standaardtarief",
+    "overtimeRate": "Overwerktarief",
+    "costPerUse": "Kosten/gebruik",
+    "accrueAt": "Toerekening",
+    "calendar": "Basiskalender",
+    "work": "Werk",
+    "cost": "Kosten",
+    "email": "E-mail",
+    "active": "Actief"
+  },
+  "type": {
+    "work": "Werk",
+    "material": "Materiaal",
+    "cost": "Kosten"
+  },
+  "accrue": {
+    "start": "Begin",
+    "prorated": "Evenredig",
+    "end": "Einde"
+  },
+  "action": {
+    "insert": "Resource invoegen",
+    "delete": "Resource verwijderen",
+    "info": "Resourcegegevens",
+    "workingTime": "Werktijd wijzigen",
+    "projectInfo": "Projectgegevens"
+  },
+  "edit": {
+    "insert": "Resource invoegen",
+    "delete": "Resource verwijderen",
+    "update": "Resource wijzigen",
+    "rate": "Tarief wijzigen",
+    "assign": "Resource toewijzen",
+    "unassign": "Toewijzing verwijderen",
+    "units": "Eenheden wijzigen",
+    "resourceNames": "Resources wijzigen",
+    "work": "Werk wijzigen",
+    "calendar": "Kalender wijzigen",
+    "calendarDay": "Werkdag wijzigen",
+    "exception": "Uitzondering wijzigen",
+    "project": "Projectgegevens wijzigen"
+  },
+  "indicator": {
+    "overallocated": "Overbezet: {name}",
+    "overallocatedResource": "Overbezet"
+  },
+  "msg": {
+    "invalidResources": "Niet toegepast: {tokens}",
+    "createdResources": "{count, plural, one {Nieuwe resource toegevoegd} other {Nieuwe resources toegevoegd}}: {names}",
+    "calendarInUse": "De kalender is in gebruik en kan niet worden verwijderd."
+  },
+  "empty": "Nog geen resources. Typ een naam in de kolom Resourcenamen of voeg er hier een toe.",
+  "rateUnit": {
+    "m": "/min",
+    "h": "/u",
+    "d": "/d",
+    "w": "/w",
+    "mo": "/mnd",
+    "y": "/j"
+  }
+}

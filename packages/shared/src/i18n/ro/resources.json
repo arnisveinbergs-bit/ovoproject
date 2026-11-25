@@ -1,0 +1,76 @@
+{
+  "view": {
+    "gantt": "Diagramă Gantt",
+    "resourceSheet": "Foaie de resurse",
+    "switch": "Vizualizare"
+  },
+  "column": {
+    "id": "ID",
+    "indicators": "Info",
+    "name": "Numele resursei",
+    "type": "Tip",
+    "materialLabel": "Unitate material",
+    "initials": "Inițiale",
+    "group": "Grup",
+    "maxUnits": "Unități max.",
+    "standardRate": "Tarif",
+    "overtimeRate": "Tarif suplimentar",
+    "costPerUse": "Cost/utilizare",
+    "accrueAt": "Acumulare",
+    "calendar": "Calendar de bază",
+    "work": "Muncă",
+    "cost": "Cost",
+    "email": "E-mail",
+    "active": "Activă"
+  },
+  "type": {
+    "work": "Muncă",
+    "material": "Material",
+    "cost": "Cost"
+  },
+  "accrue": {
+    "start": "La început",
+    "prorated": "Proporțional",
+    "end": "La sfârșit"
+  },
+  "action": {
+    "insert": "Inserează resursă",
+    "delete": "Șterge resursa",
+    "info": "Informații resursă",
+    "workingTime": "Schimbă timpul de lucru",
+    "projectInfo": "Informații proiect"
+  },
+  "edit": {
+    "insert": "Inserează resursă",
+    "delete": "Șterge resursa",
+    "update": "Schimbă resursa",
+    "rate": "Schimbă tariful",
+    "assign": "Alocă resursa",
+    "unassign": "Elimină alocarea",
+    "units": "Schimbă unitățile",
+    "resourceNames": "Schimbă resursele",
+    "work": "Schimbă munca",
+    "calendar": "Schimbă calendarul",
+    "calendarDay": "Schimbă ziua de lucru",
+    "exception": "Schimbă excepția",
+    "project": "Schimbă informațiile proiectului"
+  },
+  "indicator": {
+    "overallocated": "Supraalocat: {name}",
+    "overallocatedResource": "Supraalocat"
+  },
+  "msg": {
+    "invalidResources": "Neaplicat: {tokens}",
+    "createdResources": "{count, plural, one {Resursă nouă adăugată} other {Resurse noi adăugate}}: {names}",
+    "calendarInUse": "Calendarul este folosit și nu poate fi șters."
+  },
+  "empty": "Nu există resurse încă. Scrie un nume în coloana Nume resurse sau inserează una aici.",
+  "rateUnit": {
+    "m": "/min",
+    "h": "/h",
+    "d": "/z",
+    "w": "/săpt",
+    "mo": "/lună",
+    "y": "/an"
+  }
+}

@@ -6,6 +6,9 @@ import type { Task } from '../model/task.js';
 import { DAY_MS, MINUTE_MS, localToMs, msToLocal, type Ms } from '../time/instant.js';
 import { WorkingCalendar } from '../time/working-calendar.js';
 import { buildGraph, type TaskGraph } from './graph.js';
+import { assignmentCost, findOverallocations } from './work.js';
+import type { Assignment } from '../model/assignment.js';
+import type { Resource } from '../model/resource.js';
 
 export interface ScheduledTask {
   start: Ms;
@@ -23,10 +26,29 @@ export interface ScheduledTask {
   /** Summary tasks: rolled-up working duration in ms and weighted percent complete. */
   durationMs: number;
   percentComplete: number;
+  /** Work of all work-resource assignments (ms) and total cost including fixed cost. */
+  workMs: number;
+  cost: number;
+  overallocated: boolean;
+}
+
+export interface ScheduledAssignment {
+  start: Ms;
+  finish: Ms;
+  workMs: number;
+  cost: number;
+}
+
+export interface ScheduledResource {
+  workMs: number;
+  cost: number;
+  overallocated: boolean;
 }
 
 export interface ScheduleResult {
   byUid: Map<number, ScheduledTask>;
+  assignments: Map<number, ScheduledAssignment>;
+  resources: Map<number, ScheduledResource>;
   projectStart: Ms;
   projectFinish: Ms;
   cyclic: Set<number>;
@@ -72,7 +94,48 @@ interface Pass {
   dur: Map<number, number>; // working ms (leaves: own duration, summaries: rollup)
   elapsed: Map<number, boolean>;
   pinnedStart: Map<number, Ms>; // ALAP tasks pinned at their late start in the second forward pass
+  /** Per assignment uid: dates and work decided while scheduling its task. */
+  asg: Map<number, { start: Ms; finish: Ms; workMs: number }>;
 }
+
+const resourceCalendar = (ctx: Ctx, r: Resource): WorkingCalendar => (r.calendarUid !== null ? ctx.calendars.get(r.calendarUid) : undefined) ?? ctx.projectCal;
+
+/**
+ * Finish of a task with work-resource assignments: each assignment works its share on the
+ * resource's calendar; fixed-duration tasks keep the finish of the task calendar, the other
+ * types finish when the last assignment does (MS Project semantics, simplified).
+ */
+const scheduleAssignments = (ctx: Ctx, pass: Pass, t: Task, cal: WorkingCalendar, start: Ms, dur: number, elapsed: boolean, taskFinish: Ms): Ms => {
+  const list = ctx.g.assignmentsByTask.get(t.uid) ?? [];
+  let finish = taskFinish;
+  const workers = list.filter((a) => ctx.g.resourcesByUid.get(a.resourceUid)?.type === 'work');
+  if (workers.length === 0 || elapsed || dur === 0) {
+    for (const a of list) pass.asg.set(a.uid, { start, finish: taskFinish, workMs: 0 });
+    return taskFinish;
+  }
+  const fixedDuration = t.type === 'fixedDuration';
+  for (const a of workers) {
+    const r = ctx.g.resourcesByUid.get(a.resourceUid)!;
+    const rc = t.calendarUid !== null ? cal : resourceCalendar(ctx, r);
+    const delay = a.delay ? a.delay.minutes * MINUTE_MS : 0;
+    const aStart = rc.nextWorkingTime(delay > 0 ? rc.addWorkingMs(start, delay) : start);
+    const units = a.units > 0 ? a.units / 100 : 1;
+    let aFinish: Ms;
+    let workMs: number;
+    if (fixedDuration) {
+      aFinish = taskFinish;
+      workMs = Math.max(0, rc.workingMsBetween(aStart, taskFinish)) * units;
+    } else {
+      // Duration is the authority (MS Project keeps work = duration × units consistent).
+      aFinish = rc.addWorkingMs(aStart, dur);
+      workMs = dur * units;
+      if (aFinish > finish) finish = aFinish;
+    }
+    pass.asg.set(a.uid, { start: aStart, finish: aFinish, workMs });
+  }
+  for (const a of list) if (!pass.asg.has(a.uid)) pass.asg.set(a.uid, { start, finish, workMs: 0 });
+  return finish;
+};
 
 const forwardPass = (ctx: Ctx, pass: Pass): void => {
   const { g } = ctx;
@@ -114,6 +177,11 @@ const forwardPass = (ctx: Ctx, pass: Pass): void => {
       const f = t.finish ? localToMs(t.finish) : addDur(cal, s, dur, elapsed);
       pass.es.set(t.uid, s);
       pass.ef.set(t.uid, f);
+      for (const a of ctx.g.assignmentsByTask.get(t.uid) ?? []) {
+        const r = ctx.g.resourcesByUid.get(a.resourceUid)!;
+        const units = a.units > 0 ? a.units / 100 : 1;
+        pass.asg.set(a.uid, { start: s, finish: f, workMs: r.type === 'work' ? Math.max(0, resourceCalendar(ctx, r).workingMsBetween(s, f)) * units : 0 });
+      }
       continue;
     }
 
@@ -236,6 +304,7 @@ const forwardPass = (ctx: Ctx, pass: Pass): void => {
       else if (!elapsed && dur === 0 && !hasDependencyBound && !t.constraintDate && !t.actualStart) start = cal.nextWorkingTime(start);
       finish = addDur(cal, start, dur, elapsed);
     }
+    finish = scheduleAssignments(ctx, pass, t, cal, start, dur, elapsed, finish);
     if (t.actualFinish && t.percentComplete >= 100) finish = localToMs(t.actualFinish);
     pass.es.set(t.uid, start);
     pass.ef.set(t.uid, finish);
@@ -381,7 +450,7 @@ export const computeSchedule = (doc: ProjectDocument): ScheduleResult => {
     criticalLimitMs: p.criticalSlackLimitDays * p.minutesPerDay * MINUTE_MS,
     honorConstraints: p.honorConstraints,
   };
-  const pass: Pass = { es: new Map(), ef: new Map(), dur: new Map(), elapsed: new Map(), pinnedStart: new Map() };
+  const pass: Pass = { es: new Map(), ef: new Map(), dur: new Map(), elapsed: new Map(), pinnedStart: new Map(), asg: new Map() };
   forwardPass(ctx, pass);
 
   const projectFinishOf = () => {
@@ -399,12 +468,52 @@ export const computeSchedule = (doc: ProjectDocument): ScheduleResult => {
   const alap = doc.tasks.filter((t) => !t.summary && !t.blank && t.mode === 'auto' && t.constraintType === 'asLateAsPossible' && !t.actualStart);
   if (alap.length) {
     for (const t of alap) pass.pinnedStart.set(t.uid, late.ls.get(t.uid)!);
+    pass.asg.clear();
     forwardPass(ctx, pass);
     late = backwardPass(ctx, pass, projectFinishOf());
   }
 
   const projectFinish = projectFinishOf();
+
+  // Work and cost per assignment, resource and task; over-allocation per resource.
+  const assignmentsOut = new Map<number, ScheduledAssignment>();
+  const resourceWork = new Map<number, { workMs: number; cost: number }>();
+  const taskWork = new Map<number, { workMs: number; cost: number }>();
+  for (const [taskUid, list] of g.assignmentsByTask) {
+    const t = g.byUid.get(taskUid)!;
+    if (t.blank || t.summary) continue;
+    for (const a of list) {
+      const r = g.resourcesByUid.get(a.resourceUid)!;
+      const sched = pass.asg.get(a.uid) ?? { start: pass.es.get(taskUid) ?? projectStart, finish: pass.ef.get(taskUid) ?? projectStart, workMs: 0 };
+      const cost = assignmentCost(a, r, sched.workMs, sched.start, p);
+      assignmentsOut.set(a.uid, { ...sched, cost });
+      const rw = resourceWork.get(r.uid) ?? resourceWork.set(r.uid, { workMs: 0, cost: 0 }).get(r.uid)!;
+      rw.workMs += sched.workMs;
+      rw.cost += cost;
+      const tw = taskWork.get(taskUid) ?? taskWork.set(taskUid, { workMs: 0, cost: 0 }).get(taskUid)!;
+      tw.workMs += sched.workMs;
+      tw.cost += cost;
+    }
+  }
+  const byResource = new Map<number, { assignment: Assignment; taskUid: number; startMs: Ms; finishMs: Ms }[]>();
+  for (const [taskUid, list] of g.assignmentsByTask) {
+    const t = g.byUid.get(taskUid)!;
+    if (t.blank || t.summary || !t.active) continue;
+    for (const a of list) {
+      const sched = assignmentsOut.get(a.uid);
+      if (!sched) continue;
+      (byResource.get(a.resourceUid) ?? byResource.set(a.resourceUid, []).get(a.resourceUid)!).push({ assignment: a, taskUid, startMs: sched.start, finishMs: sched.finish });
+    }
+  }
+  const over = findOverallocations(g.resourcesByUid.values(), (uid) => byResource.get(uid) ?? [], (r) => resourceCalendar(ctx, r));
+  const resourcesOut = new Map<number, ScheduledResource>();
+  for (const r of g.resourcesByUid.values()) {
+    const w = resourceWork.get(r.uid) ?? { workMs: 0, cost: 0 };
+    resourcesOut.set(r.uid, { workMs: w.workMs, cost: w.cost, overallocated: over.resources.has(r.uid) });
+  }
+
   const byUid = new Map<number, ScheduledTask>();
+  const rollWork = new Map<number, { workMs: number; cost: number }>();
   // Weighted percent complete for summaries needs leaf data first; order guarantees children first.
   const pctWeight = new Map<number, { done: number; total: number }>();
   for (const t of g.order) {
@@ -466,6 +575,25 @@ export const computeSchedule = (doc: ProjectDocument): ScheduleResult => {
       pctWeight.set(t.uid, { done: (weight * t.percentComplete) / 100, total: weight });
     }
     const critical = t.active && !t.blank && (t.summary ? totalSlack <= ctx.criticalLimitMs && dur > 0 : totalSlack <= ctx.criticalLimitMs && (dur > 0 || t.milestone));
+    let workMs = 0;
+    let cost = t.fixedCost ?? 0;
+    if (t.summary) {
+      for (const c of g.children.get(t.uid) ?? []) {
+        if (c.blank) continue;
+        const cw = rollWork.get(c.uid);
+        if (cw) {
+          workMs += cw.workMs;
+          cost += cw.cost;
+        }
+      }
+    } else {
+      const tw = taskWork.get(t.uid);
+      if (tw) {
+        workMs += tw.workMs;
+        cost += tw.cost;
+      }
+    }
+    rollWork.set(t.uid, { workMs, cost });
     byUid.set(t.uid, {
       start: es,
       finish: ef,
@@ -480,12 +608,16 @@ export const computeSchedule = (doc: ProjectDocument): ScheduleResult => {
       critical,
       durationMs: dur,
       percentComplete,
+      workMs,
+      cost,
+      overallocated: over.tasks.has(t.uid) || (t.summary && (g.leavesOf.get(t.uid) ?? []).some((l) => over.tasks.has(l.uid))),
     });
   }
-  return { byUid, projectStart, projectFinish, cyclic: g.cyclic };
+  return { byUid, assignments: assignmentsOut, resources: resourcesOut, projectStart, projectFinish, cyclic: g.cyclic };
 };
 
 const msToDays = (ms: number): Duration => ({ minutes: ms / MINUTE_MS, unit: 'd' });
+const round2 = (v: number): number => Math.round(v * 100) / 100;
 
 /**
  * Write a schedule result into the tasks (mutates; use inside an Immer recipe or on a fresh
@@ -521,6 +653,9 @@ export const applySchedule = (doc: ProjectDocument, result: ScheduleResult, snap
       plain.lateStart === msToLocal(s.lateStart) &&
       plain.lateFinish === msToLocal(s.lateFinish) &&
       plain.critical === s.critical &&
+      plain.overallocated === s.overallocated &&
+      (plain.work?.minutes ?? 0) === s.workMs / MINUTE_MS &&
+      (plain.cost ?? 0) === round2(s.cost) &&
       sameDuration(plain.totalSlack, msToDays(s.totalSlack)) &&
       sameDuration(plain.freeSlack, msToDays(s.freeSlack)) &&
       sameDuration(plain.startSlack, msToDays(s.startSlack)) &&
@@ -541,11 +676,46 @@ export const applySchedule = (doc: ProjectDocument, result: ScheduleResult, snap
     set(t, 'startSlack', msToDays(s.startSlack));
     set(t, 'finishSlack', msToDays(s.finishSlack));
     set(t, 'critical', s.critical);
+    set(t, 'overallocated', s.overallocated);
+    set(t, 'work', { minutes: s.workMs / MINUTE_MS, unit: t.work?.unit ?? 'h' });
+    set(t, 'cost', round2(s.cost));
+    set(t, 'actualCost', round2((s.cost * s.percentComplete) / 100));
+    set(t, 'remainingCost', round2(s.cost - (s.cost * s.percentComplete) / 100));
     if (t.summary) {
       set(t, 'duration', { minutes: s.durationMs / MINUTE_MS, unit: t.duration?.unit ?? 'd' });
       set(t, 'percentComplete', s.percentComplete);
       set(t, 'milestone', s.durationMs === 0 && t.milestone);
     }
+  }
+  // Assignments and resources.
+  const plainAsg = snapshot.assignments;
+  for (let i = 0; i < doc.assignments.length; i++) {
+    const pa = plainAsg[i]!;
+    const r = result.assignments.get(pa.uid);
+    if (!r) continue;
+    const start = msToLocal(r.start);
+    const finish = msToLocal(r.finish);
+    const work = r.workMs / MINUTE_MS;
+    if (pa.start === start && pa.finish === finish && (pa.work?.minutes ?? 0) === work && (pa.cost ?? 0) === round2(r.cost)) continue;
+    const a = doc.assignments[i]!;
+    if (a.start !== start) a.start = start;
+    if (a.finish !== finish) a.finish = finish;
+    if ((a.work?.minutes ?? -1) !== work) a.work = { minutes: work, unit: a.work?.unit ?? 'h' };
+    if ((a.cost ?? -1) !== round2(r.cost)) a.cost = round2(r.cost);
+    changed++;
+  }
+  const plainRes = snapshot.resources;
+  for (let i = 0; i < doc.resources.length; i++) {
+    const pr = plainRes[i]!;
+    const r = result.resources.get(pr.uid);
+    if (!r) continue;
+    const work = r.workMs / MINUTE_MS;
+    if ((pr.work?.minutes ?? 0) === work && (pr.cost ?? 0) === round2(r.cost) && pr.overallocated === r.overallocated) continue;
+    const res = doc.resources[i]!;
+    res.work = { minutes: work, unit: res.work?.unit ?? 'h' };
+    res.cost = round2(r.cost);
+    res.overallocated = r.overallocated;
+    changed++;
   }
   const summary = doc.tasks.find((t) => t.outlineLevel === 0);
   if (summary) {

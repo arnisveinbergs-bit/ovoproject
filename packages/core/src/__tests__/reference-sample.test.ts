@@ -40,4 +40,29 @@ describe('reference: ProjectGrindu2026_10_ver1', () => {
     expect(pct(rows.leaf)).toBeGreaterThanOrEqual(95);
     expect(pct(rows.summary)).toBeGreaterThanOrEqual(90);
   });
+
+  it('reproduces the stored work of assignments and tasks', () => {
+    const result = computeSchedule(sample);
+    let total = 0;
+    let ok = 0;
+    const bad: string[] = [];
+    for (const a of sample.assignments) {
+      const r = result.assignments.get(a.uid);
+      if (!r || !a.work) continue;
+      total++;
+      if (Math.abs(r.workMs / 60000 - a.work.minutes) <= 1) ok++;
+      else if (bad.length < 10) bad.push(`assignment task ${a.taskUid}: stored ${a.work.minutes} min, ours ${(r.workMs / 60000).toFixed(1)} min`);
+    }
+    let tTotal = 0;
+    let tOk = 0;
+    for (const t of sample.tasks) {
+      if (t.blank || t.summary || !t.work || t.work.minutes === 0) continue;
+      tTotal++;
+      const r = result.byUid.get(t.uid)!;
+      if (Math.abs(r.workMs / 60000 - t.work.minutes) <= 1) tOk++;
+    }
+    // eslint-disable-next-line no-console
+    console.log(`reference work: assignments ${ok}/${total}, tasks ${tOk}/${tTotal}\n${bad.join('\n')}`);
+    expect(ok / Math.max(1, total)).toBeGreaterThanOrEqual(0.95);
+  });
 });

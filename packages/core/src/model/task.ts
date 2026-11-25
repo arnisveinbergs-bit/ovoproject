@@ -83,6 +83,8 @@ export const TaskSchema = z.object({
   totalSlack: DurationSchema.nullable().default(null),
   freeSlack: DurationSchema.nullable().default(null),
   critical: z.boolean().default(false),
+  /** Some assigned resource is over its max units while this task runs (computed). */
+  overallocated: z.boolean().default(false),
 
   constraintType: ConstraintTypeSchema.default('asSoonAsPossible'),
   constraintDate: LocalDateTimeSchema.nullable().default(null),
