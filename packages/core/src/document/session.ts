@@ -31,7 +31,10 @@ export class DocumentSession {
   /** Whether the document differs from the last loaded/saved state. */
   dirty = false;
 
-  constructor(doc: ProjectDocument, readonly maxHistory = 500) {
+  constructor(
+    doc: ProjectDocument,
+    readonly maxHistory = 500,
+  ) {
     this.current = doc;
   }
 
@@ -55,6 +58,35 @@ export class DocumentSession {
     return this.redoStack.at(-1)?.label ?? null;
   }
 
+  private batching: { label: string; patches: Patch[]; inverse: Patch[] } | null = null;
+
+  /**
+   * Run several `update` calls as one history entry (one undo step), e.g. a clipboard paste
+   * that writes many cells through the ordinary cell editors.
+   */
+  batch<T>(label: string, fn: () => T): T {
+    if (this.batching) return fn();
+    this.batching = { label, patches: [], inverse: [] };
+    try {
+      return fn();
+    } finally {
+      const b = this.batching;
+      this.batching = null;
+      if (b && b.patches.length) {
+        this.undoStack.push({
+          label: b.label,
+          patches: b.patches,
+          inversePatches: b.inverse,
+          at: Date.now(),
+        });
+        if (this.undoStack.length > this.maxHistory) this.undoStack.shift();
+        this.redoStack = [];
+        this.dirty = true;
+        this.emit();
+      }
+    }
+  }
+
   /** Apply a change. Returns false when the recipe changed nothing (no history entry). */
   update(label: string, recipe: (draft: ProjectDocument) => void): boolean {
     consumePendingReschedule();
@@ -65,13 +97,22 @@ export class DocumentSession {
     if (consumePendingReschedule() && patches.length > 0) {
       // Second, cheap pass on the plain edited document: only tasks whose dates change are touched.
       const result = computeSchedule(edited);
-      const [scheduled, p2, i2] = produceWithPatches(edited, (d) => void applySchedule(d, result, edited));
+      const [scheduled, p2, i2] = produceWithPatches(
+        edited,
+        (d) => void applySchedule(d, result, edited),
+      );
       next = scheduled;
       allPatches = [...patches, ...p2];
       allInverse = [...i2, ...inversePatches];
     }
     if (allPatches.length === 0) return false;
     this.current = next;
+    if (this.batching) {
+      this.batching.patches.push(...allPatches);
+      this.batching.inverse.unshift(...allInverse);
+      this.emit();
+      return true;
+    }
     this.undoStack.push({ label, patches: allPatches, inversePatches: allInverse, at: Date.now() });
     if (this.undoStack.length > this.maxHistory) this.undoStack.shift();
     this.redoStack = [];
