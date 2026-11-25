@@ -56,10 +56,10 @@
     "openFailed": "Не удалось открыть {name}",
     "saved": "Сохранено: {name}",
     "unsaved": "Несохранённые изменения",
-    "nativeOnly": "На этом этапе файлы сохраняются в формате {appName} (.ovoproj); сохранение в Project XML и .mpp появится на этапе 3.",
+    "nativeOnly": "Файлы сохраняются как .ovoproj (без потерь) или Project XML; для .mpp нужен лицензированный адаптер Aspose.",
     "bridgeUnavailable": "Файловый мост не запущен. Он нужен для файлов Microsoft Project; файлы {appName} (.ovoproj) открываются и без него.",
     "bridgeDevHint": "Запустите его командой: pnpm dev:bridge",
-    "readOnlySource": "Открыт из {format}; при сохранении записывается копия в формате .ovoproj.",
+    "readOnlySource": "Открыт из {format}. «Сохранить» перезаписывает этот файл, если формат доступен для записи; «Сохранить как…» предлагает .ovoproj, Project XML и .mpp (с адаптером Aspose).",
     "saveAsTitle": "Сохранить как",
     "saveAsHint": "Выберите формат файла. Project XML открывается в Microsoft Project и Project Plan 365.",
     "format": {

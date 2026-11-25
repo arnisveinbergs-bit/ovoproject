@@ -28,7 +28,7 @@ identical keys in all six languages enforced by a test.
 - Node 26 (through nvm) and pnpm 12 (`corepack` or `npm i -g pnpm`).
 - Java 21 (a JDK, e.g. Eclipse Temurin) and Maven 3.9 for the file bridge. Neither has to be on
   the PATH: set `OVOPROJECT_JAVA_HOME` (or `JAVA_HOME`) and `OVOPROJECT_MAVEN` (path to `mvn`).
-- For the desktop shell only: Rust stable (`rustup`) and the Tauri 2 prerequisites.
+- For the desktop shell only: Rust stable (`rustup`, e.g. `export PATH="$HOME/.cargo/bin:$PATH"`) and the Tauri 2 prerequisites (Xcode command line tools on macOS).
 
 ## Development
 
@@ -60,10 +60,19 @@ pnpm exec tsx scripts/validate-doc.ts out.json   # validate bridge output agains
 
 ## Files
 
-- Native format: `.ovoproj` (JSON, the whole model plus view state). Saving over an existing
-  file first copies it to `<name>.bak`.
-- Opening: `.mpp`, `.mpt`, `.xml` (MSPDI), `.mpx` through the bridge.
-- Saving as Project XML and `.mpp` (Aspose adapter) is planned for Phase 3.
+- Opening: `.mpp`, `.mpt`, `.xml` (MSPDI), `.mpx` through the bridge; `.ovoproj` directly.
+- Saving (Save as…): `.ovoproj` (native JSON, lossless, includes view state), Project XML
+  (MSPDI, written by MPXJ, opens in Microsoft Project and Project Plan 365) and `.mpp`
+  through the optional Aspose adapter. Every writer first copies an existing target to
+  `<name>.bak` and writes atomically.
+- Plain Save overwrites the file the plan was opened from when its format is writable;
+  otherwise it opens Save as….
+- `.mpp` writing is an adapter behind the `ProjectFileWriter` interface: the bridge is built
+  without Aspose by default (`capabilities` reports `mpp: false`); see
+  [apps/filebridge/README.md](apps/filebridge/README.md) for the `aspose` Maven profile and
+  the licence file location.
+- Round trip check: `node scripts/roundtrip.mjs samples/ProjectGrindu2026_10_ver1.mpp`
+  (file → JSON → XML → JSON, field-by-field comparison).
 
 ## Conventions
 
