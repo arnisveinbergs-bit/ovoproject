@@ -59,7 +59,26 @@
     "nativeOnly": "In deze fase worden bestanden opgeslagen in de {appName}-indeling (.ovoproj); opslaan als Project XML en .mpp volgt in fase 3.",
     "bridgeUnavailable": "De bestandsbrug draait niet. Microsoft Project-bestanden hebben die nodig; {appName}-bestanden (.ovoproj) openen ook zonder.",
     "bridgeDevHint": "Start deze met: pnpm dev:bridge",
-    "readOnlySource": "Geopend vanuit {format}; bij opslaan wordt een kopie in de .ovoproj-indeling geschreven."
+    "readOnlySource": "Geopend vanuit {format}; bij opslaan wordt een kopie in de .ovoproj-indeling geschreven.",
+    "saveAsTitle": "Opslaan als",
+    "saveAsHint": "Kies de bestandsindeling. Project XML opent in Microsoft Project en Project Plan 365.",
+    "format": {
+      "ovoproj": "OvoProject-bestand (.ovoproj)",
+      "ovoprojHint": "Zonder verlies: alles, inclusief weergave-instellingen.",
+      "mspdi": "Project XML (.xml)",
+      "mspdiHint": "Uitwisselingsindeling van Microsoft Project. Weergaven en opmaak worden niet in XML bewaard.",
+      "mpp": "Microsoft Project (.mpp)",
+      "mppHint": "Binair Project-bestand, geschreven via de gelicentieerde Aspose-adapter; weergaven van het oorspronkelijke bestand blijven behouden."
+    },
+    "mppUnavailable": "Opslaan als .mpp is niet beschikbaar: {reason}. Opslaan als Project XML?",
+    "reason": {
+      "LICENSE_MISSING": "er is geen Aspose.Tasks-licentie geconfigureerd",
+      "ADAPTER_MISSING": "de .mpp-adapter is niet in deze installatie opgenomen",
+      "BRIDGE_OFF": "de bestandsbrug draait niet"
+    },
+    "backupMade": "De vorige versie is bewaard als {name}",
+    "exported": "{name} staat klaar om te downloaden",
+    "saveAsXml": "Opslaan als XML"
   },
   "status": {
     "tasks": "{count, plural, one {# taak} other {# taken}}",

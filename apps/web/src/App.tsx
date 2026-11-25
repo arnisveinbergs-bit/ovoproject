@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
-import { openDevPathFromUrl, openFileObject, openPath, openWithDialog, refreshBridgeState, saveAs } from '@/app/files';
-import { session, useUi } from '@/app/store';
+import { openDevPathFromUrl, openFileObject, openPath, openWithDialog, refreshBridgeState } from '@/app/files';
+import { saveCurrent } from '@/app/save';
+import { session, setUi, useUi } from '@/app/store';
 import { StatusBar } from '@/components/StatusBar';
 import { PlanView } from '@/components/PlanView';
 import { useTaskInfoDialog } from '@/components/task-info';
@@ -22,7 +23,9 @@ const useShortcuts = () => {
         void openWithDialog();
       } else if (key === 's') {
         e.preventDefault();
-        if (ui.hasProject) void saveAs(ui.fileName, ui.filePath);
+        if (!ui.hasProject) return;
+        if (e.shiftKey) setUi({ saveAsOpen: true });
+        else void saveCurrent(() => setUi({ saveAsOpen: true }));
       } else if (key === 'z' && e.shiftKey) {
         e.preventDefault();
         session.redo();

@@ -27,6 +27,8 @@ export interface UiState {
   editRequest: { uid: number; column: string } | null;
   /** Timestamp token: ask the Gantt to scroll to the selected task. */
   scrollToSelected: number;
+  /** "Save as…" dialog visibility. */
+  saveAsOpen: boolean;
 }
 
 let ui: UiState = {
@@ -43,6 +45,7 @@ let ui: UiState = {
   tableWidth: 620,
   editRequest: null,
   scrollToSelected: 0,
+  saveAsOpen: false,
 };
 const uiListeners = new Set<() => void>();
 

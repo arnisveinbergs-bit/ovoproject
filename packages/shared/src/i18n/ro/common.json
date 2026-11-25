@@ -59,7 +59,26 @@
     "nativeOnly": "În această fază fișierele se salvează în formatul {appName} (.ovoproj); salvarea în Project XML și .mpp vine în faza 3.",
     "bridgeUnavailable": "Puntea de fișiere nu rulează. Fișierele Microsoft Project au nevoie de ea; fișierele {appName} (.ovoproj) se deschid și fără ea.",
     "bridgeDevHint": "Pornește-o cu: pnpm dev:bridge",
-    "readOnlySource": "Deschis din {format}; la salvare se scrie o copie în formatul .ovoproj."
+    "readOnlySource": "Deschis din {format}; la salvare se scrie o copie în formatul .ovoproj.",
+    "saveAsTitle": "Salvează ca",
+    "saveAsHint": "Alege formatul fișierului. Project XML se deschide în Microsoft Project și Project Plan 365.",
+    "format": {
+      "ovoproj": "Fișier OvoProject (.ovoproj)",
+      "ovoprojHint": "Fără pierderi: tot, inclusiv setările de vizualizare.",
+      "mspdi": "Project XML (.xml)",
+      "mspdiHint": "Formatul de schimb Microsoft Project. Vizualizările și formatarea nu se păstrează în XML.",
+      "mpp": "Microsoft Project (.mpp)",
+      "mppHint": "Fișier Project binar, scris prin adaptorul Aspose licențiat; vizualizările fișierului original se păstrează."
+    },
+    "mppUnavailable": "Salvarea ca .mpp nu este disponibilă: {reason}. Salvezi ca Project XML?",
+    "reason": {
+      "LICENSE_MISSING": "nu este configurată nicio licență Aspose.Tasks",
+      "ADAPTER_MISSING": "adaptorul .mpp nu este inclus în această instalare",
+      "BRIDGE_OFF": "puntea de fișiere nu rulează"
+    },
+    "backupMade": "Versiunea anterioară a fost păstrată ca {name}",
+    "exported": "{name} este gata de descărcare",
+    "saveAsXml": "Salvează ca XML"
   },
   "status": {
     "tasks": "{count, plural, one {# activitate} few {# activități} other {# de activități}}",

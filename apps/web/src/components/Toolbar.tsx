@@ -1,10 +1,13 @@
 import { APP_NAME } from '@ovoproject/shared';
 import { setAllExpanded, expandToLevel } from '@ovoproject/core';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
-import { ChevronsDownUp, ChevronsUpDown, FilePlus2, FolderOpen, ListTree, Redo2, Save, Undo2 } from 'lucide-react';
+import { ChevronsDownUp, ChevronsUpDown, FilePlus2, FolderOpen, ListTree, Redo2, Save, SaveAll, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { newProject, openWithDialog, saveAs } from '@/app/files';
+import { newProject, openWithDialog } from '@/app/files';
+import { saveCurrent } from '@/app/save';
+import { setUi } from '@/app/store';
 import { session, useSession, useUi } from '@/app/store';
+import { SaveAsDialog } from './SaveAsDialog';
 import { isMac } from '@/lib/platform';
 import { Button } from '@/ui/button';
 import { LanguageMenu } from './LanguageMenu';
@@ -26,10 +29,14 @@ export const Toolbar = () => {
         <FolderOpen className="h-4 w-4" />
         <span className="hidden sm:inline">{t('action.open')}</span>
       </Button>
-      <Button onClick={() => void saveAs(ui.fileName, ui.filePath)} disabled={!ui.hasProject} title={`${t('action.save')} (${mod}S) — ${t('file.nativeOnly')}`}>
+      <Button onClick={() => void saveCurrent(() => setUi({ saveAsOpen: true }))} disabled={!ui.hasProject} title={`${t('action.save')} (${mod}S)`}>
         <Save className="h-4 w-4" />
         <span className="hidden sm:inline">{t('action.save')}</span>
       </Button>
+      <Button onClick={() => setUi({ saveAsOpen: true })} disabled={!ui.hasProject} title={`${t('action.saveAs')} (⇧${mod}S)`} aria-label={t('action.saveAs')}>
+        <SaveAll className="h-4 w-4" />
+      </Button>
+      <SaveAsDialog open={ui.saveAsOpen} onOpenChange={(open) => setUi({ saveAsOpen: open })} />
       <span className="mx-1 h-6 w-px bg-border" />
       <Button size="icon" onClick={() => session.undo()} disabled={!s.canUndo} aria-label={t('action.undo')} title={s.undoLabel ? t('action.undoNamed', { label: s.undoLabel }) : `${t('action.undo')} (${mod}Z)`}>
         <Undo2 className="h-4 w-4" />

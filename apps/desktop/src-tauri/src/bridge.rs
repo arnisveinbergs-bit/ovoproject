@@ -118,6 +118,9 @@ pub fn request(app: &AppHandle, state: &BridgeState, body: serde_json::Value) ->
     let id = proc.next_id;
     proc.next_id += 1;
     let mut req = body;
+    if !req.is_object() {
+        return Err(BridgeError::new("invalid_request", "request must be a JSON object"));
+    }
     req["id"] = serde_json::Value::from(id);
     let mut line = serde_json::to_string(&req).map_err(|e| BridgeError::new("io", e.to_string()))?;
     line.push('\n');

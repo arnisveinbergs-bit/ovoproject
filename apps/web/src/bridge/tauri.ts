@@ -1,18 +1,26 @@
 import { parseProjectDocument, type ProjectDocument } from '@ovoproject/core';
 import { invoke } from '@tauri-apps/api/core';
-import { BridgeError, type ProjectReader } from './types';
+import { BridgeError, type BridgeCapabilities, type BridgeWriteFormat, type BridgeWriteResult, type ProjectBridge } from './types';
 
 interface BridgeResponse {
   ok: boolean;
-  document?: unknown;
   error?: { code: string; message: string };
+  [key: string]: unknown;
 }
+
+/** One request/response line through the Rust shell (apps/desktop/src-tauri/src/bridge.rs). */
+const request = async <T extends BridgeResponse>(body: Record<string, unknown>): Promise<T> => {
+  const raw = await invoke<string>('bridge_request', { body: JSON.stringify(body) });
+  const res = JSON.parse(raw) as T;
+  if (!res.ok) throw new BridgeError(res.error?.code ?? 'bridge', res.error?.message ?? 'bridge error');
+  return res;
+};
 
 /**
  * Desktop bridge: the Rust shell keeps the Java `filebridge stdio` process alive and forwards
- * one JSON line per request (see apps/desktop/src-tauri/src/bridge.rs).
+ * one JSON line per request.
  */
-export class TauriProjectReader implements ProjectReader {
+export class TauriProjectBridge implements ProjectBridge {
   readonly kind = 'tauri' as const;
 
   async available(): Promise<boolean> {
@@ -23,10 +31,13 @@ export class TauriProjectReader implements ProjectReader {
     }
   }
 
+  async capabilities(): Promise<BridgeCapabilities> {
+    const res = await request<BridgeResponse & BridgeCapabilities>({ op: 'capabilities' });
+    return { read: res.read, write: res.write, mpxj: res.mpxj };
+  }
+
   async readPath(path: string): Promise<ProjectDocument> {
-    const raw = await invoke<string>('bridge_read', { path });
-    const res = JSON.parse(raw) as BridgeResponse;
-    if (!res.ok) throw new BridgeError(res.error?.code ?? 'bridge', res.error?.message ?? 'bridge error');
+    const res = await request<BridgeResponse & { document: unknown }>({ op: 'read', path });
     return parseProjectDocument(res.document);
   }
 
@@ -35,7 +46,20 @@ export class TauriProjectReader implements ProjectReader {
     const path = await invoke<string>('write_temp_file', { name, bytes: Array.from(bytes) });
     return this.readPath(path);
   }
+
+  async writePath(format: BridgeWriteFormat, path: string, document: ProjectDocument, sourcePath: string | null): Promise<BridgeWriteResult> {
+    const res = await request<BridgeResponse & { bytes: number; backup: string | null }>({ op: 'write', format, path, document, sourcePath });
+    return { bytes: res.bytes, backup: res.backup ?? null };
+  }
+
+  async exportContent(format: BridgeWriteFormat, document: ProjectDocument): Promise<Uint8Array> {
+    const res = await request<BridgeResponse & { content: string }>({ op: 'export', format, document });
+    return new TextEncoder().encode(res.content);
+  }
 }
+
+/** @deprecated alias */
+export const TauriProjectReader = TauriProjectBridge;
 
 /** Native file dialogs and text file IO, available only inside the shell. */
 export const desktop = {
@@ -49,6 +73,6 @@ export const desktop = {
     return (await save({ defaultPath, filters })) ?? null;
   },
   readTextFile: (path: string) => invoke<string>('read_text_file', { path }),
-  /** Writes `contents`; an existing file is first copied to `<path>.bak`. */
-  writeTextFile: (path: string, contents: string) => invoke<void>('write_text_file_with_backup', { path, contents }),
+  /** Writes `contents`; an existing file is first copied to `<path>.bak`. Returns the backup path. */
+  writeTextFile: (path: string, contents: string) => invoke<string | null>('write_text_file_with_backup', { path, contents }),
 };

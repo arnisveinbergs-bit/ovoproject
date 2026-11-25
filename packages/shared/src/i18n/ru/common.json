@@ -59,7 +59,26 @@
     "nativeOnly": "На этом этапе файлы сохраняются в формате {appName} (.ovoproj); сохранение в Project XML и .mpp появится на этапе 3.",
     "bridgeUnavailable": "Файловый мост не запущен. Он нужен для файлов Microsoft Project; файлы {appName} (.ovoproj) открываются и без него.",
     "bridgeDevHint": "Запустите его командой: pnpm dev:bridge",
-    "readOnlySource": "Открыт из {format}; при сохранении записывается копия в формате .ovoproj."
+    "readOnlySource": "Открыт из {format}; при сохранении записывается копия в формате .ovoproj.",
+    "saveAsTitle": "Сохранить как",
+    "saveAsHint": "Выберите формат файла. Project XML открывается в Microsoft Project и Project Plan 365.",
+    "format": {
+      "ovoproj": "Файл OvoProject (.ovoproj)",
+      "ovoprojHint": "Без потерь: всё, включая настройки представлений.",
+      "mspdi": "Project XML (.xml)",
+      "mspdiHint": "Формат обмена Microsoft Project. Представления и форматирование в XML не сохраняются.",
+      "mpp": "Microsoft Project (.mpp)",
+      "mppHint": "Двоичный файл Project, записывается через лицензированный адаптер Aspose; представления исходного файла сохраняются."
+    },
+    "mppUnavailable": "Сохранение в .mpp недоступно: {reason}. Сохранить как Project XML?",
+    "reason": {
+      "LICENSE_MISSING": "лицензия Aspose.Tasks не настроена",
+      "ADAPTER_MISSING": "адаптер .mpp не включён в эту установку",
+      "BRIDGE_OFF": "файловый мост не запущен"
+    },
+    "backupMade": "Предыдущая версия сохранена как {name}",
+    "exported": "{name} готов к загрузке",
+    "saveAsXml": "Сохранить как XML"
   },
   "status": {
     "tasks": "{count, plural, one {# задача} few {# задачи} other {# задач}}",

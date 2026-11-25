@@ -16,7 +16,6 @@ export const OPEN_FILTERS = [
   { name: 'MPX', extensions: ['mpx'] },
   { name: 'OvoProject', extensions: [NATIVE_EXTENSION] },
 ];
-export const SAVE_FILTERS = [{ name: 'OvoProject', extensions: [NATIVE_EXTENSION] }];
 
 const isBridgeExtension = (ext: string) => (BRIDGE_EXTENSIONS as readonly string[]).includes(ext);
 
@@ -120,38 +119,6 @@ export const openWithDialog = async () => {
     if (file) void openFileObject(file);
   };
   input.click();
-};
-
-const nativeName = (fileName: string | null, doc: ProjectDocument) => {
-  const base = (fileName ?? doc.project.title ?? doc.project.name ?? 'project').replace(/\.[^.]+$/, '');
-  return `${base}.${NATIVE_EXTENSION}`;
-};
-
-/** Save in the native `.ovoproj` format (JSON). Project XML / .mpp writing arrives in Phase 3. */
-export const saveAs = async (fileName: string | null, currentPath: string | null) => {
-  const doc = session.doc;
-  const suggested = nativeName(fileName, doc);
-  if (isTauri()) {
-    const target =
-      currentPath && fileExtension(currentPath) === NATIVE_EXTENSION ? currentPath : await desktop.pickSavePath(suggested, SAVE_FILTERS);
-    if (!target) return;
-    const toWrite: ProjectDocument = { ...doc, source: { format: 'ovoproj', path: target } };
-    await desktop.writeTextFile(target, JSON.stringify(toWrite));
-    session.markSaved();
-    setUi({ fileName: baseName(target), filePath: target });
-    toast.success(t('file.saved', { name: baseName(target) }));
-    return;
-  }
-  const blob = new Blob([JSON.stringify({ ...doc, source: { format: 'ovoproj', path: null } })], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = suggested;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  session.markSaved();
-  setUi({ fileName: suggested });
-  toast.success(t('file.saved', { name: suggested }));
 };
 
 /**

@@ -22,24 +22,35 @@ async fn bridge_read(app: AppHandle, state: State<'_, BridgeState>, path: String
     bridge::request(&app, &state, serde_json::json!({ "op": "read", "path": path }))
 }
 
+/// Forward any request object (`{"op":...}`) to the bridge and return the raw response line.
+#[tauri::command]
+async fn bridge_request(app: AppHandle, state: State<'_, BridgeState>, body: String) -> Result<String, BridgeError> {
+    let value: serde_json::Value = serde_json::from_str(&body).map_err(|e| BridgeError { code: "invalid_request".into(), message: e.to_string() })?;
+    bridge::request(&app, &state, value)
+}
+
 #[tauri::command]
 fn read_text_file(path: String) -> Result<String, String> {
     fs::read_to_string(&path).map_err(|e| format!("{}: {}", path, e))
 }
 
-/// Write a text file; when the target exists it is first copied to `<name>.bak`.
+/// Write a text file atomically; when the target exists it is first copied to `<name>.bak`.
+/// Returns the backup path when one was made.
 #[tauri::command]
-fn write_text_file_with_backup(path: String, contents: String) -> Result<(), String> {
+fn write_text_file_with_backup(path: String, contents: String) -> Result<Option<String>, String> {
     let target = Path::new(&path);
+    let mut made: Option<String> = None;
     if target.exists() {
         let mut backup: PathBuf = target.to_path_buf();
         let name = target.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         backup.set_file_name(format!("{name}.bak"));
         fs::copy(target, &backup).map_err(|e| format!("backup failed: {e}"))?;
+        made = Some(backup.to_string_lossy().to_string());
     }
-    let tmp = target.with_extension("tmp-write");
+    let tmp = target.with_extension("tmp-ovoproject");
     fs::write(&tmp, contents).map_err(|e| format!("write failed: {e}"))?;
-    fs::rename(&tmp, target).map_err(|e| format!("rename failed: {e}"))
+    fs::rename(&tmp, target).map_err(|e| format!("rename failed: {e}"))?;
+    Ok(made)
 }
 
 /// Store bytes from the web view in the app cache dir so the bridge can read them by path.
@@ -63,6 +74,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             bridge_available,
             bridge_read,
+            bridge_request,
             read_text_file,
             write_text_file_with_backup,
             write_temp_file

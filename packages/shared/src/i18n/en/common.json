@@ -59,7 +59,26 @@
     "nativeOnly": "In this phase files are saved in the {appName} format (.ovoproj); Project XML and .mpp saving arrive in Phase 3.",
     "bridgeUnavailable": "The file bridge is not running. Microsoft Project files need it; {appName} files (.ovoproj) open without it.",
     "bridgeDevHint": "Start it with: pnpm dev:bridge",
-    "readOnlySource": "Opened from {format}; saving writes a copy in the .ovoproj format."
+    "readOnlySource": "Opened from {format}; saving writes a copy in the .ovoproj format.",
+    "saveAsTitle": "Save as",
+    "saveAsHint": "Choose the file format. Project XML opens in Microsoft Project and Project Plan 365.",
+    "format": {
+      "ovoproj": "OvoProject file (.ovoproj)",
+      "ovoprojHint": "Lossless: everything, including view settings.",
+      "mspdi": "Project XML (.xml)",
+      "mspdiHint": "Microsoft Project interchange format. Views and formatting are not stored in XML.",
+      "mpp": "Microsoft Project (.mpp)",
+      "mppHint": "Binary Project file, written through the licensed Aspose adapter; views of the original file are kept."
+    },
+    "mppUnavailable": "Saving as .mpp is not available: {reason}. Save as Project XML instead?",
+    "reason": {
+      "LICENSE_MISSING": "no Aspose.Tasks licence is configured",
+      "ADAPTER_MISSING": "the .mpp adapter is not built into this installation",
+      "BRIDGE_OFF": "the file bridge is not running"
+    },
+    "backupMade": "The previous version was kept as {name}",
+    "exported": "{name} is ready to download",
+    "saveAsXml": "Save as XML"
   },
   "status": {
     "tasks": "{count, plural, one {# task} other {# tasks}}",

@@ -59,7 +59,26 @@
     "nativeOnly": "Šajā fāzē faili tiek saglabāti {appName} formātā (.ovoproj); Project XML un .mpp saglabāšana būs 3. fāzē.",
     "bridgeUnavailable": "Failu tilts nav palaists. Microsoft Project failiem tas ir vajadzīgs; {appName} faili (.ovoproj) atveras arī bez tā.",
     "bridgeDevHint": "Palaid to ar: pnpm dev:bridge",
-    "readOnlySource": "Atvērts no {format}; saglabājot tiek rakstīta kopija .ovoproj formātā."
+    "readOnlySource": "Atvērts no {format}; saglabājot tiek rakstīta kopija .ovoproj formātā.",
+    "saveAsTitle": "Saglabāt kā",
+    "saveAsHint": "Izvēlies faila formātu. Project XML atveras Microsoft Project un Project Plan 365.",
+    "format": {
+      "ovoproj": "OvoProject fails (.ovoproj)",
+      "ovoprojHint": "Bezzudumu: viss, arī skatu iestatījumi.",
+      "mspdi": "Project XML (.xml)",
+      "mspdiHint": "Microsoft Project apmaiņas formāts. Skati un formatējums XML netiek glabāti.",
+      "mpp": "Microsoft Project (.mpp)",
+      "mppHint": "Binārais Project fails, rakstīts caur licencēto Aspose adapteri; oriģinālā faila skati saglabājas."
+    },
+    "mppUnavailable": "Saglabāšana .mpp formātā nav pieejama: {reason}. Saglabāt kā Project XML?",
+    "reason": {
+      "LICENSE_MISSING": "nav konfigurēta Aspose.Tasks licence",
+      "ADAPTER_MISSING": "šajā instalācijā .mpp adapteris nav iebūvēts",
+      "BRIDGE_OFF": "failu tilts nav palaists"
+    },
+    "backupMade": "Iepriekšējā versija saglabāta kā {name}",
+    "exported": "{name} gatavs lejupielādei",
+    "saveAsXml": "Saglabāt kā XML"
   },
   "status": {
     "tasks": "{count, plural, zero {# uzdevumu} one {# uzdevums} other {# uzdevumi}}",
