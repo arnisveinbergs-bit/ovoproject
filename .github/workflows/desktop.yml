@@ -1,0 +1,152 @@
+name: Desktop
+
+# Builds the Tauri desktop app with the bundled Java runtime and the file bridge for macOS
+# (Apple silicon + Intel) and Windows (x64). Tag pushes (v*) create a GitHub Release with the
+# installers attached; manual runs upload artifacts only.
+# Code signing and notarisation are optional: without the matching secrets the step is
+# skipped and the build is ad-hoc signed (macOS) or unsigned (Windows) — fine for testing.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple silicon)
+            os: macos-latest
+            target: aarch64-apple-darwin
+            platform: darwin-aarch64
+          - name: macOS (Intel)
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            platform: darwin-x86_64
+          - name: Windows (x64)
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            platform: windows-x86_64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 26, cache: pnpm }
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+          key: ${{ matrix.target }}
+
+      - name: Export the signing settings that are configured
+        # Only non-empty secrets reach the later steps (an empty APPLE_CERTIFICATE breaks the bundler):
+        #   APPLE_*  Developer ID signing + notarisation   AZURE_*  Azure Trusted Signing (Windows)
+        shell: bash
+        env:
+          S_APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          S_APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          S_APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          S_APPLE_ID: ${{ secrets.APPLE_ID }}
+          S_APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          S_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          S_APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          S_APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          S_APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+          S_AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          S_AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          S_AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          S_AZURE_ENDPOINT: ${{ secrets.AZURE_ENDPOINT }}
+          S_AZURE_CODE_SIGNING_NAME: ${{ secrets.AZURE_CODE_SIGNING_NAME }}
+          S_AZURE_CERT_PROFILE_NAME: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
+        run: |
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID APPLE_API_ISSUER APPLE_API_KEY APPLE_API_PRIVATE_KEY AZURE_TENANT_ID AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_ENDPOINT AZURE_CODE_SIGNING_NAME AZURE_CERT_PROFILE_NAME; do
+            var="S_${name}"
+            value="${!var}"
+            if [ -n "$value" ]; then
+              { echo "${name}<<__END_${name}__"; echo "$value"; echo "__END_${name}__"; } >> "$GITHUB_ENV"
+            fi
+          done
+          if [ "$RUNNER_OS" = "macOS" ] && [ -z "$S_APPLE_CERTIFICATE" ]; then
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+          fi
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the file bridge (MPXJ)
+        run: mvn -B -q -f apps/filebridge/pom.xml -DskipTests package
+
+      - name: Build the bundled Java runtime (jlink)
+        run: node scripts/jlink.mjs --force
+
+      - name: Build the web app
+        run: pnpm --filter @ovoproject/web build
+
+      - name: Prepare App Store Connect API key (notarisation)
+        if: runner.os == 'macOS' && env.APPLE_API_PRIVATE_KEY != ''
+        shell: bash
+        run: |
+          printf '%s' "$APPLE_API_PRIVATE_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: Configure Azure Trusted Signing (Windows)
+        if: runner.os == 'Windows' && env.AZURE_CLIENT_ID != ''
+        shell: bash
+        run: |
+          cargo install trusted-signing-cli --locked
+          cat > apps/desktop/src-tauri/tauri.windows.conf.json <<EOF2
+          { "bundle": { "windows": { "signCommand": "trusted-signing-cli -e $AZURE_ENDPOINT -a $AZURE_CODE_SIGNING_NAME -c $AZURE_CERT_PROFILE_NAME -d OvoProject %1" } } }
+          EOF2
+
+      - name: Build with Tauri
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tauriScript: pnpm tauri
+          args: --target ${{ matrix.target }} --config src-tauri/tauri.ci.conf.json
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+          releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('OvoProject {0}', github.ref_name) || '' }}
+          releaseDraft: true
+          prerelease: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: |
+            apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+            apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*.exe
+            apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Summary
+        shell: bash
+        run: |
+          {
+            echo "### ${{ matrix.name }}"
+            if [ "$RUNNER_OS" = "macOS" ]; then
+              echo "- Developer ID signing: $([ -n "$APPLE_CERTIFICATE" ] && echo yes || echo 'no (ad-hoc)')"
+              echo "- Notarisation: $([ -n "$APPLE_ID" ] || [ -n "$APPLE_API_KEY" ] && echo yes || echo no)"
+            else
+              echo "- Azure Trusted Signing: $([ -n "$AZURE_CLIENT_ID" ] && echo yes || echo no)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

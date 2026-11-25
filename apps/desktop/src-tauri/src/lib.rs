@@ -70,6 +70,24 @@ fn write_text_file_with_backup(path: String, contents: String) -> Result<Option<
     Ok(made)
 }
 
+/// Binary variant of `write_text_file_with_backup` (generated xlsx files and the like).
+#[tauri::command]
+fn write_binary_file_with_backup(path: String, bytes: Vec<u8>) -> Result<Option<String>, String> {
+    let target = Path::new(&path);
+    let mut made: Option<String> = None;
+    if target.exists() {
+        let mut backup: PathBuf = target.to_path_buf();
+        let name = target.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        backup.set_file_name(format!("{name}.bak"));
+        fs::copy(target, &backup).map_err(|e| format!("backup failed: {e}"))?;
+        made = Some(backup.to_string_lossy().to_string());
+    }
+    let tmp = target.with_extension("tmp-ovoproject");
+    fs::write(&tmp, &bytes).map_err(|e| format!("write failed: {e}"))?;
+    fs::rename(&tmp, target).map_err(|e| format!("rename failed: {e}"))?;
+    Ok(made)
+}
+
 /// Store bytes from the web view in the app cache dir so the bridge can read them by path.
 #[tauri::command]
 fn write_temp_file(app: AppHandle, name: String, bytes: Vec<u8>) -> Result<String, String> {
@@ -95,6 +113,7 @@ pub fn run() {
             bridge_request,
             read_text_file,
             write_text_file_with_backup,
+            write_binary_file_with_backup,
             write_temp_file,
             take_pending_open_files
         ])

@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "What the OvoProject web app may call from the main window.",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "core:app:allow-version",
@@ -12,6 +14,7 @@
     "core:webview:allow-internal-toggle-devtools",
     "dialog:default",
     "opener:default",
-    "window-state:default"
+    "window-state:default",
+    "core:webview:allow-print"
   ]
 }
