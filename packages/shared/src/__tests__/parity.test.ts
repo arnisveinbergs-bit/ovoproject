@@ -21,7 +21,8 @@ describe('i18n parity', () => {
   });
 
   it('ICU placeholders match the English source', () => {
-    const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+    // Top-level ICU arguments only ({name} or {name, plural …}); plural bodies differ per language.
+    const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort();
     const en = resources.en as Record<string, unknown>;
     for (const l of SUPPORTED_LOCALES) {
       const other = resources[l] as Record<string, unknown>;
