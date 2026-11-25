@@ -1,6 +1,11 @@
-import type { DisplayRow, ViewKind } from '@ovoproject/core';
-import { LOCALE_TAGS } from '@ovoproject/shared';
+import { startOfDay, type DisplayRow, type Task, type ViewKind } from '@ovoproject/core';
+import { LOCALE_TAGS, fmtDuration, fmtShortDate } from '@ovoproject/shared';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { msToLocal } from '@ovoproject/core';
+import { CalendarView } from './calendar';
+import { NetworkDiagram } from './network';
+import { TimelineView } from './timeline';
 import { selectOnly, setUi, useSession, useUi } from '@/app/store';
 import { currentLocale } from '@/lib/i18n';
 import type { ZoomLevel } from '../gantt';
@@ -27,7 +32,19 @@ export const OtherViews = (p: OtherViewsProps) => {
   const { t } = useTranslation();
   const { doc, version } = useSession();
   const ui = useUi();
-  const localeTag = LOCALE_TAGS[currentLocale()];
+  const locale = currentLocale();
+  const localeTag = LOCALE_TAGS[locale];
+  const tasks = useMemo(() => doc.tasks.filter((x) => !x.blank && x.outlineLevel > 0), [doc.tasks]);
+  const [monthMs, setMonthMs] = useState(() => {
+    const base = p.projectStartMs ?? p.todayMs;
+    const d = new Date(base);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  });
+  const timelineTasks = useMemo(() => {
+    const pinned = new Set(ui.timelineTasks);
+    const picked = tasks.filter((x) => pinned.has(x.uid));
+    return picked.length ? picked : tasks.filter((x) => x.outlineLevel === 1 || x.milestone);
+  }, [tasks, ui.timelineTasks]);
   const common = {
     doc,
     zoom: p.zoom,
@@ -46,6 +63,51 @@ export const OtherViews = (p: OtherViewsProps) => {
       return <TaskUsageView {...common} selectedUid={ui.selectedUid} onSelectTask={selectOnly} onOpenTask={p.onOpenTask} />;
     case 'resourceUsage':
       return <ResourceUsageView {...common} selectedResourceUid={ui.selectedResourceUid} onSelectResource={(uid) => setUi({ selectedResourceUid: uid })} onSelectTask={selectOnly} onOpenTask={p.onOpenTask} />;
+    case 'network':
+      return (
+        <NetworkDiagram
+          tasks={tasks}
+          relations={doc.relations}
+          selectedUid={ui.selectedUid}
+          onSelect={selectOnly}
+          onOpenTask={p.onOpenTask}
+          localeTag={localeTag}
+          showCritical={ui.showCritical}
+          fmtDate={(ms) => fmtShortDate(msToLocal(ms), locale)}
+          fmtDuration={(task: Task) => fmtDuration(task.duration, locale, doc.project, task.estimated)}
+        />
+      );
+    case 'calendar':
+      return (
+        <CalendarView
+          tasks={tasks}
+          monthMs={monthMs}
+          onMonthChange={setMonthMs}
+          selectedUid={ui.selectedUid}
+          onSelect={selectOnly}
+          onOpenTask={p.onOpenTask}
+          localeTag={localeTag}
+          weekStartsOn={p.weekStartsOn}
+          isNonWorkingDay={p.isNonWorkingDay}
+          showCritical={ui.showCritical}
+          todayMs={startOfDay(p.todayMs)}
+        />
+      );
+    case 'timeline':
+      return (
+        <TimelineView
+          tasks={timelineTasks}
+          projectStartMs={p.projectStartMs ?? p.originMs}
+          projectFinishMs={p.projectFinishMs ?? p.endMs}
+          todayMs={p.todayMs}
+          localeTag={localeTag}
+          selectedUid={ui.selectedUid}
+          onSelect={selectOnly}
+          onOpenTask={p.onOpenTask}
+          onRemove={ui.timelineTasks.length ? (uid) => setUi({ timelineTasks: ui.timelineTasks.filter((x) => x !== uid) }) : undefined}
+          showCritical={ui.showCritical}
+        />
+      );
     default:
       return <div className="flex h-full items-center justify-center text-sm text-fg-muted">{t(`tableui:view.${p.view}`)}</div>;
   }

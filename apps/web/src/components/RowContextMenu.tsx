@@ -3,7 +3,7 @@ import { ChevronsLeft, ChevronsRight, Diamond, Info, Link2, Link2Off, ListPlus, 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { deleteSelected, indentSelected, insertTaskAbove, insertTaskBelow, linkSelected, outdentSelected, selectedUids, toggleMilestoneSelected, unlinkSelected } from '@/app/actions';
-import { session, useSession } from '@/app/store';
+import { session, setUi, useSession, useUi } from '@/app/store';
 
 export interface RowMenuState {
   uid: number;
@@ -21,6 +21,7 @@ interface Props {
 export const RowContextMenu = ({ menu, onClose, onOpenTask }: Props) => {
   const { t } = useTranslation();
   const { doc } = useSession();
+  const ui = useUi();
   const ref = useRef<HTMLDivElement>(null);
   const task = doc.tasks.find((x) => x.uid === menu.uid);
   const count = selectedUids(doc).length;
@@ -80,6 +81,12 @@ export const RowContextMenu = ({ menu, onClose, onOpenTask }: Props) => {
       <Item icon={<Link2 className="h-4 w-4" />} label={t('action.link')} onClick={run(linkSelected)} disabled={count < 2} />
       <Item icon={<Link2Off className="h-4 w-4" />} label={t('action.unlink')} onClick={run(unlinkSelected)} />
       <Item icon={<Diamond className="h-4 w-4" />} label={t('action.milestone')} onClick={run(toggleMilestoneSelected)} disabled={task.summary || task.blank} />
+      <Sep />
+      {ui.timelineTasks.includes(task.uid) ? (
+        <Item label={t('tableui:view.removeFromTimeline')} onClick={run(() => setUi({ timelineTasks: ui.timelineTasks.filter((x) => x !== task.uid) }))} />
+      ) : (
+        <Item label={t('tableui:view.addToTimeline')} onClick={run(() => setUi({ timelineTasks: [...ui.timelineTasks, task.uid] }))} disabled={task.blank} />
+      )}
       {task.summary ? (
         <>
           <Sep />
