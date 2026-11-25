@@ -1,4 +1,4 @@
-import type { CustomFieldKind } from '../model/custom.js';
+import type { CustomFieldKind, IndicatorRule } from '../model/custom.js';
 import type { ProjectDocument } from '../model/document.js';
 import type { Duration } from '../model/primitives.js';
 import type { Task } from '../model/task.js';
@@ -112,7 +112,7 @@ export const setCustomFieldAlias = (key: string, alias: string | null) => (doc: 
   if (!c) return;
   const existing = doc.customFields.find((f) => f.entity === 'task' && f.kind === c.kind && f.index === c.index);
   if (existing) existing.alias = alias;
-  else doc.customFields.push({ entity: 'task', kind: c.kind, index: c.index, alias, lookup: [] });
+  else doc.customFields.push({ entity: 'task', kind: c.kind, index: c.index, alias, lookup: [], lookupOnly: false, indicators: [], indicatorsHideValue: true });
 };
 
 export type FieldValue = string | number | boolean | Duration | null;
@@ -237,4 +237,77 @@ export const setCustomFieldValue = (uid: number, key: string, value: FieldValue)
   const bucket = t.custom[c.kind] as Record<string, FieldValue>;
   if (value === null || value === '' || value === false) delete bucket[String(c.index)];
   else bucket[String(c.index)] = value;
+};
+
+/** Replace the lookup table of a custom field. */
+export const setCustomFieldLookup = (key: string, entries: { value: string; description: string | null }[], lookupOnly: boolean) => (doc: ProjectDocument) => {
+  const c = parseCustomKey(key);
+  if (!c) return;
+  let def = doc.customFields.find((f) => f.entity === 'task' && f.kind === c.kind && f.index === c.index);
+  if (!def) {
+    def = { entity: 'task', kind: c.kind, index: c.index, alias: null, lookup: [], lookupOnly: false, indicators: [], indicatorsHideValue: true };
+    doc.customFields.push(def);
+  }
+  def.lookup = entries;
+  def.lookupOnly = lookupOnly;
+};
+
+/** Replace the graphical indicator rules of a custom field. */
+export const setCustomFieldIndicators = (key: string, rules: IndicatorRule[], hideValue = true) => (doc: ProjectDocument) => {
+  const c = parseCustomKey(key);
+  if (!c) return;
+  let def = doc.customFields.find((f) => f.entity === 'task' && f.kind === c.kind && f.index === c.index);
+  if (!def) {
+    def = { entity: 'task', kind: c.kind, index: c.index, alias: null, lookup: [], lookupOnly: false, indicators: [], indicatorsHideValue: true };
+    doc.customFields.push(def);
+  }
+  def.indicators = rules;
+  def.indicatorsHideValue = hideValue;
+};
+
+export const customFieldDefinition = (doc: ProjectDocument, key: string) => {
+  const c = parseCustomKey(key);
+  if (!c) return undefined;
+  return doc.customFields.find((f) => f.entity === 'task' && f.kind === c.kind && f.index === c.index);
+};
+
+const indicatorMatches = (rule: IndicatorRule, raw: FieldValue, kind: FieldKind): boolean => {
+  const v = comparable(raw, kind);
+  const target = rule.value === null ? null : typeof rule.value === 'boolean' ? (rule.value ? 1 : 0) : typeof rule.value === 'string' && kind !== 'text' && kind !== 'enum' ? comparable(rule.value, kind) : typeof rule.value === 'string' ? rule.value.toLowerCase() : rule.value;
+  const target2 = rule.value2 === null ? null : typeof rule.value2 === 'string' ? comparable(rule.value2, kind) : rule.value2;
+  switch (rule.op) {
+    case 'isEmpty':
+      return v === null || v === '';
+    case 'notEmpty':
+      return !(v === null || v === '');
+    case 'contains':
+      return typeof v === 'string' && typeof target === 'string' && v.includes(target);
+    case 'notContains':
+      return !(typeof v === 'string' && typeof target === 'string' && v.includes(target));
+    case 'eq':
+      return v !== null && v === target;
+    case 'ne':
+      return v !== target;
+    case 'lt':
+      return v !== null && target !== null && v < target;
+    case 'le':
+      return v !== null && target !== null && v <= target;
+    case 'gt':
+      return v !== null && target !== null && v > target;
+    case 'ge':
+      return v !== null && target !== null && v >= target;
+    case 'between':
+      return v !== null && target !== null && target2 !== null && v >= target && v <= target2;
+  }
+};
+
+/** The graphical indicator to show for a task's custom field value, if any rule matches. */
+export const indicatorFor = (doc: ProjectDocument, t: Task, key: string): IndicatorRule | null => {
+  const def = customFieldDefinition(doc, key);
+  if (!def || def.indicators.length === 0) return null;
+  const fd = fieldDef(key);
+  if (!fd) return null;
+  const raw = taskFieldValue(doc, t, key);
+  for (const rule of def.indicators) if (indicatorMatches(rule, raw, fd.kind)) return rule;
+  return null;
 };

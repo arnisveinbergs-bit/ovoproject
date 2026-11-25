@@ -62,7 +62,60 @@ export const TableSettingsSchema = z.object({
 });
 export type TableSettings = z.infer<typeof TableSettingsSchema>;
 
+/** Text shown next to / inside a bar: a task field key or "none". */
+export const BarTextSchema = z.string().default('none');
+
+/** Appearance of one bar category (MS Project "Bar Styles"). Colours are CSS hex strings. */
+export const BarStyleSchema = z.object({
+  fill: z.string(),
+  border: z.string(),
+  /** Bar height as a share of the row height (0.2–0.9). */
+  height: z.number().min(0.2).max(0.9).default(0.55),
+  /** Fill pattern: solid or hatched. */
+  pattern: z.enum(['solid', 'hatched', 'none']).default('solid'),
+  textLeft: BarTextSchema,
+  textRight: BarTextSchema,
+  textInside: BarTextSchema,
+  textTop: BarTextSchema,
+  textBottom: BarTextSchema,
+});
+export type BarStyle = z.infer<typeof BarStyleSchema>;
+
+export const BAR_KINDS = ['task', 'critical', 'summary', 'milestone', 'manual', 'inactive', 'progress', 'baseline', 'slack', 'deadline', 'group'] as const;
+export type BarKind = (typeof BAR_KINDS)[number];
+
+const bar = (fill: string, border: string, over: Partial<BarStyle> = {}): BarStyle => ({ fill, border, height: 0.55, pattern: 'solid', textLeft: 'none', textRight: 'none', textInside: 'none', textTop: 'none', textBottom: 'none', ...over });
+
+/** MS Project-like defaults (teal task bars from the OvoTask palette, red critical, black summary). */
+export const DEFAULT_BAR_STYLES: Record<BarKind, BarStyle> = {
+  task: bar('#0f766e', '#0b5b55', { textRight: 'resources' }),
+  critical: bar('#dc2626', '#991b1b', { textRight: 'resources' }),
+  summary: bar('#0f172a', '#0f172a', { height: 0.3 }),
+  milestone: bar('#0f172a', '#0f172a'),
+  manual: bar('#5eead4', '#0f766e', { textRight: 'resources' }),
+  inactive: bar('#ffffff', '#94a3b8', { pattern: 'hatched' }),
+  progress: bar('#0b3d38', '#0b3d38', { height: 0.2 }),
+  baseline: bar('#94a3b8', '#64748b', { height: 0.2 }),
+  slack: bar('#0f766e', '#0f766e', { height: 0.08 }),
+  deadline: bar('#15803d', '#15803d'),
+  group: bar('#475569', '#475569', { height: 0.3 }),
+};
+
+export const BarStylesSchema = z.record(z.string(), BarStyleSchema).default({});
+
+/** Per-task overrides (MS Project "Format Bar"). */
+export const TaskBarOverrideSchema = z.object({
+  fill: z.string().nullable().default(null),
+  border: z.string().nullable().default(null),
+  pattern: z.enum(['solid', 'hatched', 'none']).nullable().default(null),
+});
+export type TaskBarOverride = z.infer<typeof TaskBarOverrideSchema>;
+
 export const ViewSettingsSchema = z.object({
+  /** Bar styles by kind; missing kinds use `DEFAULT_BAR_STYLES`. */
+  barStyles: BarStylesSchema,
+  /** Per task uid overrides. */
+  taskBars: z.record(z.string(), TaskBarOverrideSchema).default({}),
   current: ViewKindSchema.default('gantt'),
   zoomId: z.string().default('months-weeks'),
   tableWidth: z.number().default(620),
