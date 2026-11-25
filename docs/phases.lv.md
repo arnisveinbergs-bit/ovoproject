@@ -182,3 +182,29 @@ Nav pārbaudīts / ierobežojumi:
 - Izlīdzināšana (leveling) nav; pārslodze tikai tiek rādīta.
 - Pārslodzes kritērijs: vienību summa dienā > max units; MS Project atzīmē arī minūšu
   pārklāšanos, tāpēc paraugā mēs rādām 2 pārslogotus resursus, Project — 9.
+
+## 5. fāze — kritiskais ceļš, bāzes plāns, skati, filtri un grupēšana (2026-11-25)
+
+Rezultāts: visi MS Project pamatskati, bāzes plāna saglabāšana un salīdzināšana, filtri,
+grupēšana, kārtošana, pielāgojamas kolonnas un pielāgotie lauki.
+
+Izdarīts:
+- **Kodols**: skatu iestatījumi failā (`doc.views`: kolonnas, filtrs, kārtošana, grupēšana,
+  mērogs, bāzes plāna izvēle — saglabājas `.ovoproj`), bāzes plāns 0–10 (saglabāt visam
+  projektam vai izvēlētajiem, dzēst) ar novirzēm (sākums, beigas, ilgums, darbs, izmaksas),
+  lauku reģistrs ar visiem iebūvētajiem un pielāgotajiem laukiem (Text1–30, Number1–20,
+  Date1–10, Flag1–20, Cost1–10, Duration1–10, Start/Finish1–10, OutlineCode1–10) ar aliasiem,
+  rindu modelis `buildDisplayRows` (filtri ar iepriekšdefinētiem variantiem un pielāgotiem
+  nosacījumiem, kārtošana struktūrā vai plakani, grupēšana ar intervāliem un rollups),
+  timephased darba sadalījums pa dienām un grupām (nedēļas, mēneši) Usage skatiem.
+- **Tabula**: kolonnas no iestatījumiem, pielāgoto lauku rediģēšana, kolonnas ievietošana
+  (meklēšana), slēpšana, platuma vilkšana, lauka pārdēvēšana (alias saglabājas arī XML),
+  grupu rindas ar sakļaušanu un rollups.
+- **Skatu josla**: skata izvēle (Gants, Izsekošanas Gants, Uzdevumu lapa, Uzdevumu noslodze,
+  Resursu lapa, Resursu noslodze, Tīkla diagramma, Kalendārs, Laika josla), filtri (Visi,
+  Aktīvie, Kritiskie, Atskaites punkti, Kopsavilkumi, Nepabeigtie, Pabeigtie, Procesā,
+  Nokavētie, Datumu intervāls, Ar resursu, Pielāgots ar nosacījumiem UN/VAI), grupēšana
+  (ātrie lauki + dialogs ar intervālu), kārtošana (3 atslēgas, struktūras saglabāšana), bāzes
+  plāna izvēlne (saglabāt/dzēst, kuru rādīt), slēdži Kritiskie / Bāzes plāns.
+- **Izsekošanas Gants**: bāzes joslas zem uzdevumiem, % izpildes uzraksti, kolonnas ar
+  bāzes datumiem un novirzēm.
