@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { desktop } from '@/bridge/tauri';
 import { projectReader } from '@/bridge';
 import { i18next } from '@/lib/i18n';
-import { baseName, fileExtension, isTauri } from '@/lib/platform';
+import { baseName, fileExtension, isTauri, readFileBytes, readFileText } from '@/lib/platform';
 import { session, setUi } from './store';
 
 const t = (key: string, opts?: Record<string, unknown>) => i18next.t(key, opts);
@@ -47,7 +47,7 @@ export const openFileObject = async (file: File) => {
   setUi({ busy: t('file.opening', { name }) });
   try {
     if (ext === NATIVE_EXTENSION) {
-      install(parseProjectDocument(JSON.parse(await file.text())), name, null);
+      install(parseProjectDocument(JSON.parse(await readFileText(file))), name, null);
       return;
     }
     if (!isBridgeExtension(ext)) throw new Error(t('file.supported'));
@@ -56,7 +56,7 @@ export const openFileObject = async (file: File) => {
       toast.error(t('file.bridgeUnavailable'), { description: reader.kind === 'http' ? t('file.bridgeDevHint') : undefined });
       return;
     }
-    const doc = await reader.readBytes(name, new Uint8Array(await file.arrayBuffer()));
+    const doc = await reader.readBytes(name, await readFileBytes(file));
     install(doc, name, null);
   } catch (err) {
     fail(name, err);

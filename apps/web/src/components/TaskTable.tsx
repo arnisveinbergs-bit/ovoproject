@@ -218,6 +218,7 @@ export const TaskTable = () => {
                           className="h-6 w-full rounded border border-focus bg-surface px-1 text-[13px] outline-none"
                           // eslint-disable-next-line jsx-a11y/no-autofocus
                           autoFocus
+                          onFocus={(e) => e.currentTarget.select()}
                           value={editing.value}
                           onChange={(e) => setEditing({ uid: task.uid, value: e.target.value })}
                           onBlur={commitEdit}

@@ -9,3 +9,24 @@ export const fileExtension = (name: string): string => {
 };
 
 export const baseName = (path: string): string => path.split(/[\\/]/).pop() ?? path;
+
+/** `File.text()` with a FileReader fallback (jsdom and older WebViews lack `Blob.text`). */
+export const readFileText = (file: Blob): Promise<string> =>
+  typeof file.text === 'function'
+    ? file.text()
+    : new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = () => reject(r.error);
+        r.readAsText(file);
+      });
+
+export const readFileBytes = async (file: Blob): Promise<Uint8Array> =>
+  typeof file.arrayBuffer === 'function'
+    ? new Uint8Array(await file.arrayBuffer())
+    : new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(new Uint8Array(r.result as ArrayBuffer));
+        r.onerror = () => reject(r.error);
+        r.readAsArrayBuffer(file);
+      });
