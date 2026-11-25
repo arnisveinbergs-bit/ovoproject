@@ -208,3 +208,26 @@ Izdarīts:
   plāna izvēlne (saglabāt/dzēst, kuru rādīt), slēdži Kritiskie / Bāzes plāns.
 - **Izsekošanas Gants**: bāzes joslas zem uzdevumiem, % izpildes uzraksti, kolonnas ar
   bāzes datumiem un novirzēm.
+- **Skati**: Uzdevumu noslodze un Resursu noslodze (dalīts režģis ar timephased darbu pa
+  nedēļām/mēnešiem/dienām tajā pašā mērogā kā Gants, pārslodzes šūnas sarkanas, kopsummas),
+  Tīkla diagramma (Canvas, kolonnas pēc garākā priekšteču ceļa, kritiskie sarkani, pabeigtie
+  ar X, panoramēšana un zoom 25–200 %, virtualizēta zīmēšana), Kalendārs (mēneša režģis ar
+  uzdevumu joslām joslu rindās, "+N vēl", brīvdienu ēnojums), Laika josla (projekta josla,
+  piespraustie uzdevumi vai 1. līmeņa kopsavilkumi un atskaites punkti, šodienas līnija;
+  konteksta izvēlnē "Pievienot laika joslai").
+
+Pārbaudīts: `pnpm typecheck`, `pnpm lint`, `pnpm test` (core 54, shared 6, web 54 testi);
+pārlūkā uz parauga: filtrs "Kritiskie" (42 rindas ar saistītajiem kopsavilkumiem), grupēšana
+pēc % izpildes ar rollup joslām Gantā, Izsekošanas Gants ar bāzes joslām, Uzdevumu un Resursu
+noslodze, Tīkla diagramma, Kalendārs, Laika josla.
+
+Nav pārbaudīts / ierobežojumi:
+- Noslodzes skati un Kalendārs/Tīkls/Laika josla nelieto tabulas filtru un grupēšanu (rāda
+  visus uzdevumus); filtri darbojas Ganta, Izsekošanas Ganta un Uzdevumu lapas skatos.
+- Timephased darbs ir plakans (Flat kontūra); sadalījuma rediģēšana šūnās nav.
+- Noslodzes režģis sākumā rāda plāna agrāko datumu (nav automātiskās ritināšanas uz projekta
+  sākumu kā Gantā).
+- Rezerves (slack) joslas Gantā netiek zīmētas; kritiskais ceļš redzams ar sarkanām joslām un
+  filtru "Kritiskie".
+- Pielāgoto lauku uzmeklēšanas tabulas (lookup) un grafiskie indikatori nav; alias ir.
+- Skatu iestatījumi saglabājas tikai `.ovoproj` failā (XML tos nenes).
