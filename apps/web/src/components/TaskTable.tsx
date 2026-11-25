@@ -1,10 +1,10 @@
 import { setTaskExpanded, type ProjectDocument, type Task } from '@ovoproject/core';
-import { fmtDate, fmtDuration, fmtPercent, localDateTimeToDate } from '@ovoproject/shared';
+import { fmtCurrency, fmtDate, fmtDuration, fmtNumber, fmtPercent, fmtWork, localDateTimeToDate } from '@ovoproject/shared';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ChevronDown, ChevronRight, Diamond, Lock, StickyNote } from 'lucide-react';
+import { ChevronDown, ChevronRight, Diamond, Lock, StickyNote, UserRoundX } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { commitDuration, commitFinish, commitName, commitPercent, commitPredecessors, commitStart, deleteSelected, indentSelected, insertTaskAbove, outdentSelected } from '@/app/actions';
+import { commitDuration, commitFinish, commitName, commitPercent, commitPredecessors, commitResourceNames, commitStart, deleteSelected, indentSelected, insertTaskAbove, outdentSelected } from '@/app/actions';
 import { predecessorTexts, resourceTexts } from '@/app/predecessors';
 import { getUi, selectOnly, selectRange, selectToggle, session, setUi, useSession, useUi } from '@/app/store';
 import { currentLocale } from '@/lib/i18n';
@@ -14,7 +14,7 @@ import { RowContextMenu, type RowMenuState } from './RowContextMenu';
 export const ROW_HEIGHT = 28;
 const INDENT = 16;
 
-type ColumnKey = 'id' | 'indicators' | 'wbs' | 'name' | 'duration' | 'start' | 'finish' | 'predecessors' | 'resources' | 'percentComplete';
+type ColumnKey = 'id' | 'indicators' | 'wbs' | 'name' | 'duration' | 'start' | 'finish' | 'predecessors' | 'resources' | 'percentComplete' | 'work' | 'cost';
 
 interface Column {
   key: ColumnKey;
@@ -53,6 +53,7 @@ export const COLUMNS: Column[] = [
           <Lock className="h-3.5 w-3.5" aria-label={ctx.t('tasks:indicator.constraint', { type: ctx.t(`tasks:constraint.${t.constraintType}`) })} />
         ) : null}
         {t.milestone ? <Diamond className="h-3.5 w-3.5" aria-label={ctx.t('tasks:indicator.milestone')} /> : null}
+        {t.overallocated ? <UserRoundX className="h-3.5 w-3.5 text-danger" aria-label={ctx.t('resources:indicator.overallocatedResource')} /> : null}
       </span>
     ),
   },
@@ -79,7 +80,15 @@ export const COLUMNS: Column[] = [
     editValue: (t, ctx) => ctx.preds.get(t.uid) ?? '',
     commit: (t, v) => commitPredecessors(t.uid, v),
   },
-  { key: 'resources', width: 200, cell: (t, ctx) => ctx.res.get(t.uid) ?? '' },
+  {
+    key: 'resources',
+    width: 200,
+    editor: 'text',
+    editable: notSummary,
+    cell: (t, ctx) => ctx.res.get(t.uid) ?? '',
+    editValue: (t, ctx) => ctx.res.get(t.uid) ?? '',
+    commit: (t, v) => commitResourceNames(t.uid, v),
+  },
   {
     key: 'percentComplete',
     width: 80,
@@ -90,6 +99,8 @@ export const COLUMNS: Column[] = [
     editValue: (t) => String(t.percentComplete),
     commit: (t, v) => commitPercent(t.uid, v),
   },
+  { key: 'work', width: 80, align: 'right', cell: (t, ctx) => (t.blank || !t.work || t.work.minutes === 0 ? '' : fmtWork(t.work, ctx.locale)) },
+  { key: 'cost', width: 100, align: 'right', cell: (t, ctx) => (t.blank || !t.cost ? '' : fmtCurrency(t.cost, ctx.locale, ctx.doc.project.currencyCode, ctx.doc.project.currencyDigits)) },
 ];
 
 export const TABLE_WIDTH = COLUMNS.reduce((w, c) => w + c.width, 0);
@@ -116,7 +127,7 @@ export const TaskTable = ({ rows, scrollTop, onScrollTop, onOpenTask }: TaskTabl
     () => ({
       doc,
       locale,
-      res: resourceTexts(doc),
+      res: resourceTexts(doc, (v) => fmtNumber(v, locale, { maximumFractionDigits: 2 })),
       preds: predecessorTexts(doc, locale, { FS: t('tasks:relation.FS'), SS: t('tasks:relation.SS'), FF: t('tasks:relation.FF'), SF: t('tasks:relation.SF') }),
       t: (k, o) => t(k, o),
     }),

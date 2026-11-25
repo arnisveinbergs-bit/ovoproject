@@ -9,6 +9,7 @@ import { currentLocale } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/button';
 import { DAY_MS, DEFAULT_ZOOM, GanttChart, fitZoom, unitStart, zoomById, zoomIn, zoomOut, type GanttChartHandle, type GanttLink, type GanttRow } from './gantt';
+import { ResourceSheet } from './ResourceSheet';
 import { ROW_HEIGHT, TaskTable } from './TaskTable';
 import { TaskToolbar } from './TaskToolbar';
 
@@ -173,6 +174,17 @@ export const PlanView = ({ onOpenTask }: PlanViewProps) => {
   };
 
   const linkName = (uid: number) => doc.tasks.find((x) => x.uid === uid)?.id ?? uid;
+
+  if (ui.view === 'resourceSheet') {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <TaskToolbar onOpenTask={onOpenTask} onZoom={changeZoom} />
+        <div className="min-h-0 flex-1">
+          <ResourceSheet />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col">

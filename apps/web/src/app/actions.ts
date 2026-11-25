@@ -13,6 +13,7 @@ import {
   setMilestone,
   setPercentComplete,
   setPredecessorsFromText,
+  setResourceNamesFromText,
   setStart,
   unlinkTasks,
   moveUp,
@@ -101,6 +102,19 @@ export const commitPredecessors = (uid: number, text: string): boolean => {
     errors = setPredecessorsFromText(uid, text, { typeLabels: labels, unitAliases: unitAliases(currentLocale()) })(d);
   });
   if (errors.length) toast.error(t('msg.invalidPredecessors', { tokens: errors.join(', ') }));
+  return errors.length === 0;
+};
+
+/** "Resource names" column: "Anna[50%]; Steel[10]"; unknown names become new work resources. */
+export const commitResourceNames = (uid: number, text: string): boolean => {
+  const before = new Set(session.doc.resources.map((r) => r.uid));
+  let errors: string[] = [];
+  session.update(t('resources:edit.resourceNames'), (d) => {
+    errors = setResourceNamesFromText(uid, text)(d);
+  });
+  const created = session.doc.resources.filter((r) => !before.has(r.uid)).map((r) => r.name);
+  if (created.length) toast.message(t('resources:msg.createdResources', { count: created.length, names: created.join(', ') }));
+  if (errors.length) toast.error(t('resources:msg.invalidResources', { tokens: errors.join(', ') }));
   return errors.length === 0;
 };
 

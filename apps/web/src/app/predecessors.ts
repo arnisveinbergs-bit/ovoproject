@@ -36,16 +36,18 @@ export const predecessorTexts = (doc: ProjectDocument, locale: Locale, typeLabel
   return out;
 };
 
-/** Resource names per task, in assignment order. */
-export const resourceTexts = (doc: ProjectDocument): Map<number, string> => {
-  const nameByUid = new Map<number, string>();
-  for (const r of doc.resources) nameByUid.set(r.uid, r.name);
+/** Resource names per task, in assignment order ("Anna[50%], Steel[10 kg], Bob"). */
+export const resourceTexts = (doc: ProjectDocument, fmt: (v: number) => string = String): Map<number, string> => {
+  const byUid = new Map(doc.resources.map((r) => [r.uid, r]));
   const out = new Map<number, string[]>();
   for (const a of doc.assignments) {
-    const name = nameByUid.get(a.resourceUid);
-    if (!name) continue;
+    const r = byUid.get(a.resourceUid);
+    if (!r) continue;
+    let label: string;
+    if (r.type === 'material') label = `${r.name}[${fmt(a.units)}${r.materialLabel ? ' ' + r.materialLabel : ''}]`;
+    else if (r.type === 'cost') label = r.name;
+    else label = a.units === 100 ? r.name : `${r.name}[${fmt(a.units)}%]`;
     const list = out.get(a.taskUid);
-    const label = a.units !== 100 ? `${name}[${Math.round(a.units)}%]` : name;
     if (list) list.push(label);
     else out.set(a.taskUid, [label]);
   }

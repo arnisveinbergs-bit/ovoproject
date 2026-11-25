@@ -29,6 +29,10 @@ export interface UiState {
   scrollToSelected: number;
   /** "Save as…" dialog visibility. */
   saveAsOpen: boolean;
+  /** Main view. */
+  view: 'gantt' | 'resourceSheet';
+  /** Focused row of the resource sheet. */
+  selectedResourceUid: number | null;
 }
 
 let ui: UiState = {
@@ -46,6 +50,8 @@ let ui: UiState = {
   editRequest: null,
   scrollToSelected: 0,
   saveAsOpen: false,
+  view: 'gantt',
+  selectedResourceUid: null,
 };
 const uiListeners = new Set<() => void>();
 
