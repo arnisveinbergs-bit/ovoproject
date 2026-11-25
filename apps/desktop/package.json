@@ -1,0 +1,17 @@
+{
+  "name": "@ovoproject/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OvoProject desktop shell (Tauri 2) for macOS and Windows; hosts the web UI and the Java file bridge",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icon": "tauri icon ../web/public/icon.svg -o src-tauri/icons",
+    "typecheck": "node -e \"process.exit(0)\"",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.4"
+  }
+}
