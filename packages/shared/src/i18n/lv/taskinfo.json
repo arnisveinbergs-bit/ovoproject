@@ -1,1 +1,53 @@
-{}
+{
+  "title": "Informācija par uzdevumu — {name}",
+  "description": "Izmaiņas tiek piemērotas, kad atstājat lauku vai nospiežat Enter; katru izmaiņu var atsaukt.",
+  "tab": {
+    "general": "Vispārīgi",
+    "predecessors": "Priekšteči",
+    "advanced": "Papildu",
+    "notes": "Piezīmes"
+  },
+  "general": {
+    "estimated": "Aptuvens",
+    "summaryHint": "Kopsavilkuma uzdevuma ilgums, datumi un izpilde tiek aprēķināti no tā apakšuzdevumiem."
+  },
+  "predecessors": {
+    "lag": "Nobīde",
+    "empty": "Šim uzdevumam nav priekšteču.",
+    "add": "Pievienot priekšteci",
+    "addPlaceholder": "Uzdevuma ID, piem., 3 vai 3SS+2d",
+    "typeFor": "Priekšteča {id} saites tips",
+    "lagFor": "Priekšteča {id} nobīde",
+    "remove": "Noņemt priekšteci {id}"
+  },
+  "advanced": {
+    "effortDriven": "Atkarīgs no darba apjoma",
+    "calendar": "Uzdevuma kalendārs",
+    "noCalendar": "Nav (projekta kalendārs)",
+    "clearDeadline": "Notīrīt galatermiņu",
+    "schedule": "Aprēķinātais grafiks",
+    "earlyStart": "Agrākais sākums",
+    "earlyFinish": "Agrākās beigas",
+    "lateStart": "Vēlākais sākums",
+    "lateFinish": "Vēlākās beigas"
+  },
+  "notes": {
+    "placeholder": "Piezīmes par šo uzdevumu…"
+  },
+  "edit": {
+    "priority": "Mainīt prioritāti",
+    "type": "Mainīt uzdevuma tipu",
+    "effortDriven": "Pārslēgt atkarību no darba apjoma",
+    "linkType": "Mainīt saites tipu",
+    "lag": "Mainīt nobīdi",
+    "estimated": "Pārslēgt aptuveno ilgumu"
+  },
+  "error": {
+    "invalidDuration": "Ievadiet ilgumu, piemēram, 3d, 2ned vai 4st.",
+    "invalidLag": "Ievadiet nobīdi, piemēram, 2d, -1ned vai 50%.",
+    "invalidNumber": "Ievadiet veselu skaitli no {min} līdz {max}.",
+    "invalidDate": "Ievadiet datumu un laiku.",
+    "unknownId": "Nav uzdevuma ar ID {id}.",
+    "invalidPredecessor": "Ievadiet uzdevuma ID, pēc izvēles ar saites tipu un nobīdi, piem., 3SS+2d."
+  }
+}

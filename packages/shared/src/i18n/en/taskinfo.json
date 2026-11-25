@@ -1,1 +1,53 @@
-{}
+{
+  "title": "Task information — {name}",
+  "description": "Changes are applied when you leave a field or press Enter; each change can be undone.",
+  "tab": {
+    "general": "General",
+    "predecessors": "Predecessors",
+    "advanced": "Advanced",
+    "notes": "Notes"
+  },
+  "general": {
+    "estimated": "Estimated",
+    "summaryHint": "Duration, dates and progress of a summary task are computed from its subtasks."
+  },
+  "predecessors": {
+    "lag": "Lag",
+    "empty": "This task has no predecessors.",
+    "add": "Add predecessor",
+    "addPlaceholder": "Task ID, e.g. 3 or 3SS+2d",
+    "typeFor": "Link type of predecessor {id}",
+    "lagFor": "Lag of predecessor {id}",
+    "remove": "Remove predecessor {id}"
+  },
+  "advanced": {
+    "effortDriven": "Effort driven",
+    "calendar": "Task calendar",
+    "noCalendar": "None (project calendar)",
+    "clearDeadline": "Clear deadline",
+    "schedule": "Computed schedule",
+    "earlyStart": "Early start",
+    "earlyFinish": "Early finish",
+    "lateStart": "Late start",
+    "lateFinish": "Late finish"
+  },
+  "notes": {
+    "placeholder": "Notes about this task…"
+  },
+  "edit": {
+    "priority": "Change priority",
+    "type": "Change task type",
+    "effortDriven": "Toggle effort driven",
+    "linkType": "Change link type",
+    "lag": "Change lag",
+    "estimated": "Toggle estimated duration"
+  },
+  "error": {
+    "invalidDuration": "Enter a duration such as 3d, 2w or 4h.",
+    "invalidLag": "Enter a lag such as 2d, -1w or 50%.",
+    "invalidNumber": "Enter a whole number between {min} and {max}.",
+    "invalidDate": "Enter a date and time.",
+    "unknownId": "There is no task with ID {id}.",
+    "invalidPredecessor": "Enter a task ID, optionally with a link type and lag, e.g. 3SS+2d."
+  }
+}

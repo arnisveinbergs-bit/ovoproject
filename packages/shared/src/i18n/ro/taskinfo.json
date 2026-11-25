@@ -1,1 +1,53 @@
-{}
+{
+  "title": "Informații despre activitate — {name}",
+  "description": "Modificările se aplică atunci când părăsiți un câmp sau apăsați Enter; fiecare modificare poate fi anulată.",
+  "tab": {
+    "general": "General",
+    "predecessors": "Predecesori",
+    "advanced": "Avansat",
+    "notes": "Note"
+  },
+  "general": {
+    "estimated": "Estimată",
+    "summaryHint": "Durata, datele și progresul unei activități rezumat se calculează din subactivitățile sale."
+  },
+  "predecessors": {
+    "lag": "Decalaj",
+    "empty": "Această activitate nu are predecesori.",
+    "add": "Adaugă predecesor",
+    "addPlaceholder": "ID-ul activității, de ex. 3 sau 3SS+2z",
+    "typeFor": "Tipul legăturii cu predecesorul {id}",
+    "lagFor": "Decalajul predecesorului {id}",
+    "remove": "Elimină predecesorul {id}"
+  },
+  "advanced": {
+    "effortDriven": "Condusă de efort",
+    "calendar": "Calendarul activității",
+    "noCalendar": "Niciunul (calendarul proiectului)",
+    "clearDeadline": "Șterge termenul limită",
+    "schedule": "Planificare calculată",
+    "earlyStart": "Început devreme",
+    "earlyFinish": "Sfârșit devreme",
+    "lateStart": "Început târziu",
+    "lateFinish": "Sfârșit târziu"
+  },
+  "notes": {
+    "placeholder": "Note despre această activitate…"
+  },
+  "edit": {
+    "priority": "Modifică prioritatea",
+    "type": "Modifică tipul activității",
+    "effortDriven": "Comută condusă de efort",
+    "linkType": "Modifică tipul legăturii",
+    "lag": "Modifică decalajul",
+    "estimated": "Comută durata estimată"
+  },
+  "error": {
+    "invalidDuration": "Introduceți o durată, de ex. 3z, 2săpt sau 4h.",
+    "invalidLag": "Introduceți un decalaj, de ex. 2z, -1săpt sau 50%.",
+    "invalidNumber": "Introduceți un număr întreg între {min} și {max}.",
+    "invalidDate": "Introduceți o dată și o oră.",
+    "unknownId": "Nu există nicio activitate cu ID-ul {id}.",
+    "invalidPredecessor": "Introduceți ID-ul unei activități, opțional cu tipul legăturii și decalajul, de ex. 3SS+2z."
+  }
+}

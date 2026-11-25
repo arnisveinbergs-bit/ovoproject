@@ -1,1 +1,53 @@
-{}
+{
+  "title": "Taakgegevens — {name}",
+  "description": "Wijzigingen worden toegepast wanneer u een veld verlaat of op Enter drukt; elke wijziging kan ongedaan worden gemaakt.",
+  "tab": {
+    "general": "Algemeen",
+    "predecessors": "Voorafgaande taken",
+    "advanced": "Geavanceerd",
+    "notes": "Notities"
+  },
+  "general": {
+    "estimated": "Geschat",
+    "summaryHint": "Duur, datums en voortgang van een samenvattingstaak worden berekend uit de subtaken."
+  },
+  "predecessors": {
+    "lag": "Vertraging",
+    "empty": "Deze taak heeft geen voorafgaande taken.",
+    "add": "Voorafgaande taak toevoegen",
+    "addPlaceholder": "Taak-id, bijv. 3 of 3BB+2d",
+    "typeFor": "Koppelingstype van voorafgaande taak {id}",
+    "lagFor": "Vertraging van voorafgaande taak {id}",
+    "remove": "Voorafgaande taak {id} verwijderen"
+  },
+  "advanced": {
+    "effortDriven": "Op basis van inspanning",
+    "calendar": "Taakkalender",
+    "noCalendar": "Geen (projectkalender)",
+    "clearDeadline": "Deadline wissen",
+    "schedule": "Berekende planning",
+    "earlyStart": "Vroegste begin",
+    "earlyFinish": "Vroegste einde",
+    "lateStart": "Laatste begin",
+    "lateFinish": "Laatste einde"
+  },
+  "notes": {
+    "placeholder": "Notities over deze taak…"
+  },
+  "edit": {
+    "priority": "Prioriteit wijzigen",
+    "type": "Taaktype wijzigen",
+    "effortDriven": "Op basis van inspanning in-/uitschakelen",
+    "linkType": "Koppelingstype wijzigen",
+    "lag": "Vertraging wijzigen",
+    "estimated": "Geschatte duur in-/uitschakelen"
+  },
+  "error": {
+    "invalidDuration": "Voer een duur in, bijv. 3d, 2w of 4u.",
+    "invalidLag": "Voer een vertraging in, bijv. 2d, -1w of 50%.",
+    "invalidNumber": "Voer een geheel getal in tussen {min} en {max}.",
+    "invalidDate": "Voer een datum en tijd in.",
+    "unknownId": "Er is geen taak met id {id}.",
+    "invalidPredecessor": "Voer een taak-id in, eventueel met koppelingstype en vertraging, bijv. 3BB+2d."
+  }
+}
