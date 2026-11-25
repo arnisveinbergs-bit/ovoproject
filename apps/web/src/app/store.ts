@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react';
 /** The one open document of this window and its undo history. */
 export const session = new DocumentSession(emptyProjectDocument());
 
+export type OvoTaskDialog = 'connect' | 'import' | 'export' | 'exportSelection' | 'csvImport';
+
 export interface UiState {
   /** File shown in the title; null until something is opened. */
   fileName: string | null;
@@ -29,6 +31,8 @@ export interface UiState {
   scrollToSelected: number;
   /** "Save as…" dialog visibility. */
   saveAsOpen: boolean;
+  /** Open OvoTask dialog, if any. */
+  ovotaskDialog: OvoTaskDialog | null;
   /** Main view. */
   view: ViewKind;
   /** Table settings (columns, filter, sort, group) per view key. */
@@ -62,6 +66,7 @@ let ui: UiState = {
   editRequest: null,
   scrollToSelected: 0,
   saveAsOpen: false,
+  ovotaskDialog: null,
   view: 'gantt',
   tables: {},
   collapsedGroups: new Set(),

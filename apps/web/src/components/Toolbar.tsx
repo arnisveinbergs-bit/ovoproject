@@ -11,6 +11,7 @@ import { SaveAsDialog } from './SaveAsDialog';
 import { isMac } from '@/lib/platform';
 import { Button } from '@/ui/button';
 import { LanguageMenu } from './LanguageMenu';
+import { OvoTaskMenu } from './ovotask/OvoTaskMenu';
 
 const mod = isMac() ? '⌘' : 'Ctrl+';
 
@@ -71,6 +72,8 @@ export const Toolbar = () => {
           </Dropdown.Content>
         </Dropdown.Portal>
       </Dropdown.Root>
+      <span className="mx-1 h-6 w-px bg-border" />
+      <OvoTaskMenu />
       <div className="mx-auto flex min-w-0 items-center gap-2 text-sm font-medium" data-tauri-drag-region>
         <span className="truncate">{title}</span>
         {s.dirty ? <span className="text-fg-muted" title={t('file.unsaved')}>•</span> : null}

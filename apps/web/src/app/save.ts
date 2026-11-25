@@ -22,7 +22,7 @@ const suggestedName = (format: SaveFormat): string => {
   return `${base}.${SAVE_FORMAT_EXTENSION[format]}`;
 };
 
-const download = (name: string, content: Uint8Array | string, type: string) => {
+export const download = (name: string, content: Uint8Array | string, type: string) => {
   const blob = new Blob([content as BlobPart], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

@@ -211,6 +211,9 @@ importers:
       '@ovoproject/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@ovoproject/ovotask':
+        specifier: workspace:*
+        version: link:../../packages/ovotask
       '@ovoproject/shared':
         specifier: workspace:*
         version: link:../../packages/shared
