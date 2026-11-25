@@ -5,7 +5,7 @@ import { desktop } from '@/bridge/tauri';
 import { projectReader } from '@/bridge';
 import { i18next } from '@/lib/i18n';
 import { baseName, fileExtension, isTauri, readFileBytes, readFileText } from '@/lib/platform';
-import { session, setUi } from './store';
+import { applyViewSettings, session, setUi } from './store';
 
 const t = (key: string, opts?: Record<string, unknown>) => i18next.t(key, opts);
 
@@ -41,6 +41,7 @@ const install = (doc: ProjectDocument, name: string, path: string | null) => {
   normalizeAndSchedule(scheduled);
   const moved = countDateChanges(doc, scheduled);
   session.replace(scheduled);
+  if (doc.source.format === 'ovoproj') applyViewSettings(scheduled.views);
   const first = scheduled.tasks.find((x) => x.outlineLevel > 0 && !x.blank)?.uid ?? null;
   setUi({ fileName: name, filePath: path, hasProject: true, selectedUid: first, selectedUids: first === null ? [] : [first], anchorUid: first });
   announceOpened(name, scheduled);

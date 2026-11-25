@@ -118,7 +118,11 @@
     "deadline": "Change deadline",
     "calendar": "Change calendar",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "cost": "Change fixed cost",
+    "customField": "Change field value",
+    "columns": "Change columns",
+    "fieldAlias": "Rename field"
   },
   "project": {
     "start": "Project start",

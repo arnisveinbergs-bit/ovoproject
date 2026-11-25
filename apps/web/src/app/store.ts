@@ -1,4 +1,4 @@
-import { DocumentSession, emptyProjectDocument, type ProjectDocument } from '@ovoproject/core';
+import { DocumentSession, emptyProjectDocument, TableSettingsSchema, type ProjectDocument, type TableSettings, type ViewKind, type ViewSettings } from '@ovoproject/core';
 import { useSyncExternalStore } from 'react';
 
 /** The one open document of this window and its undo history. */
@@ -30,7 +30,15 @@ export interface UiState {
   /** "Save as…" dialog visibility. */
   saveAsOpen: boolean;
   /** Main view. */
-  view: 'gantt' | 'resourceSheet';
+  view: ViewKind;
+  /** Table settings (columns, filter, sort, group) per view key. */
+  tables: Record<string, TableSettings>;
+  /** Collapsed group header keys. */
+  collapsedGroups: ReadonlySet<string>;
+  showCritical: boolean;
+  showBaseline: boolean;
+  baselineIndex: number;
+  timelineTasks: number[];
   /** Focused row of the resource sheet. */
   selectedResourceUid: number | null;
 }
@@ -51,6 +59,12 @@ let ui: UiState = {
   scrollToSelected: 0,
   saveAsOpen: false,
   view: 'gantt',
+  tables: {},
+  collapsedGroups: new Set(),
+  showCritical: true,
+  showBaseline: false,
+  baselineIndex: 0,
+  timelineTasks: [],
   selectedResourceUid: null,
 };
 const uiListeners = new Set<() => void>();
@@ -67,6 +81,37 @@ const subscribeUi = (l: () => void) => {
 
 export const useUi = (): UiState => useSyncExternalStore(subscribeUi, () => ui, () => ui);
 export const getUi = (): UiState => ui;
+
+const EMPTY_TABLE = TableSettingsSchema.parse({});
+
+/** Table settings of a view (defaults when none were saved). */
+export const tableOf = (view: string): TableSettings => ui.tables[view] ?? EMPTY_TABLE;
+
+export const updateTable = (view: string, patch: Partial<TableSettings>) => setUi({ tables: { ...ui.tables, [view]: { ...tableOf(view), ...patch } } });
+
+export const toggleGroup = (key: string) => {
+  const next = new Set(ui.collapsedGroups);
+  if (next.has(key)) next.delete(key);
+  else next.add(key);
+  setUi({ collapsedGroups: next });
+};
+
+/** View state to embed in a saved `.ovoproj`. */
+export const viewSettingsFromUi = (): ViewSettings => ({
+  current: ui.view,
+  zoomId: ui.zoomId,
+  tableWidth: ui.tableWidth,
+  showCritical: ui.showCritical,
+  showBaseline: ui.showBaseline,
+  showSlack: false,
+  baselineIndex: ui.baselineIndex,
+  tables: ui.tables,
+  timelineTasks: ui.timelineTasks,
+});
+
+/** Restore view state from an opened document. */
+export const applyViewSettings = (v: ViewSettings) =>
+  setUi({ view: v.current, zoomId: v.zoomId, tableWidth: v.tableWidth, showCritical: v.showCritical, showBaseline: v.showBaseline, baselineIndex: v.baselineIndex, tables: v.tables, timelineTasks: v.timelineTasks, collapsedGroups: new Set() });
 
 /** Select one row (plain click / keyboard move). */
 export const selectOnly = (uid: number | null) => setUi({ selectedUid: uid, selectedUids: uid === null ? [] : [uid], anchorUid: uid });

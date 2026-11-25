@@ -118,7 +118,11 @@
     "deadline": "Schimbă termenul limită",
     "calendar": "Schimbă calendarul",
     "moveUp": "Mută în sus",
-    "moveDown": "Mută în jos"
+    "moveDown": "Mută în jos",
+    "cost": "Schimbă costul fix",
+    "customField": "Schimbă valoarea câmpului",
+    "columns": "Schimbă coloanele",
+    "fieldAlias": "Redenumește câmpul"
   },
   "project": {
     "start": "Început proiect",

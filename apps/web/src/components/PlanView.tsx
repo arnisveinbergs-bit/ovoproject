@@ -1,17 +1,21 @@
-import { addRelation, localToMs, msToDate, msToLocal, removeRelation, setFinish, setPercentComplete, setStart, visibleTasks, WorkingCalendar, type ProjectDocument } from '@ovoproject/core';
+import { addRelation, buildDisplayRows, localToMs, msToDate, msToLocal, removeRelation, setFinish, setPercentComplete, setStart, WorkingCalendar, type DisplayRow, type ProjectDocument } from '@ovoproject/core';
 import { LOCALE_TAGS, defaultWeekStart } from '@ovoproject/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { resourceTexts } from '@/app/predecessors';
-import { selectOnly, session, setUi, useSession, useUi } from '@/app/store';
+import { selectOnly, session, setUi, tableOf, updateTable, useSession, useUi } from '@/app/store';
+import { defaultColumns } from '@/app/table-columns';
 import { currentLocale } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/button';
 import { DAY_MS, DEFAULT_ZOOM, GanttChart, fitZoom, unitStart, zoomById, zoomIn, zoomOut, type GanttChartHandle, type GanttLink, type GanttRow } from './gantt';
 import { ResourceSheet } from './ResourceSheet';
+import { ColumnPickerDialog, FieldSettingsDialog } from './tableui/dialogs';
+import { ViewBar } from './tableui/ViewBar';
 import { ROW_HEIGHT, TaskTable } from './TaskTable';
 import { TaskToolbar } from './TaskToolbar';
+import { OtherViews } from './views/OtherViews';
 
 const HEADER_HEIGHT = ROW_HEIGHT + 1;
 
@@ -26,7 +30,7 @@ export interface PlanViewProps {
   onOpenProjectInfo?: () => void;
 }
 
-/** Table on the left, Gantt on the right, one shared vertical scroll position. */
+/** Table on the left, Gantt on the right, one shared vertical scroll position; other views by `ui.view`. */
 export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: PlanViewProps) => {
   const { t } = useTranslation();
   const { doc } = useSession();
@@ -36,8 +40,13 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
   const ganttRef = useRef<GanttChartHandle>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [linkMenu, setLinkMenu] = useState<{ link: GanttLink; x: number; y: number } | null>(null);
+  const [columnPicker, setColumnPicker] = useState<number | null>(null);
+  const [fieldSettings, setFieldSettings] = useState<string | null>(null);
 
-  const rows = useMemo(() => visibleTasks(doc.tasks), [doc.tasks]);
+  const view = ui.view;
+  const tableView = view === 'trackingGantt' ? 'trackingGantt' : view === 'taskSheet' ? 'taskSheet' : 'gantt';
+  const table = tableOf(tableView);
+  const rows = useMemo(() => buildDisplayRows(doc, table, { collapsedGroups: ui.collapsedGroups, baselineIndex: ui.baselineIndex }), [doc, table, ui.collapsedGroups, ui.baselineIndex]);
   const zoom = zoomById(ui.zoomId) ?? DEFAULT_ZOOM;
   const weekStartsOn: 0 | 1 = defaultWeekStart(locale) === 'sun' ? 0 : 1;
 
@@ -49,8 +58,12 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
   const resources = useMemo(() => resourceTexts(doc), [doc]);
   const ganttRows = useMemo<GanttRow[]>(
     () =>
-      rows.map((task, index) => {
-        const b = task.baselines['0'];
+      rows.map((row, index) => {
+        if (row.kind === 'group') {
+          return { uid: -1 - index, index, name: row.label, summary: true, milestone: false, critical: false, active: true, manual: false, startMs: row.start ? localToMs(row.start) : null, finishMs: row.finish ? localToMs(row.finish) : null, percentComplete: row.percentComplete, outlineLevel: 0 };
+        }
+        const task = row.task;
+        const b = task.baselines[String(ui.baselineIndex)];
         return {
           uid: task.uid,
           index,
@@ -66,11 +79,11 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
           baselineStartMs: b?.start ? localToMs(b.start) : null,
           baselineFinishMs: b?.finish ? localToMs(b.finish) : null,
           deadlineMs: task.deadline ? localToMs(task.deadline) : null,
-          label: resources.get(task.uid),
+          label: view === 'trackingGantt' ? `${task.percentComplete}%` : resources.get(task.uid),
           outlineLevel: task.outlineLevel,
         };
       }),
-    [rows, resources],
+    [rows, resources, ui.baselineIndex, view],
   );
 
   const links = useMemo<GanttLink[]>(() => {
@@ -99,7 +112,6 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
     return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), n.getHours(), n.getMinutes());
   }, []);
 
-  // Zoom: keep the centre date in place.
   const changeZoom = useCallback(
     (direction: -1 | 1 | 0) => {
       const el = containerRef.current;
@@ -114,7 +126,6 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
     [zoom, originMs, spanStart, spanEnd, ui.tableWidth],
   );
 
-  // A newly opened document starts at the project start, not at the earliest historical task.
   const openedRef = useRef<string | null>(null);
   useEffect(() => {
     const key = `${ui.fileName}|${doc.source.path}|${doc.tasks.length > 0}`;
@@ -128,11 +139,10 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
     if (!ui.scrollToSelected || ui.selectedUid === null) return;
     const task = doc.tasks.find((x) => x.uid === ui.selectedUid);
     if (task?.start) ganttRef.current?.scrollToMs(localToMs(task.start) - 2 * DAY_MS, 'start');
-    const index = rows.findIndex((r) => r.uid === ui.selectedUid);
+    const index = rows.findIndex((r) => r.kind === 'task' && r.task.uid === ui.selectedUid);
     if (index >= 0) ganttRef.current?.scrollToRow(Math.max(0, index - 3));
   }, [ui.scrollToSelected, ui.selectedUid, doc.tasks, rows]);
 
-  // Ctrl/Cmd + wheel over the Gantt zooms.
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -145,7 +155,6 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
     return () => el.removeEventListener('wheel', onWheel);
   }, [changeZoom]);
 
-  // Splitter drag.
   const onSplitterDown = (e: React.PointerEvent) => {
     const startX = e.clientX;
     const startWidth = ui.tableWidth;
@@ -159,11 +168,11 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
   };
 
   const dayWithTime = (ms: number, time: string) => (zoom.bottom === 'hour' ? msToLocal(ms) : `${msToDate(ms)}T${time}:00`);
-
-  const onMoveTask = (uid: number, newStartMs: number) => session.update(t('edit.moveTask'), setStart(uid, dayWithTime(newStartMs, doc.project.defaultStartTime)));
-  const onResizeTask = (uid: number, newFinishMs: number) => session.update(t('edit.resizeTask'), setFinish(uid, zoom.bottom === 'hour' ? msToLocal(newFinishMs) : `${msToDate(newFinishMs - 1)}T${doc.project.defaultFinishTime}:00`));
-  const onSetProgress = (uid: number, percent: number) => session.update(t('edit.progress'), setPercentComplete(uid, percent));
+  const onMoveTask = (uid: number, newStartMs: number) => uid >= 0 && session.update(t('edit.moveTask'), setStart(uid, dayWithTime(newStartMs, doc.project.defaultStartTime)));
+  const onResizeTask = (uid: number, newFinishMs: number) => uid >= 0 && session.update(t('edit.resizeTask'), setFinish(uid, zoom.bottom === 'hour' ? msToLocal(newFinishMs) : `${msToDate(newFinishMs - 1)}T${doc.project.defaultFinishTime}:00`));
+  const onSetProgress = (uid: number, percent: number) => uid >= 0 && session.update(t('edit.progress'), setPercentComplete(uid, percent));
   const onLink = (fromUid: number, toUid: number) => {
+    if (fromUid < 0 || toUid < 0) return;
     if (doc.relations.some((r) => r.predecessorUid === fromUid && r.successorUid === toUid)) {
       toast.message(t('msg.linkExists'));
       return;
@@ -174,86 +183,95 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
       toast.error(t('msg.cycle'));
     }
   };
-
   const linkName = (uid: number) => doc.tasks.find((x) => x.uid === uid)?.id ?? uid;
 
-  if (ui.view === 'resourceSheet') {
-    return (
-      <div className="flex h-full min-h-0 flex-col">
-        <TaskToolbar onOpenTask={onOpenTask} onZoom={changeZoom} onOpenWorkingTime={onOpenWorkingTime} onOpenProjectInfo={onOpenProjectInfo} />
-        <div className="min-h-0 flex-1">
-          <ResourceSheet />
-        </div>
-      </div>
-    );
-  }
+  const insertColumnAt = (field: string) => {
+    if (columnPicker === null) return;
+    const configs = table.columns.length ? table.columns : defaultColumns(tableView);
+    if (configs.some((c) => c.field === field)) return;
+    const next = [...configs];
+    next.splice(columnPicker, 0, { field, width: 110 });
+    updateTable(tableView, { columns: next });
+  };
 
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <TaskToolbar onOpenTask={onOpenTask} onZoom={changeZoom} onOpenWorkingTime={onOpenWorkingTime} onOpenProjectInfo={onOpenProjectInfo} />
-      <div ref={containerRef} className="relative flex min-h-0 flex-1">
-        <div className="min-w-0 shrink-0" style={{ width: ui.showGantt ? ui.tableWidth : '100%' }}>
-          <TaskTable rows={rows} scrollTop={scrollTop} onScrollTop={setScrollTop} onOpenTask={onOpenTask} />
+  const dialogs = (
+    <>
+      <ColumnPickerDialog open={columnPicker !== null} onOpenChange={(o) => !o && setColumnPicker(null)} onPick={insertColumnAt} />
+      <FieldSettingsDialog field={fieldSettings} onOpenChange={(o) => !o && setFieldSettings(null)} />
+    </>
+  );
+
+  const showGantt = view === 'gantt' || view === 'trackingGantt';
+  const taskTable = (
+    <TaskTable rows={rows} view={tableView} scrollTop={scrollTop} onScrollTop={setScrollTop} onOpenTask={onOpenTask} onInsertColumn={(i) => setColumnPicker(i)} onFieldSettings={(f) => setFieldSettings(f)} />
+  );
+
+  let body: React.ReactNode;
+  if (view === 'resourceSheet') body = <ResourceSheet />;
+  else if (view === 'taskSheet') body = <div className="h-full">{taskTable}</div>;
+  else if (showGantt)
+    body = (
+      <div ref={containerRef} className="relative flex min-h-0 h-full flex-1">
+        <div className="min-w-0 shrink-0" style={{ width: ui.tableWidth }}>
+          {taskTable}
         </div>
-        {ui.showGantt ? (
-          <>
-            <div className="w-1.5 shrink-0 cursor-col-resize bg-border hover:bg-accent" onPointerDown={onSplitterDown} />
-            <div className="relative min-w-0 flex-1">
-              <GanttChart
-                ref={ganttRef}
-                rows={ganttRows}
-                links={links}
-                zoom={zoom}
-                originMs={originMs}
-                endMs={endMs}
-                rowHeight={ROW_HEIGHT}
-                headerHeight={HEADER_HEIGHT}
-                selectedUid={ui.selectedUid}
-                todayMs={todayMs}
-                projectStartMs={projectStartMs}
-                projectFinishMs={projectFinishMs}
-                statusDateMs={statusDateMs}
-                calendar={calendarInfo}
-                scrollTop={scrollTop}
-                onScrollTop={setScrollTop}
-                localeTag={LOCALE_TAGS[locale]}
-                weekStartsOn={weekStartsOn}
-                showCritical
-                onSelect={selectOnly}
-                onOpenTask={onOpenTask}
-                onMoveTask={onMoveTask}
-                onResizeTask={onResizeTask}
-                onSetProgress={onSetProgress}
-                onLink={onLink}
-                onLinkClick={(link, x, y) => {
-                  const rect = containerRef.current?.getBoundingClientRect();
-                  setLinkMenu({ link, x: x - (rect?.left ?? 0), y: y - (rect?.top ?? 0) });
-                }}
-              />
-            </div>
-          </>
-        ) : null}
+        <div className="w-1.5 shrink-0 cursor-col-resize bg-border hover:bg-accent" onPointerDown={onSplitterDown} />
+        <div className="relative min-w-0 flex-1">
+          <GanttChart
+            ref={ganttRef}
+            rows={ganttRows}
+            links={links}
+            zoom={zoom}
+            originMs={originMs}
+            endMs={endMs}
+            rowHeight={ROW_HEIGHT}
+            headerHeight={HEADER_HEIGHT}
+            selectedUid={ui.selectedUid}
+            todayMs={todayMs}
+            projectStartMs={projectStartMs}
+            projectFinishMs={projectFinishMs}
+            statusDateMs={statusDateMs}
+            calendar={calendarInfo}
+            scrollTop={scrollTop}
+            onScrollTop={setScrollTop}
+            localeTag={LOCALE_TAGS[locale]}
+            weekStartsOn={weekStartsOn}
+            showCritical={ui.showCritical}
+            showBaseline={ui.showBaseline || view === 'trackingGantt'}
+            onSelect={(uid) => uid >= 0 && selectOnly(uid)}
+            onOpenTask={(uid) => uid >= 0 && onOpenTask(uid)}
+            onMoveTask={onMoveTask}
+            onResizeTask={onResizeTask}
+            onSetProgress={onSetProgress}
+            onLink={onLink}
+            onLinkClick={(link, x, y) => {
+              const rect = containerRef.current?.getBoundingClientRect();
+              setLinkMenu({ link, x: x - (rect?.left ?? 0), y: y - (rect?.top ?? 0) });
+            }}
+          />
+        </div>
         {linkMenu ? (
           <>
             {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
             <div className="absolute inset-0 z-40" onClick={() => setLinkMenu(null)} onContextMenu={(e) => e.preventDefault()} />
             <div className={cn('absolute z-50 rounded-md border bg-surface p-1 shadow-panel')} style={{ left: linkMenu.x, top: linkMenu.y }}>
               <div className="px-2 py-1 text-xs text-fg-muted">{t('gantt.linkMenu', { from: linkName(linkMenu.link.fromUid), to: linkName(linkMenu.link.toUid) })}</div>
-              <Button
-                size="sm"
-                variant="danger"
-                className="w-full justify-start"
-                onClick={() => {
-                  session.update(t('edit.removeLink'), removeRelation(linkMenu.link.fromUid, linkMenu.link.toUid));
-                  setLinkMenu(null);
-                }}
-              >
+              <Button size="sm" variant="danger" className="w-full justify-start" onClick={() => { session.update(t('edit.removeLink'), removeRelation(linkMenu.link.fromUid, linkMenu.link.toUid)); setLinkMenu(null); }}>
                 {t('gantt.deleteLink')}
               </Button>
             </div>
           </>
         ) : null}
       </div>
+    );
+  else body = <OtherViews view={view} rows={rows as DisplayRow[]} zoom={zoom} originMs={originMs} endMs={endMs} scrollTop={scrollTop} onScrollTop={setScrollTop} onOpenTask={onOpenTask} todayMs={todayMs} projectStartMs={projectStartMs} projectFinishMs={projectFinishMs} weekStartsOn={weekStartsOn} isNonWorkingDay={calendarInfo.isNonWorkingDay} />;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <TaskToolbar onOpenTask={onOpenTask} onZoom={changeZoom} onOpenWorkingTime={onOpenWorkingTime} onOpenProjectInfo={onOpenProjectInfo} />
+      <ViewBar />
+      <div className="min-h-0 flex-1">{body}</div>
+      {dialogs}
     </div>
   );
 };

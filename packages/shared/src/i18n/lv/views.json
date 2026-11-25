@@ -1,1 +1,26 @@
-{}
+{
+  "network": {
+    "title": "Tīkla diagramma",
+    "diagram": "Tīkla diagramma: {count, plural, zero {# uzdevumu} one {# uzdevums} other {# uzdevumi}}",
+    "fit": "Ietilpināt diagrammu",
+    "zoomReset": "Atiestatīt mērogu uz 100%",
+    "zoomLevel": "Mērogs {percent}",
+    "empty": "Nav uzdevumu, ko parādīt"
+  },
+  "calendar": {
+    "title": "Kalendārs",
+    "previousMonth": "Iepriekšējais mēnesis",
+    "nextMonth": "Nākamais mēnesis",
+    "today": "Šodien",
+    "more": "+{count} vēl",
+    "dayTasks": "Uzdevumi {date}",
+    "empty": "Šajā mēnesī nav uzdevumu"
+  },
+  "timeline": {
+    "title": "Laika līnija",
+    "today": "Šodien",
+    "project": "Projekts: {start} – {finish}",
+    "remove": "Noņemt {name} no laika līnijas",
+    "empty": "Laika līnijā nav uzdevumu"
+  }
+}

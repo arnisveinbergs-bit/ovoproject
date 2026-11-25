@@ -1,1 +1,26 @@
-{}
+{
+  "network": {
+    "title": "Network diagram",
+    "diagram": "Network diagram: {count, plural, one {# task} other {# tasks}}",
+    "fit": "Fit diagram",
+    "zoomReset": "Reset zoom to 100%",
+    "zoomLevel": "Zoom {percent}",
+    "empty": "No tasks to show"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today",
+    "more": "+{count} more",
+    "dayTasks": "Tasks on {date}",
+    "empty": "No tasks this month"
+  },
+  "timeline": {
+    "title": "Timeline",
+    "today": "Today",
+    "project": "Project: {start} – {finish}",
+    "remove": "Remove {name} from the timeline",
+    "empty": "No tasks on the timeline"
+  }
+}

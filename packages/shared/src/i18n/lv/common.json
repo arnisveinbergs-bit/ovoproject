@@ -118,7 +118,11 @@
     "deadline": "Mainīt galatermiņu",
     "calendar": "Mainīt kalendāru",
     "moveUp": "Pārvietot augšup",
-    "moveDown": "Pārvietot lejup"
+    "moveDown": "Pārvietot lejup",
+    "cost": "Mainīt fiksētās izmaksas",
+    "customField": "Mainīt lauka vērtību",
+    "columns": "Mainīt kolonnas",
+    "fieldAlias": "Pārdēvēt lauku"
   },
   "project": {
     "start": "Projekta sākums",

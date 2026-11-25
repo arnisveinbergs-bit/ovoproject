@@ -1,1 +1,22 @@
-{}
+{
+  "title": {
+    "taskUsage": "Taakgebruik",
+    "resourceUsage": "Resourcegebruik"
+  },
+  "column": {
+    "name": "Naam",
+    "work": "Werk",
+    "units": "Eenheden",
+    "cost": "Kosten"
+  },
+  "aria": {
+    "timescale": "Tijdschaal",
+    "details": "Werk per periode",
+    "splitter": "Tabelbreedte wijzigen",
+    "overallocated": "Overbezet: {work} van {capacity}"
+  },
+  "empty": {
+    "tasks": "Geen taken om weer te geven.",
+    "resources": "Geen resources om weer te geven."
+  }
+}

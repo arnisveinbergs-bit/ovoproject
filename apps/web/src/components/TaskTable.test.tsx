@@ -1,4 +1,4 @@
-import { parseProjectDocument, visibleTasks } from '@ovoproject/core';
+import { buildDisplayRows, parseProjectDocument, TableSettingsSchema } from '@ovoproject/core';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import '@/lib/i18n';
@@ -24,7 +24,7 @@ describe('TaskTable', () => {
     await setLocale('lv');
     session.replace(doc);
     setUi({ hasProject: true, selectedUid: 2, selectedUids: [2] });
-    render(<TaskTable rows={visibleTasks(session.doc.tasks)} scrollTop={0} onScrollTop={() => undefined} />);
+    render(<TaskTable rows={buildDisplayRows(session.doc, TableSettingsSchema.parse({}))} view="gantt" scrollTop={0} onScrollTop={() => undefined} />);
     expect(screen.getByText('Design')).toBeInTheDocument();
     expect(screen.getByText('Sketch')).toBeInTheDocument();
     expect(screen.getAllByText('10 d').length).toBeGreaterThan(0);
@@ -37,7 +37,7 @@ describe('TaskTable', () => {
 
   it('hides children of a collapsed summary', async () => {
     session.replace(parseProjectDocument({ ...doc, tasks: doc.tasks.map((t) => (t.uid === 1 ? { ...t, expanded: false } : t)) }));
-    render(<TaskTable rows={visibleTasks(session.doc.tasks)} scrollTop={0} onScrollTop={() => undefined} />);
+    render(<TaskTable rows={buildDisplayRows(session.doc, TableSettingsSchema.parse({}))} view="gantt" scrollTop={0} onScrollTop={() => undefined} />);
     expect(screen.queryByText('Sketch')).not.toBeInTheDocument();
   });
 });

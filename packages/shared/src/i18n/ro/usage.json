@@ -1,1 +1,22 @@
-{}
+{
+  "title": {
+    "taskUsage": "Utilizarea activităților",
+    "resourceUsage": "Utilizarea resurselor"
+  },
+  "column": {
+    "name": "Nume",
+    "work": "Muncă",
+    "units": "Unități",
+    "cost": "Cost"
+  },
+  "aria": {
+    "timescale": "Scară de timp",
+    "details": "Muncă pe perioade",
+    "splitter": "Redimensionează tabelul",
+    "overallocated": "Supraalocat: {work} din {capacity}"
+  },
+  "empty": {
+    "tasks": "Nu există activități de afișat.",
+    "resources": "Nu există resurse de afișat."
+  }
+}

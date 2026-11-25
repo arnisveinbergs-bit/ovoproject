@@ -118,7 +118,11 @@
     "deadline": "Deadline wijzigen",
     "calendar": "Kalender wijzigen",
     "moveUp": "Omhoog",
-    "moveDown": "Omlaag"
+    "moveDown": "Omlaag",
+    "cost": "Vaste kosten wijzigen",
+    "customField": "Veldwaarde wijzigen",
+    "columns": "Kolommen wijzigen",
+    "fieldAlias": "Veld hernoemen"
   },
   "project": {
     "start": "Projectstart",

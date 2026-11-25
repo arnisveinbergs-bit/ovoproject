@@ -1,1 +1,26 @@
-{}
+{
+  "network": {
+    "title": "Diagramă de rețea",
+    "diagram": "Diagramă de rețea: {count, plural, one {# activitate} few {# activități} other {# de activități}}",
+    "fit": "Încadrează diagrama",
+    "zoomReset": "Resetează zoomul la 100%",
+    "zoomLevel": "Zoom {percent}",
+    "empty": "Nu există activități de afișat"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "previousMonth": "Luna precedentă",
+    "nextMonth": "Luna următoare",
+    "today": "Astăzi",
+    "more": "+{count} în plus",
+    "dayTasks": "Activități pe {date}",
+    "empty": "Nu există activități în această lună"
+  },
+  "timeline": {
+    "title": "Cronologie",
+    "today": "Astăzi",
+    "project": "Proiect: {start} – {finish}",
+    "remove": "Elimină {name} din cronologie",
+    "empty": "Nu există activități în cronologie"
+  }
+}

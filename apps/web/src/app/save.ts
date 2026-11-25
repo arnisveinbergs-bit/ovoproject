@@ -4,7 +4,7 @@ import { desktop } from '@/bridge/tauri';
 import { BridgeError } from '@/bridge';
 import { i18next } from '@/lib/i18n';
 import { baseName, fileExtension, isTauri } from '@/lib/platform';
-import { getUi, session, setUi } from './store';
+import { getUi, session, setUi, viewSettingsFromUi } from './store';
 import { writers } from './writers';
 
 const t = (key: string, opts?: Record<string, unknown>) => i18next.t(key, opts);
@@ -54,7 +54,7 @@ export const saveDocument = async (format: SaveFormat, path: string | null = nul
     return false;
   }
   const ui = getUi();
-  const doc = session.doc;
+  const doc: typeof session.doc = { ...session.doc, views: viewSettingsFromUi() };
   const sourcePath = doc.source.format === 'mpp' || doc.source.format === 'mpt' ? doc.source.path : null;
   let target = path;
   if (isTauri() && !target) {

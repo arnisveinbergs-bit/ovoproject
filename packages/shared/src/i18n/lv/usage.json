@@ -1,1 +1,22 @@
-{}
+{
+  "title": {
+    "taskUsage": "Uzdevumu izmantojums",
+    "resourceUsage": "Resursu izmantojums"
+  },
+  "column": {
+    "name": "Nosaukums",
+    "work": "Darbs",
+    "units": "Vienības",
+    "cost": "Izmaksas"
+  },
+  "aria": {
+    "timescale": "Laika skala",
+    "details": "Darbs pa periodiem",
+    "splitter": "Mainīt tabulas platumu",
+    "overallocated": "Pārslogots: {work} no {capacity}"
+  },
+  "empty": {
+    "tasks": "Nav uzdevumu, ko parādīt.",
+    "resources": "Nav resursu, ko parādīt."
+  }
+}

@@ -5,7 +5,6 @@ import { session, setUi, useSession, useUi } from '@/app/store';
 import { reschedule } from '@ovoproject/core';
 import { Button } from '@/ui/button';
 import { deleteSelectedResource, insertResource } from './ResourceSheet';
-import { cn } from '@/lib/cn';
 
 export interface TaskToolbarProps {
   onOpenTask: (uid: number) => void;
@@ -22,20 +21,9 @@ export const TaskToolbar = ({ onOpenTask, onZoom, onOpenWorkingTime, onOpenProje
   const one = ui.selectedUid !== null;
   const task = one ? doc.tasks.find((x) => x.uid === ui.selectedUid) : undefined;
   const Sep = () => <span className="mx-1 h-5 w-px bg-border" />;
-  const ViewSwitch = () => (
-    <div className="mr-1 flex rounded-md border border-border p-0.5" role="tablist" aria-label={t('resources:view.switch')}>
-      <button type="button" role="tab" aria-selected={ui.view === 'gantt'} className={cn('rounded px-2 py-0.5 text-xs', ui.view === 'gantt' ? 'bg-accent text-accent-fg' : 'hover:bg-surface-2')} onClick={() => setUi({ view: 'gantt' })}>
-        {t('resources:view.gantt')}
-      </button>
-      <button type="button" role="tab" aria-selected={ui.view === 'resourceSheet'} className={cn('rounded px-2 py-0.5 text-xs', ui.view === 'resourceSheet' ? 'bg-accent text-accent-fg' : 'hover:bg-surface-2')} onClick={() => setUi({ view: 'resourceSheet' })}>
-        {t('resources:view.resourceSheet')}
-      </button>
-    </div>
-  );
   if (ui.view === 'resourceSheet') {
     return (
       <div className="flex h-9 shrink-0 items-center gap-0.5 border-b bg-surface px-2">
-        <ViewSwitch />
         <Button size="sm" onClick={insertResource} disabled={!ui.hasProject} title={`${t('resources:action.insert')} (Insert)`}>
           <UserPlus className="h-4 w-4" />
           <span className="hidden lg:inline">{t('resources:action.insert')}</span>
@@ -58,7 +46,6 @@ export const TaskToolbar = ({ onOpenTask, onZoom, onOpenWorkingTime, onOpenProje
   }
   return (
     <div className="flex h-9 shrink-0 items-center gap-0.5 border-b bg-surface px-2">
-      <ViewSwitch />
       <Button size="sm" onClick={insertTaskAbove} disabled={!ui.hasProject} title={`${t('action.insertTask')} (Insert)`}>
         <ListPlus className="h-4 w-4" />
         <span className="hidden lg:inline">{t('action.insertTask')}</span>

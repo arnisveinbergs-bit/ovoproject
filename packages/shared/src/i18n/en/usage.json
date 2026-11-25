@@ -1,1 +1,22 @@
-{}
+{
+  "title": {
+    "taskUsage": "Task Usage",
+    "resourceUsage": "Resource Usage"
+  },
+  "column": {
+    "name": "Name",
+    "work": "Work",
+    "units": "Units",
+    "cost": "Cost"
+  },
+  "aria": {
+    "timescale": "Timescale",
+    "details": "Work per period",
+    "splitter": "Resize table",
+    "overallocated": "Overallocated: {work} of {capacity}"
+  },
+  "empty": {
+    "tasks": "No tasks to show.",
+    "resources": "No resources to show."
+  }
+}
