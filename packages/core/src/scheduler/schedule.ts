@@ -107,8 +107,9 @@ const forwardPass = (ctx: Ctx, pass: Pass): void => {
     pass.dur.set(t.uid, dur);
     pass.elapsed.set(t.uid, elapsed);
 
-    // Manually scheduled tasks keep their dates.
-    if (t.mode === 'manual' && t.start) {
+    // Manually scheduled tasks keep their dates; so do inactive tasks (MS Project freezes
+    // them where they were when deactivated).
+    if ((t.mode === 'manual' || !t.active) && t.start) {
       const s = localToMs(t.start);
       const f = t.finish ? localToMs(t.finish) : addDur(cal, s, dur, elapsed);
       pass.es.set(t.uid, s);
@@ -486,19 +487,50 @@ export const computeSchedule = (doc: ProjectDocument): ScheduleResult => {
 
 const msToDays = (ms: number): Duration => ({ minutes: ms / MINUTE_MS, unit: 'd' });
 
-/** Write a schedule result into the tasks (mutates; use inside an Immer recipe or on a fresh copy). */
-export const applySchedule = (doc: ProjectDocument, result: ScheduleResult): number => {
+/**
+ * Write a schedule result into the tasks (mutates; use inside an Immer recipe or on a fresh
+ * copy). `snapshot` is a plain (non-draft) copy of the same document: comparisons are made
+ * against it so that an Immer draft only proxies the tasks that really change.
+ */
+export const applySchedule = (doc: ProjectDocument, result: ScheduleResult, snapshot: ProjectDocument = doc): number => {
   let changed = 0;
+  const sameDuration = (a: Duration | null, b: Duration | null) => (a === null && b === null) || (a !== null && b !== null && a.minutes === b.minutes && a.unit === b.unit);
   const set = <K extends keyof Task>(t: Task, key: K, value: Task[K]) => {
-    if (JSON.stringify(t[key]) !== JSON.stringify(value)) {
+    const prev = t[key];
+    const same =
+      prev === value ||
+      (typeof prev === 'object' && typeof value === 'object' && sameDuration(prev as Duration | null, value as Duration | null));
+    if (!same) {
       t[key] = value;
       changed++;
     }
   };
-  for (const t of doc.tasks) {
-    const s = result.byUid.get(t.uid);
+  const plainByIndex = snapshot.tasks;
+  for (let i = 0; i < doc.tasks.length; i++) {
+    const plain = plainByIndex[i]!;
+    const s = result.byUid.get(plain.uid);
     if (!s) continue;
-    set(t, 'start', msToLocal(s.start));
+    // Cheap pre-check on the plain object; touch the draft only when something differs.
+    const start = msToLocal(s.start);
+    const finish = msToLocal(s.finish);
+    if (
+      plain.start === start &&
+      plain.finish === finish &&
+      plain.earlyStart === msToLocal(s.earlyStart) &&
+      plain.earlyFinish === msToLocal(s.earlyFinish) &&
+      plain.lateStart === msToLocal(s.lateStart) &&
+      plain.lateFinish === msToLocal(s.lateFinish) &&
+      plain.critical === s.critical &&
+      sameDuration(plain.totalSlack, msToDays(s.totalSlack)) &&
+      sameDuration(plain.freeSlack, msToDays(s.freeSlack)) &&
+      sameDuration(plain.startSlack, msToDays(s.startSlack)) &&
+      sameDuration(plain.finishSlack, msToDays(s.finishSlack)) &&
+      (!plain.summary || (plain.percentComplete === s.percentComplete && plain.duration !== null && plain.duration.minutes === s.durationMs / MINUTE_MS))
+    )
+      continue;
+    const t = doc.tasks[i]!;
+    set(t, 'start', start);
+    set(t, 'finish', finish);
     set(t, 'finish', msToLocal(s.finish));
     set(t, 'earlyStart', msToLocal(s.earlyStart));
     set(t, 'earlyFinish', msToLocal(s.earlyFinish));

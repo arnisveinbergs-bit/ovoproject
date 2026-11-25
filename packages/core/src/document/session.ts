@@ -1,7 +1,12 @@
-import { type Patch, applyPatches, enablePatches, produceWithPatches } from 'immer';
+import { type Patch, applyPatches, enablePatches, produceWithPatches, setAutoFreeze } from 'immer';
 import type { ProjectDocument } from '../model/document.js';
+import { applySchedule, computeSchedule } from '../scheduler/schedule.js';
+import { consumePendingReschedule } from './task-edits.js';
 
 enablePatches();
+// Deep-freezing a 5000-task document after every edit costs more than the edit itself;
+// the document is treated as immutable by convention (edits go through `update`).
+setAutoFreeze(false);
 
 export interface HistoryEntry {
   label: string;
@@ -52,10 +57,22 @@ export class DocumentSession {
 
   /** Apply a change. Returns false when the recipe changed nothing (no history entry). */
   update(label: string, recipe: (draft: ProjectDocument) => void): boolean {
-    const [next, patches, inversePatches] = produceWithPatches(this.current, recipe);
-    if (patches.length === 0) return false;
+    consumePendingReschedule();
+    const [edited, patches, inversePatches] = produceWithPatches(this.current, recipe);
+    let next = edited;
+    let allPatches = patches;
+    let allInverse = inversePatches;
+    if (consumePendingReschedule() && patches.length > 0) {
+      // Second, cheap pass on the plain edited document: only tasks whose dates change are touched.
+      const result = computeSchedule(edited);
+      const [scheduled, p2, i2] = produceWithPatches(edited, (d) => void applySchedule(d, result, edited));
+      next = scheduled;
+      allPatches = [...patches, ...p2];
+      allInverse = [...i2, ...inversePatches];
+    }
+    if (allPatches.length === 0) return false;
     this.current = next;
-    this.undoStack.push({ label, patches, inversePatches, at: Date.now() });
+    this.undoStack.push({ label, patches: allPatches, inversePatches: allInverse, at: Date.now() });
     if (this.undoStack.length > this.maxHistory) this.undoStack.shift();
     this.redoStack = [];
     this.dirty = true;

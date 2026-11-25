@@ -3,6 +3,7 @@ import { formatPredecessors, parsePredecessors, wouldCreateCycle } from '../docu
 import { DocumentSession } from '../document/session.js';
 import { addRelation, appendTaskAfter, indent, insertTask, outdent, removeTasks, setDuration, setFinish, setPercentComplete, setPredecessorsFromText, setStart, moveDown } from '../document/task-edits.js';
 import { parseProjectDocument } from '../model/document.js';
+import { scheduleInPlace } from '../scheduler/schedule.js';
 
 const D = 480;
 const standard = {
@@ -47,7 +48,9 @@ describe('task edits with rescheduling', () => {
   });
 
   it('percent complete sets actual dates', () => {
-    const s = new DocumentSession(base());
+    const d = base();
+    scheduleInPlace(d);
+    const s = new DocumentSession(d);
     s.update('pct', setPercentComplete(1, 100));
     expect(s.doc.tasks[1]).toMatchObject({ actualStart: '2026-01-05T08:00:00', actualFinish: '2026-01-06T17:00:00' });
   });

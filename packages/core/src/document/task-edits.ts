@@ -1,4 +1,4 @@
-import { current, isDraft } from 'immer';
+import { isDraft } from 'immer';
 import type { ProjectDocument } from '../model/document.js';
 import type { Duration } from '../model/primitives.js';
 import type { Relation, RelationType } from '../model/relation.js';
@@ -15,16 +15,49 @@ import { parsePredecessors, wouldCreateCycle, type LinkParseOptions } from './li
  * sees is always consistent, as in MS Project with automatic calculation on.
  */
 
-/** Recalculate the whole schedule on a draft (or plain) document. */
+let pendingReschedule = false;
+
+/**
+ * Recalculate the schedule. On a plain document this runs immediately. Inside an Immer
+ * recipe (a draft) it only flags the session, which recalculates once after the recipe on
+ * the finished plain document: `current(draft)` would deep-copy a 5000-task plan, which costs
+ * more than the whole scheduling pass.
+ */
 export const reschedule = (doc: ProjectDocument): number => {
-  const snapshot = isDraft(doc) ? (current(doc) as ProjectDocument) : doc;
-  return applySchedule(doc, computeSchedule(snapshot));
+  if (isDraft(doc)) {
+    pendingReschedule = true;
+    return 0;
+  }
+  return applySchedule(doc, computeSchedule(doc), doc);
+};
+
+/** Read and clear the flag set by `reschedule` during a recipe (used by DocumentSession). */
+export const consumePendingReschedule = (): boolean => {
+  const v = pendingReschedule;
+  pendingReschedule = false;
+  return v;
 };
 
 const task = (doc: ProjectDocument, uid: number): Task => {
   const t = doc.tasks.find((x) => x.uid === uid);
   if (!t) throw new Error(`task ${uid} not found`);
   return t;
+};
+
+/** Rename; a blank row that receives a name becomes a real task with the default duration. */
+export const nameTask = (uid: number, name: string) => (doc: ProjectDocument) => {
+  const t = task(doc, uid);
+  const wasBlank = t.blank;
+  t.name = name;
+  if (name.trim() === '') return;
+  if (wasBlank) {
+    t.blank = false;
+    if (!t.duration) t.duration = { minutes: doc.project.minutesPerDay, unit: doc.project.defaultDurationUnit };
+    t.estimated = doc.project.newTasksEstimated;
+    t.mode = doc.project.newTasksAreManual ? 'manual' : 'auto';
+    renumber(doc);
+    reschedule(doc);
+  }
 };
 
 export const setDuration = (uid: number, duration: Duration, estimated = false) => (doc: ProjectDocument) => {
@@ -57,7 +90,7 @@ export const setFinish = (uid: number, finish: string) => (doc: ProjectDocument)
     t.finish = finish;
   } else {
     if (t.start) {
-      const cals = WorkingCalendar.buildAll(isDraft(doc) ? (current(doc) as ProjectDocument) : doc);
+      const cals = WorkingCalendar.buildAll(doc);
       const cal = (t.calendarUid !== null ? cals.get(t.calendarUid) : undefined) ?? (doc.project.defaultCalendarUid !== null ? cals.get(doc.project.defaultCalendarUid) : undefined) ?? WorkingCalendar.standard();
       const minutes = Math.max(0, cal.workingMsBetween(localToMs(t.start), localToMs(finish)) / MINUTE_MS);
       t.duration = { minutes, unit: t.duration?.unit ?? doc.project.defaultDurationUnit };
@@ -105,7 +138,6 @@ export const setActive = (uid: number, active: boolean) => (doc: ProjectDocument
 export const setPercentComplete = (uid: number, percent: number) => (doc: ProjectDocument) => {
   const t = task(doc, uid);
   if (t.summary) return;
-  if (!t.start || !t.finish) reschedule(doc);
   t.percentComplete = Math.max(0, Math.min(100, Math.round(percent)));
   if (t.percentComplete > 0 && !t.actualStart && t.start) t.actualStart = t.start;
   if (t.percentComplete === 0) {
