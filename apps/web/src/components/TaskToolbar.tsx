@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowUpToLine, ChevronsLeft, ChevronsRight, Diamond, Info, Link2, Link2Off, ListPlus, Trash2, ZoomIn, ZoomOut, Maximize2, GanttChartSquare, RefreshCw, Users, UserPlus, UserMinus } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, CalendarClock, ChevronsLeft, ChevronsRight, Diamond, FileCog, Info, Link2, Link2Off, ListPlus, Trash2, ZoomIn, ZoomOut, Maximize2, GanttChartSquare, RefreshCw, Users, UserPlus, UserMinus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { deleteSelected, indentSelected, insertTaskAbove, insertTaskBelow, linkSelected, outdentSelected, toggleMilestoneSelected, unlinkSelected, selectedUids } from '@/app/actions';
 import { session, setUi, useSession, useUi } from '@/app/store';
@@ -10,9 +10,11 @@ import { cn } from '@/lib/cn';
 export interface TaskToolbarProps {
   onOpenTask: (uid: number) => void;
   onZoom: (direction: -1 | 1 | 0) => void;
+  onOpenWorkingTime?: (calendarUid?: number) => void;
+  onOpenProjectInfo?: () => void;
 }
 
-export const TaskToolbar = ({ onOpenTask, onZoom }: TaskToolbarProps) => {
+export const TaskToolbar = ({ onOpenTask, onZoom, onOpenWorkingTime, onOpenProjectInfo }: TaskToolbarProps) => {
   const { t } = useTranslation();
   const ui = useUi();
   const { doc } = useSession();
@@ -40,6 +42,11 @@ export const TaskToolbar = ({ onOpenTask, onZoom }: TaskToolbarProps) => {
         </Button>
         <Button size="sm" onClick={deleteSelectedResource} disabled={ui.selectedResourceUid === null} title={`${t('resources:action.delete')} (Delete)`}>
           <UserMinus className="h-4 w-4" />
+        </Button>
+        <Sep />
+        <Button size="sm" onClick={() => onOpenWorkingTime?.(doc.resources.find((r) => r.uid === ui.selectedResourceUid)?.calendarUid ?? undefined)} disabled={!ui.hasProject} title={t('resources:action.workingTime')}>
+          <CalendarClock className="h-4 w-4" />
+          <span className="hidden lg:inline">{t('resources:action.workingTime')}</span>
         </Button>
         <span className="flex-1" />
         <span className="text-xs text-fg-muted">
@@ -86,6 +93,13 @@ export const TaskToolbar = ({ onOpenTask, onZoom }: TaskToolbarProps) => {
       <Sep />
       <Button size="sm" onClick={() => session.update(t('action.recalculate'), (d) => void reschedule(d))} disabled={!ui.hasProject} title={t('action.recalculate')}>
         <RefreshCw className="h-4 w-4" />
+      </Button>
+      <Sep />
+      <Button size="sm" onClick={() => onOpenWorkingTime?.(task?.calendarUid ?? undefined)} disabled={!ui.hasProject} title={t('resources:action.workingTime')} aria-label={t('resources:action.workingTime')}>
+        <CalendarClock className="h-4 w-4" />
+      </Button>
+      <Button size="sm" onClick={() => onOpenProjectInfo?.()} disabled={!ui.hasProject} title={t('resources:action.projectInfo')} aria-label={t('resources:action.projectInfo')}>
+        <FileCog className="h-4 w-4" />
       </Button>
       <span className="flex-1" />
       <Button size="sm" onClick={() => setUi({ showGantt: !ui.showGantt })} disabled={!ui.hasProject} title={t('action.showGantt')} className={ui.showGantt ? 'bg-surface-2' : undefined}>

@@ -22,10 +22,12 @@ const projectCalendar = (doc: ProjectDocument): WorkingCalendar => {
 
 export interface PlanViewProps {
   onOpenTask: (uid: number) => void;
+  onOpenWorkingTime?: (calendarUid?: number) => void;
+  onOpenProjectInfo?: () => void;
 }
 
 /** Table on the left, Gantt on the right, one shared vertical scroll position. */
-export const PlanView = ({ onOpenTask }: PlanViewProps) => {
+export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: PlanViewProps) => {
   const { t } = useTranslation();
   const { doc } = useSession();
   const ui = useUi();
@@ -178,7 +180,7 @@ export const PlanView = ({ onOpenTask }: PlanViewProps) => {
   if (ui.view === 'resourceSheet') {
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <TaskToolbar onOpenTask={onOpenTask} onZoom={changeZoom} />
+        <TaskToolbar onOpenTask={onOpenTask} onZoom={changeZoom} onOpenWorkingTime={onOpenWorkingTime} onOpenProjectInfo={onOpenProjectInfo} />
         <div className="min-h-0 flex-1">
           <ResourceSheet />
         </div>
@@ -188,7 +190,7 @@ export const PlanView = ({ onOpenTask }: PlanViewProps) => {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <TaskToolbar onOpenTask={onOpenTask} onZoom={changeZoom} />
+      <TaskToolbar onOpenTask={onOpenTask} onZoom={changeZoom} onOpenWorkingTime={onOpenWorkingTime} onOpenProjectInfo={onOpenProjectInfo} />
       <div ref={containerRef} className="relative flex min-h-0 flex-1">
         <div className="min-w-0 shrink-0" style={{ width: ui.showGantt ? ui.tableWidth : '100%' }}>
           <TaskTable rows={rows} scrollTop={scrollTop} onScrollTop={setScrollTop} onOpenTask={onOpenTask} />

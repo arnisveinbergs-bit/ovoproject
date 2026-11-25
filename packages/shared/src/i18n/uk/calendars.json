@@ -1,1 +1,144 @@
-{}
+{
+  "tab": {
+    "resources": "Ресурси"
+  },
+  "workingTime": {
+    "title": "Змінити робочий час",
+    "description": "Виберіть календар, позначте в місячному поданні неробочі дні або особливі години та змініть його робочий тиждень і винятки. Кожну зміну можна скасувати.",
+    "forCalendar": "Календар",
+    "resourceCalendar": "{name} (ресурс)",
+    "newCalendar": "Новий календар…",
+    "deleteCalendar": "Видалити календар",
+    "name": "Назва календаря",
+    "newName": "Назва нового календаря",
+    "nameRequired": "Введіть назву календаря.",
+    "kind": "Створити як",
+    "newBase": "Новий базовий календар (стандартні години)",
+    "copyOf": "Копія {name}",
+    "basedOn": "На основі {name}",
+    "create": "Створити",
+    "baseCalendar": "Базовий календар",
+    "noBaseCalendar": "Немає (це базовий календар)",
+    "noCalendars": "У цьому проєкті ще немає календарів. Створіть його через «Новий календар…».",
+    "legend": "Позначення",
+    "status": {
+      "working": "Робочий",
+      "nonWorking": "Неробочий",
+      "exception": "Виняток"
+    },
+    "grid": "Місячне подання",
+    "previousMonth": "Попередній місяць",
+    "nextMonth": "Наступний місяць",
+    "selectHint": "Клацніть день, щоб побачити його робочий час; Shift+клацання виділяє діапазон.",
+    "selectedRange": "{from} – {to}",
+    "dayWorking": "Робочий час: {hours}",
+    "dayNonWorking": "Неробочий день",
+    "dayException": "Виняток: {name}",
+    "setNonWorking": "Зробити неробочим",
+    "setWorkingHours": "Задати робочі години…",
+    "applyHours": "Застосувати години",
+    "tabs": {
+      "workWeeks": "Робочі тижні",
+      "exceptions": "Винятки"
+    },
+    "day": "День",
+    "dayType": "Тип дня {day}",
+    "type": {
+      "working": "Робочий",
+      "nonWorking": "Неробочий",
+      "default": "За замовчуванням (з базового календаря)"
+    },
+    "fromFor": "З, інтервал {n}, {subject}",
+    "toFor": "До, інтервал {n}, {subject}",
+    "removeRange": "Видалити інтервал {n}, {subject}",
+    "addRange": "Додати інтервал часу",
+    "addRangeFor": "Додати інтервал часу: {subject}",
+    "invalidRange": "Введіть інтервали часу, що не перетинаються, наприклад 08:00–12:00."
+  },
+  "exceptions": {
+    "name": "Назва",
+    "from": "Початок",
+    "to": "Завершення",
+    "hours": "Робочі години",
+    "recurrence": "Повторення",
+    "working": "Робочий час (замість вихідного)",
+    "add": "Додати виняток",
+    "edit": "Змінити виняток {name}",
+    "remove": "Видалити виняток {name}",
+    "empty": "У цьому календарі немає винятків.",
+    "unnamed": "Виняток {n}",
+    "save": "Зберегти виняток",
+    "frequency": "Кожні (число)",
+    "weekDays": "У дні",
+    "invalidDates": "Введіть дату початку та завершення; завершення не може бути раніше початку.",
+    "invalidFrequency": "Введіть ціле число не менше 1.",
+    "pattern": {
+      "none": "Немає",
+      "daily": "Щодня",
+      "weekly": "Щотижня",
+      "monthly": "Щомісяця",
+      "yearly": "Щороку"
+    },
+    "dailySummary": "{count, plural, one {Щодня} few {Кожні # дні} other {Кожні # днів}}",
+    "weeklySummary": "{count, plural, one {Щотижня} few {Кожні # тижні} other {Кожні # тижнів}}: {days}",
+    "monthlySummary": "{count, plural, one {Щомісяця} few {Кожні # місяці} other {Кожні # місяців}}, {day}-го числа",
+    "yearlySummary": "{count, plural, one {Щороку} few {Кожні # роки} other {Кожні # років}}: {date}"
+  },
+  "projectInfo": {
+    "title": "Відомості про проєкт",
+    "description": "Дати проєкту, календар, валюта та параметри планування за замовчуванням. Зміни застосовуються після виходу з поля або натискання Enter.",
+    "projectTitle": "Назва",
+    "scheduleFrom": "Планувати від",
+    "from": {
+      "start": "Дати початку проєкту",
+      "finish": "Дати завершення проєкту"
+    },
+    "currencyCode": "Код валюти",
+    "currencySymbol": "Символ валюти",
+    "hoursPerDay": "Годин на день",
+    "hoursPerWeek": "Годин на тиждень",
+    "daysPerMonth": "Днів на місяць",
+    "defaultStartTime": "Час початку за замовчуванням",
+    "defaultFinishTime": "Час завершення за замовчуванням",
+    "defaultTaskType": "Тип завдання за замовчуванням",
+    "criticalSlackLimit": "Критичне, якщо резерв не більше (днів)",
+    "newTasksEffortDriven": "Нові завдання з фіксованим обсягом робіт",
+    "newTasksEstimated": "Нові завдання мають орієнтовну тривалість",
+    "honorConstraints": "Завдання завжди дотримуються дат обмежень",
+    "clearStatusDate": "Очистити дату звіту",
+    "statistics": "Статистика",
+    "stats": {
+      "tasks": "Завдання",
+      "milestones": "Віхи",
+      "resources": "Ресурси",
+      "duration": "Тривалість",
+      "work": "Трудовитрати",
+      "cost": "Витрати"
+    },
+    "error": {
+      "invalidDate": "Введіть дату й час.",
+      "invalidNumber": "Введіть число більше нуля.",
+      "invalidNonNegative": "Введіть число не менше 0.",
+      "invalidTime": "Введіть час, наприклад 08:00.",
+      "invalidCurrency": "Введіть трилітерний код валюти, наприклад EUR.",
+      "invalidSymbol": "Введіть символ валюти."
+    }
+  },
+  "resourcesTab": {
+    "summaryHint": "Ресурси призначаються підзавданням, а не сумарному завданню.",
+    "empty": "Цьому завданню не призначено ресурсів.",
+    "units": "Одиниці",
+    "unitsFor": "Одиниці: {name}",
+    "costFor": "Витрати: {name}",
+    "invalidUnits": "Введіть число не менше 0.",
+    "invalidCost": "Введіть суму витрат.",
+    "remove": "Видалити {name}",
+    "newResourceName": "Назва нового ресурсу",
+    "newResourcePlaceholder": "Назва нового ресурсу",
+    "resourceSelect": "Ресурс для призначення",
+    "chooseResource": "Виберіть ресурс…",
+    "addNewResource": "Додати новий ресурс…",
+    "add": "Призначити ресурс",
+    "editCost": "Змінити витрати"
+  }
+}

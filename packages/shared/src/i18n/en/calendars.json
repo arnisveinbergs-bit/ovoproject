@@ -1,1 +1,144 @@
-{}
+{
+  "tab": {
+    "resources": "Resources"
+  },
+  "workingTime": {
+    "title": "Change working time",
+    "description": "Pick a calendar, mark non-working days or special hours in the month view and edit its work week and exceptions. Every change can be undone.",
+    "forCalendar": "For calendar",
+    "resourceCalendar": "{name} (resource)",
+    "newCalendar": "New calendar…",
+    "deleteCalendar": "Delete calendar",
+    "name": "Calendar name",
+    "newName": "Name of the new calendar",
+    "nameRequired": "Enter a calendar name.",
+    "kind": "Create as",
+    "newBase": "New base calendar (standard hours)",
+    "copyOf": "Copy of {name}",
+    "basedOn": "Based on {name}",
+    "create": "Create",
+    "baseCalendar": "Base calendar",
+    "noBaseCalendar": "None (this is a base calendar)",
+    "noCalendars": "This project has no calendars yet. Create one with “New calendar…”.",
+    "legend": "Legend",
+    "status": {
+      "working": "Working",
+      "nonWorking": "Non-working",
+      "exception": "Exception"
+    },
+    "grid": "Month view",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "selectHint": "Click a day to see its working time; Shift+click selects a range.",
+    "selectedRange": "{from} – {to}",
+    "dayWorking": "Working time: {hours}",
+    "dayNonWorking": "Non-working day",
+    "dayException": "Exception: {name}",
+    "setNonWorking": "Set non-working",
+    "setWorkingHours": "Set working hours…",
+    "applyHours": "Apply hours",
+    "tabs": {
+      "workWeeks": "Work weeks",
+      "exceptions": "Exceptions"
+    },
+    "day": "Day",
+    "dayType": "Type of {day}",
+    "type": {
+      "working": "Working",
+      "nonWorking": "Non-working",
+      "default": "Default (from base calendar)"
+    },
+    "fromFor": "From, range {n} of {subject}",
+    "toFor": "To, range {n} of {subject}",
+    "removeRange": "Remove range {n} of {subject}",
+    "addRange": "Add time range",
+    "addRangeFor": "Add time range for {subject}",
+    "invalidRange": "Enter time ranges that do not overlap, such as 08:00–12:00."
+  },
+  "exceptions": {
+    "name": "Name",
+    "from": "Start",
+    "to": "Finish",
+    "hours": "Working hours",
+    "recurrence": "Recurrence",
+    "working": "Working time (instead of a day off)",
+    "add": "Add exception",
+    "edit": "Edit exception {name}",
+    "remove": "Remove exception {name}",
+    "empty": "This calendar has no exceptions.",
+    "unnamed": "Exception {n}",
+    "save": "Save exception",
+    "frequency": "Every (count)",
+    "weekDays": "On days",
+    "invalidDates": "Enter a start and a finish date; the finish must not be before the start.",
+    "invalidFrequency": "Enter a whole number of 1 or more.",
+    "pattern": {
+      "none": "None",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "dailySummary": "Every {count, plural, one {day} other {# days}}",
+    "weeklySummary": "Every {count, plural, one {week} other {# weeks}} on {days}",
+    "monthlySummary": "Every {count, plural, one {month} other {# months}} on day {day}",
+    "yearlySummary": "Every {count, plural, one {year} other {# years}} on {date}"
+  },
+  "projectInfo": {
+    "title": "Project information",
+    "description": "Project dates, calendar, currency and scheduling defaults. Changes are applied when you leave a field or press Enter.",
+    "projectTitle": "Title",
+    "scheduleFrom": "Schedule from",
+    "from": {
+      "start": "Project start date",
+      "finish": "Project finish date"
+    },
+    "currencyCode": "Currency code",
+    "currencySymbol": "Currency symbol",
+    "hoursPerDay": "Hours per day",
+    "hoursPerWeek": "Hours per week",
+    "daysPerMonth": "Days per month",
+    "defaultStartTime": "Default start time",
+    "defaultFinishTime": "Default finish time",
+    "defaultTaskType": "Default task type",
+    "criticalSlackLimit": "Critical if slack is at most (days)",
+    "newTasksEffortDriven": "New tasks are effort driven",
+    "newTasksEstimated": "New tasks have estimated durations",
+    "honorConstraints": "Tasks always honour their constraint dates",
+    "clearStatusDate": "Clear status date",
+    "statistics": "Statistics",
+    "stats": {
+      "tasks": "Tasks",
+      "milestones": "Milestones",
+      "resources": "Resources",
+      "duration": "Duration",
+      "work": "Work",
+      "cost": "Cost"
+    },
+    "error": {
+      "invalidDate": "Enter a date and time.",
+      "invalidNumber": "Enter a number greater than zero.",
+      "invalidNonNegative": "Enter a number of 0 or more.",
+      "invalidTime": "Enter a time such as 08:00.",
+      "invalidCurrency": "Enter a three-letter currency code such as EUR.",
+      "invalidSymbol": "Enter a currency symbol."
+    }
+  },
+  "resourcesTab": {
+    "summaryHint": "Resources are assigned to subtasks, not to a summary task.",
+    "empty": "No resources are assigned to this task.",
+    "units": "Units",
+    "unitsFor": "Units of {name}",
+    "costFor": "Cost of {name}",
+    "invalidUnits": "Enter a number of 0 or more.",
+    "invalidCost": "Enter a cost amount.",
+    "remove": "Remove {name}",
+    "newResourceName": "New resource name",
+    "newResourcePlaceholder": "Name of the new resource",
+    "resourceSelect": "Resource to assign",
+    "chooseResource": "Choose a resource…",
+    "addNewResource": "Add new resource…",
+    "add": "Assign resource",
+    "editCost": "Change cost"
+  }
+}

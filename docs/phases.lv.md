@@ -168,3 +168,17 @@ Izdarīts:
   uzdevumu tabulā rediģējama resursu kolonna, Darbs un Izmaksas kolonnas, pārslodzes ikona;
   dialogi "Mainīt darba laiku" (kalendāri, mēneša skats, darba nedēļa, izņēmumi), "Projekta
   informācija" un Resursu cilne uzdevuma informācijā.
+
+Pārbaudīts: `pnpm typecheck`, `pnpm lint`, `pnpm test` (core 47, shared 6, web 38 testi);
+pārlūkā uz parauga — Resursu lapa (13 resursi, pārslodzes ikonas), resursu kolonna
+("Arnis Veinbergs[50%]; Sorin; Betons[20]" → jauns resurss, darbs 137,77 st), dialogi
+"Projekta informācija" un "Mainīt darba laiku" atveras ar parauga datiem.
+
+Nav pārbaudīts / ierobežojumi:
+- Izņēmumu un darba nedēļu rediģēšana dialogā pārbaudīta tikai ar automātiskajiem testiem,
+  ne ar roku pārlūkā; dialogi darbvirsmas lietotnē nav pārbaudīti (web būve ir tā pati).
+- Timephased dati (darba sadalījums pa dienām, kontūras) netiek rēķināti; Task Usage un
+  Resource Usage skati — 5. fāze.
+- Izlīdzināšana (leveling) nav; pārslodze tikai tiek rādīta.
+- Pārslodzes kritērijs: vienību summa dienā > max units; MS Project atzīmē arī minūšu
+  pārklāšanos, tāpēc paraugā mēs rādām 2 pārslogotus resursus, Project — 9.

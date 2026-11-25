@@ -10,6 +10,7 @@ import { AdvancedTab } from './AdvancedTab';
 import { GeneralTab } from './GeneralTab';
 import { NotesTab } from './NotesTab';
 import { PredecessorsTab } from './PredecessorsTab';
+import { ResourcesTab } from './ResourcesTab';
 
 export interface TaskInfoDialogProps {
   /** Task to show; the dialog closes itself when the task disappears from the document. */
@@ -18,7 +19,7 @@ export interface TaskInfoDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const TABS = ['general', 'predecessors', 'advanced', 'notes'] as const;
+const TABS = ['general', 'predecessors', 'resources', 'advanced', 'notes'] as const;
 
 const tabTrigger = cn(
   '-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-fg-muted outline-none transition-colors',
@@ -65,7 +66,7 @@ export const TaskInfoDialog = ({ uid, open, onOpenChange }: TaskInfoDialogProps)
               <Tabs.List className="flex gap-1 border-b px-5" aria-label={t('common:action.taskInfo')}>
                 {TABS.map((tab) => (
                   <Tabs.Trigger key={tab} value={tab} className={tabTrigger}>
-                    {t(`tab.${tab}`)}
+                    {tab === 'resources' ? t('calendars:tab.resources') : t(`tab.${tab}`)}
                   </Tabs.Trigger>
                 ))}
               </Tabs.List>
@@ -75,6 +76,9 @@ export const TaskInfoDialog = ({ uid, open, onOpenChange }: TaskInfoDialogProps)
                 </Tabs.Content>
                 <Tabs.Content value="predecessors" className="outline-none">
                   <PredecessorsTab task={task} doc={doc} />
+                </Tabs.Content>
+                <Tabs.Content value="resources" className="outline-none">
+                  <ResourcesTab task={task} doc={doc} />
                 </Tabs.Content>
                 <Tabs.Content value="advanced" className="outline-none">
                   <AdvancedTab task={task} doc={doc} />

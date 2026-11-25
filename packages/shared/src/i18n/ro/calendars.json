@@ -1,1 +1,144 @@
-{}
+{
+  "tab": {
+    "resources": "Resurse"
+  },
+  "workingTime": {
+    "title": "Schimbă timpul de lucru",
+    "description": "Alegeți un calendar, marcați în vizualizarea lunară zilele nelucrătoare sau orele speciale și modificați săptămâna de lucru și excepțiile. Orice schimbare poate fi anulată.",
+    "forCalendar": "Pentru calendarul",
+    "resourceCalendar": "{name} (resursă)",
+    "newCalendar": "Calendar nou…",
+    "deleteCalendar": "Șterge calendarul",
+    "name": "Numele calendarului",
+    "newName": "Numele calendarului nou",
+    "nameRequired": "Introduceți un nume de calendar.",
+    "kind": "Creează ca",
+    "newBase": "Calendar de bază nou (ore standard)",
+    "copyOf": "Copie a {name}",
+    "basedOn": "Bazat pe {name}",
+    "create": "Creează",
+    "baseCalendar": "Calendar de bază",
+    "noBaseCalendar": "Niciunul (acesta este un calendar de bază)",
+    "noCalendars": "Acest proiect nu are încă niciun calendar. Creați unul cu „Calendar nou…”.",
+    "legend": "Legendă",
+    "status": {
+      "working": "Lucrătoare",
+      "nonWorking": "Nelucrătoare",
+      "exception": "Excepție"
+    },
+    "grid": "Vizualizare lunară",
+    "previousMonth": "Luna anterioară",
+    "nextMonth": "Luna următoare",
+    "selectHint": "Faceți clic pe o zi pentru a vedea timpul de lucru; Shift+clic selectează un interval.",
+    "selectedRange": "{from} – {to}",
+    "dayWorking": "Timp de lucru: {hours}",
+    "dayNonWorking": "Zi nelucrătoare",
+    "dayException": "Excepție: {name}",
+    "setNonWorking": "Setează ca nelucrătoare",
+    "setWorkingHours": "Setează orele de lucru…",
+    "applyHours": "Aplică orele",
+    "tabs": {
+      "workWeeks": "Săptămâni de lucru",
+      "exceptions": "Excepții"
+    },
+    "day": "Zi",
+    "dayType": "Tipul zilei {day}",
+    "type": {
+      "working": "Lucrătoare",
+      "nonWorking": "Nelucrătoare",
+      "default": "Implicit (din calendarul de bază)"
+    },
+    "fromFor": "De la, intervalul {n} pentru {subject}",
+    "toFor": "Până la, intervalul {n} pentru {subject}",
+    "removeRange": "Elimină intervalul {n} pentru {subject}",
+    "addRange": "Adaugă interval orar",
+    "addRangeFor": "Adaugă interval orar pentru {subject}",
+    "invalidRange": "Introduceți intervale orare care nu se suprapun, de exemplu 08:00–12:00."
+  },
+  "exceptions": {
+    "name": "Nume",
+    "from": "Început",
+    "to": "Sfârșit",
+    "hours": "Ore de lucru",
+    "recurrence": "Recurență",
+    "working": "Timp de lucru (în loc de zi liberă)",
+    "add": "Adaugă excepție",
+    "edit": "Modifică excepția {name}",
+    "remove": "Elimină excepția {name}",
+    "empty": "Acest calendar nu are excepții.",
+    "unnamed": "Excepția {n}",
+    "save": "Salvează excepția",
+    "frequency": "La fiecare (număr)",
+    "weekDays": "În zilele",
+    "invalidDates": "Introduceți o dată de început și una de sfârșit; sfârșitul nu poate fi înaintea începutului.",
+    "invalidFrequency": "Introduceți un număr întreg de cel puțin 1.",
+    "pattern": {
+      "none": "Fără",
+      "daily": "Zilnic",
+      "weekly": "Săptămânal",
+      "monthly": "Lunar",
+      "yearly": "Anual"
+    },
+    "dailySummary": "La fiecare {count, plural, one {zi} few {# zile} other {# de zile}}",
+    "weeklySummary": "La fiecare {count, plural, one {săptămână} few {# săptămâni} other {# de săptămâni}}, în {days}",
+    "monthlySummary": "La fiecare {count, plural, one {lună} few {# luni} other {# de luni}}, pe {day}",
+    "yearlySummary": "La fiecare {count, plural, one {an} few {# ani} other {# de ani}}, pe {date}"
+  },
+  "projectInfo": {
+    "title": "Informații proiect",
+    "description": "Datele proiectului, calendarul, moneda și setările implicite de planificare. Schimbările se aplică la părăsirea câmpului sau la apăsarea tastei Enter.",
+    "projectTitle": "Titlu",
+    "scheduleFrom": "Planifică de la",
+    "from": {
+      "start": "Data de început a proiectului",
+      "finish": "Data de sfârșit a proiectului"
+    },
+    "currencyCode": "Cod monedă",
+    "currencySymbol": "Simbol monedă",
+    "hoursPerDay": "Ore pe zi",
+    "hoursPerWeek": "Ore pe săptămână",
+    "daysPerMonth": "Zile pe lună",
+    "defaultStartTime": "Ora de început implicită",
+    "defaultFinishTime": "Ora de sfârșit implicită",
+    "defaultTaskType": "Tipul implicit de activitate",
+    "criticalSlackLimit": "Critică dacă marja este de cel mult (zile)",
+    "newTasksEffortDriven": "Activitățile noi depind de efort",
+    "newTasksEstimated": "Activitățile noi au durate estimate",
+    "honorConstraints": "Activitățile respectă întotdeauna datele constrângerilor",
+    "clearStatusDate": "Șterge data de stare",
+    "statistics": "Statistici",
+    "stats": {
+      "tasks": "Activități",
+      "milestones": "Jaloane",
+      "resources": "Resurse",
+      "duration": "Durată",
+      "work": "Muncă",
+      "cost": "Cost"
+    },
+    "error": {
+      "invalidDate": "Introduceți o dată și o oră.",
+      "invalidNumber": "Introduceți un număr mai mare decât zero.",
+      "invalidNonNegative": "Introduceți un număr de 0 sau mai mare.",
+      "invalidTime": "Introduceți o oră, de exemplu 08:00.",
+      "invalidCurrency": "Introduceți un cod de monedă din trei litere, de exemplu EUR.",
+      "invalidSymbol": "Introduceți un simbol de monedă."
+    }
+  },
+  "resourcesTab": {
+    "summaryHint": "Resursele se alocă subactivităților, nu unei activități rezumat.",
+    "empty": "Nicio resursă nu este alocată acestei activități.",
+    "units": "Unități",
+    "unitsFor": "Unități pentru {name}",
+    "costFor": "Cost pentru {name}",
+    "invalidUnits": "Introduceți un număr de 0 sau mai mare.",
+    "invalidCost": "Introduceți o sumă.",
+    "remove": "Elimină {name}",
+    "newResourceName": "Numele resursei noi",
+    "newResourcePlaceholder": "Numele resursei noi",
+    "resourceSelect": "Resursa de alocat",
+    "chooseResource": "Alegeți o resursă…",
+    "addNewResource": "Adaugă resursă nouă…",
+    "add": "Alocă resursa",
+    "editCost": "Schimbă costul"
+  }
+}

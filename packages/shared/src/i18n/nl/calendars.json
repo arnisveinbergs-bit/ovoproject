@@ -1,1 +1,144 @@
-{}
+{
+  "tab": {
+    "resources": "Resources"
+  },
+  "workingTime": {
+    "title": "Werktijd wijzigen",
+    "description": "Kies een kalender, markeer in de maandweergave vrije dagen of bijzondere uren en bewerk de werkweek en uitzonderingen. Elke wijziging kan ongedaan worden gemaakt.",
+    "forCalendar": "Voor kalender",
+    "resourceCalendar": "{name} (resource)",
+    "newCalendar": "Nieuwe kalender…",
+    "deleteCalendar": "Kalender verwijderen",
+    "name": "Kalendernaam",
+    "newName": "Naam van de nieuwe kalender",
+    "nameRequired": "Voer een kalendernaam in.",
+    "kind": "Maken als",
+    "newBase": "Nieuwe basiskalender (standaarduren)",
+    "copyOf": "Kopie van {name}",
+    "basedOn": "Gebaseerd op {name}",
+    "create": "Maken",
+    "baseCalendar": "Basiskalender",
+    "noBaseCalendar": "Geen (dit is een basiskalender)",
+    "noCalendars": "Dit project heeft nog geen kalenders. Maak er een met “Nieuwe kalender…”.",
+    "legend": "Legenda",
+    "status": {
+      "working": "Werkdag",
+      "nonWorking": "Vrije dag",
+      "exception": "Uitzondering"
+    },
+    "grid": "Maandweergave",
+    "previousMonth": "Vorige maand",
+    "nextMonth": "Volgende maand",
+    "selectHint": "Klik op een dag om de werktijd te zien; Shift+klik selecteert een bereik.",
+    "selectedRange": "{from} – {to}",
+    "dayWorking": "Werktijd: {hours}",
+    "dayNonWorking": "Vrije dag",
+    "dayException": "Uitzondering: {name}",
+    "setNonWorking": "Instellen als vrije dag",
+    "setWorkingHours": "Werkuren instellen…",
+    "applyHours": "Uren toepassen",
+    "tabs": {
+      "workWeeks": "Werkweken",
+      "exceptions": "Uitzonderingen"
+    },
+    "day": "Dag",
+    "dayType": "Type van {day}",
+    "type": {
+      "working": "Werkdag",
+      "nonWorking": "Vrije dag",
+      "default": "Standaard (uit basiskalender)"
+    },
+    "fromFor": "Van, periode {n} van {subject}",
+    "toFor": "Tot, periode {n} van {subject}",
+    "removeRange": "Periode {n} van {subject} verwijderen",
+    "addRange": "Tijdsperiode toevoegen",
+    "addRangeFor": "Tijdsperiode toevoegen voor {subject}",
+    "invalidRange": "Voer tijdsperioden in die elkaar niet overlappen, bijvoorbeeld 08:00–12:00."
+  },
+  "exceptions": {
+    "name": "Naam",
+    "from": "Begin",
+    "to": "Einde",
+    "hours": "Werkuren",
+    "recurrence": "Herhaling",
+    "working": "Werktijd (in plaats van een vrije dag)",
+    "add": "Uitzondering toevoegen",
+    "edit": "Uitzondering {name} bewerken",
+    "remove": "Uitzondering {name} verwijderen",
+    "empty": "Deze kalender heeft geen uitzonderingen.",
+    "unnamed": "Uitzondering {n}",
+    "save": "Uitzondering opslaan",
+    "frequency": "Elke (aantal)",
+    "weekDays": "Op dagen",
+    "invalidDates": "Voer een begin- en einddatum in; het einde mag niet vóór het begin liggen.",
+    "invalidFrequency": "Voer een geheel getal van 1 of meer in.",
+    "pattern": {
+      "none": "Geen",
+      "daily": "Dagelijks",
+      "weekly": "Wekelijks",
+      "monthly": "Maandelijks",
+      "yearly": "Jaarlijks"
+    },
+    "dailySummary": "Elke {count, plural, one {dag} other {# dagen}}",
+    "weeklySummary": "Elke {count, plural, one {week} other {# weken}} op {days}",
+    "monthlySummary": "Elke {count, plural, one {maand} other {# maanden}} op dag {day}",
+    "yearlySummary": "Elke {count, plural, one {jaar} other {# jaar}} op {date}"
+  },
+  "projectInfo": {
+    "title": "Projectgegevens",
+    "description": "Projectdatums, kalender, valuta en standaardinstellingen voor planning. Wijzigingen worden toegepast wanneer u een veld verlaat of op Enter drukt.",
+    "projectTitle": "Titel",
+    "scheduleFrom": "Plannen vanaf",
+    "from": {
+      "start": "Begindatum van het project",
+      "finish": "Einddatum van het project"
+    },
+    "currencyCode": "Valutacode",
+    "currencySymbol": "Valutasymbool",
+    "hoursPerDay": "Uren per dag",
+    "hoursPerWeek": "Uren per week",
+    "daysPerMonth": "Dagen per maand",
+    "defaultStartTime": "Standaardbegintijd",
+    "defaultFinishTime": "Standaardeindtijd",
+    "defaultTaskType": "Standaardtaaktype",
+    "criticalSlackLimit": "Kritiek als de speling hoogstens is (dagen)",
+    "newTasksEffortDriven": "Nieuwe taken zijn inspanningsgestuurd",
+    "newTasksEstimated": "Nieuwe taken hebben een geschatte duur",
+    "honorConstraints": "Taken houden zich altijd aan hun beperkingsdatums",
+    "clearStatusDate": "Statusdatum wissen",
+    "statistics": "Statistieken",
+    "stats": {
+      "tasks": "Taken",
+      "milestones": "Mijlpalen",
+      "resources": "Resources",
+      "duration": "Duur",
+      "work": "Werk",
+      "cost": "Kosten"
+    },
+    "error": {
+      "invalidDate": "Voer een datum en tijd in.",
+      "invalidNumber": "Voer een getal groter dan nul in.",
+      "invalidNonNegative": "Voer een getal van 0 of meer in.",
+      "invalidTime": "Voer een tijd in, bijvoorbeeld 08:00.",
+      "invalidCurrency": "Voer een valutacode van drie letters in, bijvoorbeeld EUR.",
+      "invalidSymbol": "Voer een valutasymbool in."
+    }
+  },
+  "resourcesTab": {
+    "summaryHint": "Resources worden toegewezen aan subtaken, niet aan een samenvattingstaak.",
+    "empty": "Aan deze taak zijn geen resources toegewezen.",
+    "units": "Eenheden",
+    "unitsFor": "Eenheden van {name}",
+    "costFor": "Kosten van {name}",
+    "invalidUnits": "Voer een getal van 0 of meer in.",
+    "invalidCost": "Voer een kostenbedrag in.",
+    "remove": "{name} verwijderen",
+    "newResourceName": "Naam van de nieuwe resource",
+    "newResourcePlaceholder": "Naam van de nieuwe resource",
+    "resourceSelect": "Resource om toe te wijzen",
+    "chooseResource": "Kies een resource…",
+    "addNewResource": "Nieuwe resource toevoegen…",
+    "add": "Resource toewijzen",
+    "editCost": "Kosten wijzigen"
+  }
+}

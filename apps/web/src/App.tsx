@@ -6,6 +6,8 @@ import { session, setUi, useUi } from '@/app/store';
 import { StatusBar } from '@/components/StatusBar';
 import { PlanView } from '@/components/PlanView';
 import { useTaskInfoDialog } from '@/components/task-info';
+import { useWorkingTimeDialog } from '@/components/calendars';
+import { useProjectInfoDialog } from '@/components/project-info';
 import { Toolbar } from '@/components/Toolbar';
 import { Welcome } from '@/components/Welcome';
 import { isTauri } from '@/lib/platform';
@@ -82,6 +84,8 @@ const useFileDrop = () => {
 export const App = () => {
   const ui = useUi();
   const taskInfo = useTaskInfoDialog();
+  const workingTime = useWorkingTimeDialog();
+  const projectInfo = useProjectInfoDialog();
   useShortcuts();
   const { dragging, browserProps } = useFileDrop();
   // Desktop: files passed by the OS (file associations, `open -a`), at launch and later.
@@ -112,8 +116,10 @@ export const App = () => {
   return (
     <div className={cn('flex h-full flex-col', dragging && 'ring-2 ring-inset ring-accent')} {...browserProps}>
       <Toolbar />
-      <main className="min-h-0 flex-1">{ui.hasProject ? <PlanView onOpenTask={taskInfo.open} /> : <Welcome />}</main>
+      <main className="min-h-0 flex-1">{ui.hasProject ? <PlanView onOpenTask={taskInfo.open} onOpenWorkingTime={workingTime.open} onOpenProjectInfo={projectInfo.open} /> : <Welcome />}</main>
       {taskInfo.element}
+      {workingTime.element}
+      {projectInfo.element}
       <StatusBar />
       <Toaster richColors position="bottom-right" />
     </div>

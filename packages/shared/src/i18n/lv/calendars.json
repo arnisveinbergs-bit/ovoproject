@@ -1,1 +1,144 @@
-{}
+{
+  "tab": {
+    "resources": "Resursi"
+  },
+  "workingTime": {
+    "title": "Mainīt darba laiku",
+    "description": "Izvēlieties kalendāru, mēneša skatā atzīmējiet brīvdienas vai īpašas darba stundas un labojiet tā darba nedēļu un izņēmumus. Katru izmaiņu var atsaukt.",
+    "forCalendar": "Kalendārs",
+    "resourceCalendar": "{name} (resurss)",
+    "newCalendar": "Jauns kalendārs…",
+    "deleteCalendar": "Dzēst kalendāru",
+    "name": "Kalendāra nosaukums",
+    "newName": "Jaunā kalendāra nosaukums",
+    "nameRequired": "Ievadiet kalendāra nosaukumu.",
+    "kind": "Izveidot kā",
+    "newBase": "Jauns bāzes kalendārs (standarta stundas)",
+    "copyOf": "Kopija no {name}",
+    "basedOn": "Balstīts uz {name}",
+    "create": "Izveidot",
+    "baseCalendar": "Bāzes kalendārs",
+    "noBaseCalendar": "Nav (šis ir bāzes kalendārs)",
+    "noCalendars": "Šim projektam vēl nav kalendāru. Izveidojiet to ar “Jauns kalendārs…”.",
+    "legend": "Apzīmējumi",
+    "status": {
+      "working": "Darba diena",
+      "nonWorking": "Brīvdiena",
+      "exception": "Izņēmums"
+    },
+    "grid": "Mēneša skats",
+    "previousMonth": "Iepriekšējais mēnesis",
+    "nextMonth": "Nākamais mēnesis",
+    "selectHint": "Noklikšķiniet uz dienas, lai redzētu tās darba laiku; Shift+klikšķis atlasa periodu.",
+    "selectedRange": "{from} – {to}",
+    "dayWorking": "Darba laiks: {hours}",
+    "dayNonWorking": "Brīvdiena",
+    "dayException": "Izņēmums: {name}",
+    "setNonWorking": "Iestatīt kā brīvdienu",
+    "setWorkingHours": "Iestatīt darba stundas…",
+    "applyHours": "Lietot stundas",
+    "tabs": {
+      "workWeeks": "Darba nedēļas",
+      "exceptions": "Izņēmumi"
+    },
+    "day": "Diena",
+    "dayType": "Dienas {day} tips",
+    "type": {
+      "working": "Darba diena",
+      "nonWorking": "Brīvdiena",
+      "default": "Noklusējums (no bāzes kalendāra)"
+    },
+    "fromFor": "No, {n}. intervāls, {subject}",
+    "toFor": "Līdz, {n}. intervāls, {subject}",
+    "removeRange": "Noņemt {n}. intervālu, {subject}",
+    "addRange": "Pievienot laika intervālu",
+    "addRangeFor": "Pievienot laika intervālu: {subject}",
+    "invalidRange": "Ievadiet laika intervālus, kas nepārklājas, piemēram, 08:00–12:00."
+  },
+  "exceptions": {
+    "name": "Nosaukums",
+    "from": "Sākums",
+    "to": "Beigas",
+    "hours": "Darba stundas",
+    "recurrence": "Atkārtošanās",
+    "working": "Darba laiks (brīvdienas vietā)",
+    "add": "Pievienot izņēmumu",
+    "edit": "Labot izņēmumu {name}",
+    "remove": "Noņemt izņēmumu {name}",
+    "empty": "Šim kalendāram nav izņēmumu.",
+    "unnamed": "Izņēmums {n}",
+    "save": "Saglabāt izņēmumu",
+    "frequency": "Katru (skaits)",
+    "weekDays": "Dienās",
+    "invalidDates": "Ievadiet sākuma un beigu datumu; beigas nevar būt pirms sākuma.",
+    "invalidFrequency": "Ievadiet veselu skaitli, kas ir 1 vai lielāks.",
+    "pattern": {
+      "none": "Nav",
+      "daily": "Katru dienu",
+      "weekly": "Katru nedēļu",
+      "monthly": "Katru mēnesi",
+      "yearly": "Katru gadu"
+    },
+    "dailySummary": "Katru {count, plural, one {dienu} other {# dienu}}",
+    "weeklySummary": "Katru {count, plural, one {nedēļu} other {# nedēļu}}: {days}",
+    "monthlySummary": "Katru {count, plural, one {mēnesi} other {# mēnešu}} {day}. dienā",
+    "yearlySummary": "Katru {count, plural, one {gadu} other {# gadu}}: {date}"
+  },
+  "projectInfo": {
+    "title": "Projekta informācija",
+    "description": "Projekta datumi, kalendārs, valūta un plānošanas noklusējumi. Izmaiņas tiek lietotas, atstājot lauku vai nospiežot Enter.",
+    "projectTitle": "Nosaukums",
+    "scheduleFrom": "Plānot no",
+    "from": {
+      "start": "Projekta sākuma datuma",
+      "finish": "Projekta beigu datuma"
+    },
+    "currencyCode": "Valūtas kods",
+    "currencySymbol": "Valūtas simbols",
+    "hoursPerDay": "Stundas dienā",
+    "hoursPerWeek": "Stundas nedēļā",
+    "daysPerMonth": "Dienas mēnesī",
+    "defaultStartTime": "Noklusētais sākuma laiks",
+    "defaultFinishTime": "Noklusētais beigu laiks",
+    "defaultTaskType": "Noklusētais uzdevuma tips",
+    "criticalSlackLimit": "Kritisks, ja rezerve nepārsniedz (dienas)",
+    "newTasksEffortDriven": "Jauni uzdevumi ir atkarīgi no darba apjoma",
+    "newTasksEstimated": "Jauniem uzdevumiem ir aplēsts ilgums",
+    "honorConstraints": "Uzdevumi vienmēr ievēro ierobežojumu datumus",
+    "clearStatusDate": "Notīrīt statusa datumu",
+    "statistics": "Statistika",
+    "stats": {
+      "tasks": "Uzdevumi",
+      "milestones": "Atskaites punkti",
+      "resources": "Resursi",
+      "duration": "Ilgums",
+      "work": "Darbs",
+      "cost": "Izmaksas"
+    },
+    "error": {
+      "invalidDate": "Ievadiet datumu un laiku.",
+      "invalidNumber": "Ievadiet skaitli, kas lielāks par nulli.",
+      "invalidNonNegative": "Ievadiet skaitli 0 vai lielāku.",
+      "invalidTime": "Ievadiet laiku, piemēram, 08:00.",
+      "invalidCurrency": "Ievadiet trīs burtu valūtas kodu, piemēram, EUR.",
+      "invalidSymbol": "Ievadiet valūtas simbolu."
+    }
+  },
+  "resourcesTab": {
+    "summaryHint": "Resursus piešķir apakšuzdevumiem, ne kopsavilkuma uzdevumam.",
+    "empty": "Šim uzdevumam nav piešķirtu resursu.",
+    "units": "Vienības",
+    "unitsFor": "Vienības: {name}",
+    "costFor": "Izmaksas: {name}",
+    "invalidUnits": "Ievadiet skaitli 0 vai lielāku.",
+    "invalidCost": "Ievadiet izmaksu summu.",
+    "remove": "Noņemt {name}",
+    "newResourceName": "Jaunā resursa nosaukums",
+    "newResourcePlaceholder": "Jaunā resursa nosaukums",
+    "resourceSelect": "Piešķiramais resurss",
+    "chooseResource": "Izvēlieties resursu…",
+    "addNewResource": "Pievienot jaunu resursu…",
+    "add": "Piešķirt resursu",
+    "editCost": "Mainīt izmaksas"
+  }
+}
