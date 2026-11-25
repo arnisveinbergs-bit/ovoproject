@@ -140,6 +140,38 @@ The toolbar menu **OvoTask** exchanges tasks with an OvoTask server (`packages/o
   `OVOTASK_LIVE=http://localhost:4000 pnpm --filter @ovoproject/ovotask test`
   (defaults to the seed user; override with `OVOTASK_EMAIL`, `OVOTASK_PASSWORD`, `OVOTASK_PROJECT`).
 
+## Printing, export, clipboard and find
+
+- **Output → Print…** (⌘P / Ctrl+P): title, content (table + Gantt, table, Gantt), paper
+  size, orientation, fit to page width and the timescale range. Pages carry the visible table
+  columns on the left and an image of the Gantt chart rendered by the same canvas renderer as
+  the screen on the right. PDF: choose “Save as PDF” in the system print dialog.
+- **Output → Export to Excel… / CSV…**: the current table (visible columns, current filter,
+  sort and grouping) as `.xlsx` with typed cells (dates, percentages, currency, flags), a
+  frozen header and outline levels — optionally with a Resources sheet — or as CSV with a
+  chosen separator. The writer is `apps/web/src/lib/xlsx.ts` (SpreadsheetML over `fflate`).
+- **Copy / paste**: ⌘C copies the selected rows as tab-separated text (all visible columns, as
+  displayed); ⌘V pastes tab-separated text from the selected cell down and to the right
+  through the normal cell editors; rows past the end are appended; one undo step.
+- **Find** (⌘F / Ctrl+F): searches the visible rows' cell texts in all or one column;
+  Enter / Shift+Enter move between matches.
+
+## Bundled Java runtime and installers
+
+- `node scripts/jlink.mjs` builds a trimmed Java runtime with `jlink` from a JDK 21+
+  (`OVOPROJECT_JAVA_HOME`, `JAVA_HOME` or `java` on PATH) into
+  `apps/desktop/src-tauri/runtime` (ignored by git). `tauri build` ships it as a resource and
+  the bridge prefers it over any Java on the machine, so installed apps need no Java.
+- `.github/workflows/ci.yml` runs typecheck, lint and tests plus the Maven tests of the bridge.
+- `.github/workflows/desktop.yml` builds installers for macOS (Apple silicon and Intel: `.dmg`)
+  and Windows (`.exe` NSIS and `.msi`) on tag pushes `v*` (draft GitHub Release) or manually.
+  Code signing and notarisation are optional and switch on with secrets: `APPLE_CERTIFICATE`,
+  `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID` and either
+  `APPLE_ID` + `APPLE_PASSWORD` or `APPLE_API_ISSUER` + `APPLE_API_KEY` + `APPLE_API_PRIVATE_KEY`
+  for macOS; `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_ENDPOINT`,
+  `AZURE_CODE_SIGNING_NAME`, `AZURE_CERT_PROFILE_NAME` for Windows. Without them macOS builds
+  are ad-hoc signed and Windows builds unsigned (fine for testing).
+
 ## Conventions
 
 Code, comments, commits and docs are in English; reports to the owner are in Latvian.

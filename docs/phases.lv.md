@@ -320,3 +320,53 @@ Jauna pakotne `packages/ovotask` un rīkjoslas izvēlne **OvoTask** tīmekļa/da
 - Darbvirsmas lietotnē CSP `connect-src` paplašināts uz `https:`/`http:`; OvoTask serverim jāatļauj
   izcelsme `tauri://localhost` / `http://tauri.localhost` (OvoTask noklusējumā to dara).
 - Pilnvara glabājas pārlūka/WebView `localStorage` (tikai šajā datorā); atslēgu ķēde — 7. fāzē, ja vajadzīgs.
+
+## 7. fāze — druka/PDF, Excel/CSV, kopēt/ielīmēt, meklēšana, instalatori (2026-11-25)
+
+### Kas uzbūvēts
+- **Druka un PDF** (izvēlne **Izvade → Drukāt…**, ⌘P/Ctrl+P): drukas iestatījumi — virsraksts,
+  saturs (tabula + Gants / tikai tabula / tikai Gants), papīrs (A4, A3, Letter, Legal),
+  orientācija, ietilpināšana lapas platumā, laika skala (viss projekts vai no–līdz). Izkārtojums
+  pa lapām (`components/output/PrintView.tsx`): katrā lapā galvene ar virsrakstu, datumu un
+  “lapa N no M”, kreisajā pusē redzamās tabulas kolonnas ar atkāpēm, treknrakstu kopsavilkumiem un
+  rindu formātiem, labajā — **Ganta attēls no tā paša renderētāja, kas ekrānā** (kanva tiek
+  nofotografēta ārpus ekrāna katrai lapai, tāpēc joslu stili, marķieri, teksti, kritiskais ceļš,
+  bāzes plāns un rezerve izskatās identiski). PDF — sistēmas drukas dialogā “Saglabāt kā PDF”
+  (pārlūkā un darbvirsmas lietotnē; Tauri izmanto `plugin:webview|print`).
+- **Excel eksports** (`lib/xlsx.ts` — mazs pašrakstīts `.xlsx` rakstītājs uz `fflate`, bez lielām
+  bibliotēkām): pašreizējās tabulas redzamās kolonnas un rindas ar filtru/kārtojumu/grupējumu,
+  tipizētas šūnas (datumi, procenti, valūta ar projekta simbolu, skaitļi, jā/nē), virsraksta rinda
+  iesaldēta, kontūras līmeņi pēc hierarhijas, pēc izvēles otra lapa “Resursi”.
+- **CSV eksports** ar atdalītāja izvēli (komats, semikols, tabulācija; UTF‑8 ar BOM).
+- **Kopēt/ielīmēt ar Excel**: ⌘C/Ctrl+C kopē atlasītās rindas kā tabulāciju atdalītu tekstu tieši
+  tā, kā redzams tabulā; ⌘V/Ctrl+V ielīmē no atlasītās šūnas uz leju un pa labi caur tiem pašiem
+  šūnu redaktoriem (nosaukums, ilgums, datumi, %, priekšteči, resursi, pielāgotie lauki); rindas
+  aiz tabulas beigām tiek pievienotas; viss kā viens atsaukšanas solis (`DocumentSession.batch`).
+- **Meklēšana** (⌘F/Ctrl+F, Izvade → Meklēt…): josla virs tabulas, meklē redzamo rindu šūnu
+  tekstos (visās vai vienā kolonnā), Enter/Shift+Enter staigā pa atbilstībām, atlasa un
+  ieritina rindu.
+- **Iebūvēts Java runtime**: `scripts/jlink.mjs` ar `jlink` no JDK 21 izveido ~63 MB runtime
+  (`apps/desktop/src-tauri/runtime`, gitignore), kas tiek iepakots lietotnē kā resurss; tilts to
+  izmanto pirms jebkuras sistēmas Java. Pārbaudīts: `OvoProject.app` palaista bez
+  `JAVA_HOME`/`OVOPROJECT_JAVA_HOME` atver parauga `.mpp` ar `Resources/runtime/bin/java`.
+- **GitHub Actions**: `ci.yml` (typecheck, lint, testi, Maven testi tiltam) un `desktop.yml`
+  (macOS Apple silicon + Intel, Windows x64: Maven → jlink → web build → `tauri-action`; `.dmg`,
+  NSIS `.exe` un `.msi` kā artefakti; tagam `v*` — melnraksta GitHub Release). Parakstīšana un
+  notarizācija ieslēdzas tikai ar noslēpumiem `APPLE_*` (Developer ID + App Store Connect
+  atslēga) un `AZURE_*` (Trusted Signing) — bez tiem macOS būvējums ir ad‑hoc parakstīts.
+- Versija `1.0.0` `tauri.conf.json`.
+
+### Pārbaudīts
+- Testi: core 56, shared 6 (paritāte 6 valodām ar jauno `output` nosaukumtelpu), ovotask 10,
+  web 56 (jauni `xlsx.test.ts`); typecheck un lint tīri.
+- Pārlūkā uz parauga (507 uzdevumi): meklēšana, kopēšana (TSV ar visām kolonnām), ielīmēšana
+  (vērtības, ko nevar ielīmēt — paziņojums), drukas dialogs un izkārtojums (24 lapas A4 ainavā,
+  Ganta attēli katrai lapai), Excel/CSV dialogi.
+- Darbvirsmas lietotne (`tauri build --debug`): palaižas ar iebūvēto runtime, atver `.mpp`.
+
+### Ierobežojumi
+- PDF tiek radīts caur sistēmas drukas dialogu (nav sava PDF ģeneratora) — tāpat kā PP365.
+- Drukā netiek iekļauti Uzdevumu/Resursu noslodzes, Tīkla, Kalendāra un Laika joslas skati (tiem
+  var izmantot pārlūka/WebView standarta druku); drukas iestatījumi netiek saglabāti failā.
+- `desktop.yml` vēl nav darbināts GitHub Actions vidē (pirmais palaidiens — ar tagu `v1.0.0` vai
+  manuāli); Windows būvējums šajā Mac nav pārbaudāms.
