@@ -75,6 +75,14 @@ export const SyncDialog = ({
 
   // Cheap enough to recompute on every render; it follows the live selection in the store.
   const selection = mode === 'exportSelection' ? selectedUids() : null;
+  const selectedTask =
+    ui.selectedUid !== null ? session.doc.tasks.find((x) => x.uid === ui.selectedUid) : undefined;
+  const title =
+    mode === 'import'
+      ? t('sync.importTitle')
+      : mode === 'export'
+        ? t('sync.exportTitle')
+        : t('sync.exportSelectionTitle');
 
   useEffect(() => {
     if (!open) return;
