@@ -88,6 +88,15 @@ pnpm exec tsx scripts/validate-doc.ts out.json   # validate bridge output agains
 - Baseline menu: set or clear baselines 0–10 for the whole project or the selected tasks;
   the Tracking Gantt shows baseline bars and variance columns against the chosen baseline.
 
+## Formatting
+
+- Format menu (and the row context menu): Font and colour for rows (background, text colour,
+  bold/italic/underline/strikethrough), Format bar for the selected tasks (start/middle/end
+  shapes, pattern, colour, bar texts) and Bar styles per category. Slack bars can be shown
+  from the view bar. Custom fields can carry lookup tables and graphical indicators (Field
+  settings). All of this is saved in `.ovoproj`; Project XML keeps aliases and lookup tables
+  only.
+
 ## Files
 
 - Opening: `.mpp`, `.mpt`, `.xml` (MSPDI), `.mpx` through the bridge; `.ovoproj` directly.

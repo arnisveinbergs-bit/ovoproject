@@ -231,3 +231,30 @@ Nav pārbaudīts / ierobežojumi:
   filtru "Kritiskie".
 - Pielāgoto lauku uzmeklēšanas tabulas (lookup) un grafiskie indikatori nav; alias ir.
 - Skatu iestatījumi saglabājas tikai `.ovoproj` failā (XML tos nenes).
+
+### Labojumi pēc 5. fāzes (2026-11-25)
+
+Pēc īpašnieka piezīmēm (1, 2, 3, 5 un tabulas/joslu formatēšana kā Project Plan 365):
+- **Filtri, kārtošana un grupēšana visos skatos**: Uzdevumu noslodze (arī grupu rindas ar
+  summām), Resursu noslodze (piešķīrumi tikai filtrētajiem uzdevumiem), Tīkla diagramma,
+  Kalendārs un Laika josla seko Ganta tabulas iestatījumiem.
+- **Noslodzes režģis** sākas no projekta sākuma (kā Gants).
+- **Rezerves joslas** Gantā (slēdzis "Rezerve": tieva līnija no beigām līdz vēlākajām beigām).
+- **Pielāgotie lauki**: uzmeklēšanas tabulas (vērtība + apraksts, "tikai no tabulas" → šūnā
+  izvēlne) un grafiskie indikatori (noteikumi ar ikonu un krāsu, pirmais atbilstošais uzvar,
+  ikona vērtības vietā vai blakus). Saglabājas failā (arī Project XML nes lookup tabulas).
+- **Formatēšana** (izvēlne "Formāts" un konteksta izvēlne):
+  - "Fonts un krāsa…" — rindas fons, teksta krāsa, treknraksts/slīpraksts/pasvītrojums/
+    pārsvītrojums izvēlētajām rindām (kā PP365 "Font"); glabājas `.ovoproj` (XML nenes).
+  - "Formatēt joslu…" — izvēlētā uzdevuma josla: sākuma/vidus/beigu forma (bulta, rombs,
+    aplis, kvadrāts, trijstūris, līnija; pilna/kontūra), raksts (pilns/svītrots/nav),
+    augstums, krāsa, joslas teksts pa kreisi/pa labi/augšā/apakšā/iekšā; glabā tikai
+    atšķirības no kategorijas stila.
+  - "Joslu stili…" — tas pats katrai kategorijai (uzdevums, kritiskais, kopsavilkums,
+    atskaites punkts, manuāls, neaktīvs, izpilde, bāzes plāns, rezerve, galatermiņš, grupa).
+  Gants zīmē pēc šiem stiliem (ieskaitot marķierus un tekstus); viss saglabājas `.ovoproj`.
+
+Pārbaudīts pārlūkā: rezerves joslas, "Formatēt joslu" (sarkana josla), filtrs noslodzes skatā,
+Fonts/Joslu stili dialogi atveras; testi 54/6/56 zaļi.
+Ierobežojumi: joslu stili un rindu formāti netiek rakstīti XML/.mpp (MPXJ tos neatbalsta);
+lookup tabulas XML nes, grafiskos indikatorus — nē.
