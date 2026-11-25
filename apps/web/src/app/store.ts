@@ -1,4 +1,4 @@
-import { DocumentSession, emptyProjectDocument, TableSettingsSchema, type ProjectDocument, type TableSettings, type ViewKind, type ViewSettings } from '@ovoproject/core';
+import { DocumentSession, emptyProjectDocument, TableSettingsSchema, type BarKind, type BarStyle, type ProjectDocument, type TableSettings, type TaskBarOverride, type TaskFormat, type ViewKind, type ViewSettings } from '@ovoproject/core';
 import { useSyncExternalStore } from 'react';
 
 /** The one open document of this window and its undo history. */
@@ -37,8 +37,12 @@ export interface UiState {
   collapsedGroups: ReadonlySet<string>;
   showCritical: boolean;
   showBaseline: boolean;
+  showSlack: boolean;
   baselineIndex: number;
   timelineTasks: number[];
+  barStyles: Partial<Record<BarKind, BarStyle>>;
+  taskBars: Record<string, TaskBarOverride>;
+  taskFormats: Record<string, TaskFormat>;
   /** Focused row of the resource sheet. */
   selectedResourceUid: number | null;
 }
@@ -63,8 +67,12 @@ let ui: UiState = {
   collapsedGroups: new Set(),
   showCritical: true,
   showBaseline: false,
+  showSlack: false,
   baselineIndex: 0,
   timelineTasks: [],
+  barStyles: {},
+  taskBars: {},
+  taskFormats: {},
   selectedResourceUid: null,
 };
 const uiListeners = new Set<() => void>();
@@ -103,15 +111,18 @@ export const viewSettingsFromUi = (): ViewSettings => ({
   tableWidth: ui.tableWidth,
   showCritical: ui.showCritical,
   showBaseline: ui.showBaseline,
-  showSlack: false,
+  showSlack: ui.showSlack,
   baselineIndex: ui.baselineIndex,
   tables: ui.tables,
   timelineTasks: ui.timelineTasks,
+  barStyles: ui.barStyles as Record<string, BarStyle>,
+  taskBars: ui.taskBars,
+  taskFormats: ui.taskFormats,
 });
 
 /** Restore view state from an opened document. */
 export const applyViewSettings = (v: ViewSettings) =>
-  setUi({ view: v.current, zoomId: v.zoomId, tableWidth: v.tableWidth, showCritical: v.showCritical, showBaseline: v.showBaseline, baselineIndex: v.baselineIndex, tables: v.tables, timelineTasks: v.timelineTasks, collapsedGroups: new Set() });
+  setUi({ view: v.current, zoomId: v.zoomId, tableWidth: v.tableWidth, showCritical: v.showCritical, showBaseline: v.showBaseline, showSlack: v.showSlack, baselineIndex: v.baselineIndex, tables: v.tables, timelineTasks: v.timelineTasks, barStyles: v.barStyles as Partial<Record<BarKind, BarStyle>>, taskBars: v.taskBars, taskFormats: v.taskFormats, collapsedGroups: new Set() });
 
 /** Select one row (plain click / keyboard move). */
 export const selectOnly = (uid: number | null) => setUi({ selectedUid: uid, selectedUids: uid === null ? [] : [uid], anchorUid: uid });

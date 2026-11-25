@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import { resourceTexts } from '@/app/predecessors';
 import { selectOnly, session, setUi, tableOf, updateTable, useSession, useUi } from '@/app/store';
 import { defaultColumns } from '@/app/table-columns';
+import { barKindOf, barTextsFor, effectiveBarStyle } from '@/app/bar-texts';
+import { FormatDialogs } from './tableui/format';
 import { currentLocale } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/button';
@@ -64,6 +66,10 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
         }
         const task = row.task;
         const b = task.baselines[String(ui.baselineIndex)];
+        const override = ui.taskBars[String(task.uid)];
+        const style = effectiveBarStyle(barKindOf(task, ui.showCritical), ui.barStyles, override);
+        const texts = barTextsFor(doc, task, style, locale, resources);
+        if (view === 'trackingGantt' && !texts.right) texts.right = `${task.percentComplete}%`;
         return {
           uid: task.uid,
           index,
@@ -79,11 +85,14 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
           baselineStartMs: b?.start ? localToMs(b.start) : null,
           baselineFinishMs: b?.finish ? localToMs(b.finish) : null,
           deadlineMs: task.deadline ? localToMs(task.deadline) : null,
-          label: view === 'trackingGantt' ? `${task.percentComplete}%` : resources.get(task.uid),
+          label: resources.get(task.uid),
+          texts,
+          slackEndMs: task.lateFinish ? localToMs(task.lateFinish) : null,
+          style: override,
           outlineLevel: task.outlineLevel,
         };
       }),
-    [rows, resources, ui.baselineIndex, view],
+    [rows, resources, ui.baselineIndex, view, ui.taskBars, ui.barStyles, ui.showCritical, doc, locale],
   );
 
   const links = useMemo<GanttLink[]>(() => {
@@ -198,6 +207,7 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
     <>
       <ColumnPickerDialog open={columnPicker !== null} onOpenChange={(o) => !o && setColumnPicker(null)} onPick={insertColumnAt} />
       <FieldSettingsDialog field={fieldSettings} onOpenChange={(o) => !o && setFieldSettings(null)} />
+      <FormatDialogs />
     </>
   );
 
@@ -238,6 +248,8 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
             weekStartsOn={weekStartsOn}
             showCritical={ui.showCritical}
             showBaseline={ui.showBaseline || view === 'trackingGantt'}
+            showSlack={ui.showSlack}
+            barStyles={ui.barStyles}
             onSelect={(uid) => uid >= 0 && selectOnly(uid)}
             onOpenTask={(uid) => uid >= 0 && onOpenTask(uid)}
             onMoveTask={onMoveTask}

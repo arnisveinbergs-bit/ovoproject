@@ -8,6 +8,7 @@ import { setUi, tableOf, updateTable, useSession, useUi } from '@/app/store';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/button';
 import { BaselineDialog, DateRangeDialog, FilterDialog, GroupDialog, SortDialog, UsingResourceDialog } from './dialogs';
+import { FormatMenu } from './format';
 
 const VIEWS: ViewKind[] = ['gantt', 'trackingGantt', 'taskSheet', 'taskUsage', 'resourceSheet', 'resourceUsage', 'network', 'calendar', 'timeline'];
 const PRESETS: TaskFilter['preset'][] = ['all', 'active', 'critical', 'milestones', 'summary', 'incomplete', 'completed', 'inProgress', 'late'];
@@ -145,6 +146,12 @@ export const ViewBar = () => {
             <input type="checkbox" checked={ui.showBaseline} onChange={(e) => setUi({ showBaseline: e.target.checked })} />
             {t('tableui:view.showBaseline')}
           </label>
+          <label className="flex items-center gap-1 text-xs text-fg-muted">
+            <input type="checkbox" checked={ui.showSlack} onChange={(e) => setUi({ showSlack: e.target.checked })} />
+            {t('tableui:view.showSlack')}
+          </label>
+          <span className="mx-1 h-5 w-px bg-border" />
+          <FormatMenu />
         </>
       ) : null}
 

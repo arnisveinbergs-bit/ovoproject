@@ -366,14 +366,15 @@ export const TaskTable = ({ rows, view, scrollTop, onScrollTop, onOpenTask, onIn
             const task = row.task;
             const isSelected = selected.has(task.uid);
             const isFocused = task.uid === ui.selectedUid;
+            const fmt = ui.taskFormats[String(task.uid)];
             return (
               <div
                 key={task.uid}
                 role="row"
                 aria-selected={isSelected}
                 data-uid={task.uid}
-                className={cn('absolute left-0 top-0 flex grid-row', isSelected ? 'bg-accent-soft/60 dark:bg-accent-soft/30' : item.index % 2 ? 'bg-surface' : 'bg-bg', !task.active && 'text-fg-subtle line-through')}
-                style={{ transform: `translateY(${item.start}px)`, width: totalWidth }}
+                className={cn('absolute left-0 top-0 flex grid-row', isSelected ? 'bg-accent-soft/60 dark:bg-accent-soft/30' : item.index % 2 ? 'bg-surface' : 'bg-bg', !task.active && 'text-fg-subtle line-through', fmt?.bold && 'font-semibold', fmt?.italic && 'italic', fmt?.underline && 'underline', fmt?.strike && 'line-through')}
+                style={{ transform: `translateY(${item.start}px)`, width: totalWidth, ...(fmt?.background && !isSelected ? { backgroundColor: fmt.background } : {}), ...(fmt?.color ? { color: fmt.color } : {}) }}
               >
                 {columns.map((c) => {
                   const isEditing = editing?.uid === task.uid && editing.column === c.key;

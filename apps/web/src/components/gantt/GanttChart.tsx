@@ -6,6 +6,7 @@
  */
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DEFAULT_BAR_STYLES, type BarKind, type BarMarker, type BarStyle } from '@ovoproject/core';
 import { cn } from '@/lib/cn';
 import {
   HANDLE_R,
@@ -290,87 +291,169 @@ const GanttChart = forwardRef<GanttChartHandle, GanttChartProps>(function GanttC
     const drag = dragRef.current;
     const hover = hoverRef.current;
     const dragging = drag != null && drag.kind !== 'pending';
-    const barColor = (row: GanttRow) => (showCritical && row.critical ? pal.danger : pal.accent);
+    const styleOf = (row: GanttRow): BarStyle => {
+      const kind: BarKind = row.uid < 0 ? 'group' : !row.active ? 'inactive' : row.summary ? 'summary' : row.milestone || row.finishMs == null || row.finishMs <= row.startMs! ? 'milestone' : row.manual ? 'manual' : showCritical && row.critical ? 'critical' : 'task';
+      const base = p.barStyles?.[kind] ?? DEFAULT_BAR_STYLES[kind];
+      if (!row.style) return base;
+      const o = row.style;
+      return { ...base, ...Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) } as BarStyle;
+    };
+    const kindStyle = (kind: BarKind): BarStyle => p.barStyles?.[kind] ?? DEFAULT_BAR_STYLES[kind];
+    const hatch = (x: number, y: number, w: number, h: number, color: string) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      for (let d = -h; d < w + h; d += 5) {
+        ctx.beginPath();
+        ctx.moveTo(x + d, y + h);
+        ctx.lineTo(x + d + h, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+    const drawMarker = (m: BarMarker, cx: number, cy: number, size: number) => {
+      if (m.shape === 'none') return;
+      const half = size / 2;
+      ctx.beginPath();
+      switch (m.shape) {
+        case 'diamond':
+          ctx.moveTo(cx, cy - half);
+          ctx.lineTo(cx + half, cy);
+          ctx.lineTo(cx, cy + half);
+          ctx.lineTo(cx - half, cy);
+          ctx.closePath();
+          break;
+        case 'circle':
+          ctx.arc(cx, cy, half, 0, Math.PI * 2);
+          break;
+        case 'square':
+          ctx.rect(cx - half, cy - half, size, size);
+          break;
+        case 'triangleUp':
+        case 'arrowUp':
+          ctx.moveTo(cx, cy - half);
+          ctx.lineTo(cx + half, cy + half);
+          ctx.lineTo(cx - half, cy + half);
+          ctx.closePath();
+          break;
+        case 'triangleDown':
+        case 'arrowDown':
+          ctx.moveTo(cx - half, cy - half);
+          ctx.lineTo(cx + half, cy - half);
+          ctx.lineTo(cx, cy + half);
+          ctx.closePath();
+          break;
+        case 'line':
+          ctx.moveTo(cx, cy - half);
+          ctx.lineTo(cx, cy + half);
+          break;
+      }
+      if (m.framed || m.shape === 'line') {
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = m.shape === 'line' ? 2 : 1.5;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      } else {
+        ctx.fillStyle = m.color;
+        ctx.fill();
+      }
+    };
+    const drawText = (text: string | undefined, x: number, y: number, align: CanvasTextAlign, baseline: CanvasTextBaseline, color: string) => {
+      if (!text) return;
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.textBaseline = baseline;
+      ctx.fillText(text, x, y);
+    };
 
     for (let i = first; i <= last; i++) {
       const row = rowAt[i];
       if (!row) continue;
       const r = rectOf(row);
       if (!r) continue;
-      const color = barColor(row);
+      const st = styleOf(row);
       const isMilestone = row.milestone || row.finishMs == null || row.finishMs <= row.startMs!;
+      const bh = Math.max(2, Math.round(p.rowHeight * st.height));
+      const by = r.cy - bh / 2;
+      const bw = r.x2 - r.x;
 
       if (showBaseline && row.baselineStartMs != null && row.baselineFinishMs != null) {
+        const bs = kindStyle('baseline');
         const bx = X(row.baselineStartMs);
-        const bw = Math.max(2, X(row.baselineFinishMs) - bx);
-        ctx.fillStyle = rgba(pal.fgMuted, 0.45);
-        ctx.fillRect(bx, r.y + r.h + 1, bw, 3);
+        const bwid = Math.max(2, X(row.baselineFinishMs) - bx);
+        const hh = Math.max(2, Math.round(p.rowHeight * bs.height));
+        ctx.fillStyle = bs.fill;
+        ctx.fillRect(bx, r.y + r.h + 1, bwid, hh);
       }
 
-      if (row.summary) {
-        const th = Math.max(4, Math.round(r.h * 0.4));
-        const y = r.cy - th / 2;
-        ctx.fillStyle = rgba(pal.fg);
-        ctx.fillRect(r.x, y, r.x2 - r.x, th);
-        ctx.beginPath();
-        ctx.moveTo(r.x, y);
-        ctx.lineTo(r.x + th, y);
-        ctx.lineTo(r.x, y + th + th);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(r.x2, y);
-        ctx.lineTo(r.x2 - th, y);
-        ctx.lineTo(r.x2, y + th + th);
-        ctx.closePath();
-        ctx.fill();
-      } else if (isMilestone) {
-        const cx = (r.x + r.x2) / 2;
-        const half = r.h / 2;
-        ctx.beginPath();
-        ctx.moveTo(cx, r.cy - half);
-        ctx.lineTo(cx + half, r.cy);
-        ctx.lineTo(cx, r.cy + half);
-        ctx.lineTo(cx - half, r.cy);
-        ctx.closePath();
-        ctx.fillStyle = row.active ? rgba(showCritical && row.critical ? pal.danger : pal.fg) : rgba(pal.fgMuted, 0.35);
-        ctx.fill();
-        if (!row.active) {
-          ctx.strokeStyle = rgba(pal.fgMuted);
-          ctx.stroke();
-        }
-      } else {
-        const bw = r.x2 - r.x;
-        roundRectPath(ctx, r.x, r.y, bw, r.h, 3);
-        if (!row.active) {
-          ctx.fillStyle = rgba(color, 0.12);
-          ctx.fill();
-          ctx.strokeStyle = rgba(pal.fgMuted, 0.9);
-          ctx.setLineDash([3, 2]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        } else if (row.manual) {
-          ctx.fillStyle = rgba(color, 0.5);
-          ctx.fill();
-          ctx.strokeStyle = rgba(showCritical && row.critical ? pal.danger : pal.accentHover);
-          ctx.lineWidth = 1.5;
+      if (p.showSlack && row.slackEndMs != null && row.finishMs != null && row.slackEndMs > row.finishMs && !row.summary) {
+        const ss = kindStyle('slack');
+        const sx = X(row.finishMs);
+        const sw = X(row.slackEndMs) - sx;
+        const sh = Math.max(1, Math.round(p.rowHeight * ss.height));
+        ctx.fillStyle = ss.fill;
+        ctx.fillRect(sx, r.cy + bh / 2 - sh, sw, sh);
+      }
+
+      // Middle shape.
+      if (!isMilestone && st.shape !== 'none') {
+        if (st.shape === 'line') {
+          ctx.strokeStyle = st.border;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(r.x, r.cy);
+          ctx.lineTo(r.x2, r.cy);
           ctx.stroke();
           ctx.lineWidth = 1;
         } else {
-          ctx.fillStyle = rgba(color);
-          ctx.fill();
+          const hh = st.shape === 'thin' ? Math.max(2, Math.round(bh * 0.45)) : bh;
+          const yy = r.cy - hh / 2;
+          if (row.summary || row.uid < 0) {
+            ctx.fillStyle = st.pattern === 'none' ? 'transparent' : st.fill;
+            if (st.pattern !== 'none') ctx.fillRect(r.x, yy, bw, hh);
+            if (st.pattern === 'hatched') hatch(r.x, yy, bw, hh, st.border);
+          } else {
+            roundRectPath(ctx, r.x, yy, bw, hh, 3);
+            if (st.pattern === 'solid') {
+              ctx.fillStyle = st.fill;
+              ctx.fill();
+            } else if (st.pattern === 'hatched') {
+              ctx.fillStyle = 'rgba(255,255,255,0.5)';
+              ctx.fill();
+              hatch(r.x, yy, bw, hh, st.border);
+            }
+            ctx.strokeStyle = st.border;
+            if (!row.active) ctx.setLineDash([3, 2]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          if (!row.summary && row.uid >= 0 && row.percentComplete > 0 && st.shape === 'bar') {
+            const ps = kindStyle('progress');
+            const ph = Math.max(2, Math.round(p.rowHeight * ps.height));
+            const pw = (bw * Math.min(100, row.percentComplete)) / 100;
+            ctx.fillStyle = ps.fill;
+            ctx.fillRect(r.x, r.cy - ph / 2, pw, ph);
+          }
         }
-        if (row.percentComplete > 0) {
-          const ph = Math.max(2, Math.round(r.h * 0.3));
-          const pw = (bw * Math.min(100, row.percentComplete)) / 100;
-          ctx.fillStyle = rgba(pal.fg, 0.55);
-          ctx.fillRect(r.x, r.cy - ph / 2, pw, ph);
-        }
+      }
+      // Start / end markers (milestone diamond lives in the start marker of its style).
+      const msize = Math.max(6, bh);
+      if (isMilestone) {
+        const cx = (r.x + r.x2) / 2;
+        const m = st.start.shape === 'none' ? { shape: 'diamond' as const, framed: !row.active, color: st.fill } : { ...st.start, color: row.style?.start ? st.start.color : st.fill === DEFAULT_BAR_STYLES.milestone.fill ? st.start.color : st.fill };
+        drawMarker(m, cx, r.cy, r.h);
+      } else {
+        drawMarker(st.start, r.x, row.summary ? by : r.cy, msize);
+        drawMarker(st.end, r.x2, row.summary ? by : r.cy, msize);
       }
 
       if (row.deadlineMs != null) {
+        const ds = kindStyle('deadline');
         const dx = X(row.deadlineMs);
-        ctx.fillStyle = rgba(pal.success);
+        ctx.fillStyle = ds.fill;
         ctx.beginPath();
         ctx.moveTo(dx - 4, r.rowTop + 2);
         ctx.lineTo(dx + 4, r.rowTop + 2);
@@ -379,14 +462,22 @@ const GanttChart = forwardRef<GanttChartHandle, GanttChartProps>(function GanttC
         ctx.fill();
       }
 
-      if (showLabels && row.label) {
-        const lx = r.x2 + HANDLE_R * 2 + 10;
-        if (lx < sl + w) {
-          ctx.fillStyle = rgba(pal.fgMuted);
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(row.label, lx, r.cy);
-        }
+      // Texts around the bar.
+      const texts = row.texts ?? {};
+      const rightText = texts.right ?? (showLabels && st.textRight !== 'none' ? row.label : undefined);
+      const textColor = rgba(pal.fgMuted);
+      const lx = r.x2 + HANDLE_R * 2 + 10;
+      if (lx < sl + w) drawText(rightText, lx, r.cy, 'left', 'middle', textColor);
+      drawText(texts.left, r.x - 6, r.cy, 'right', 'middle', textColor);
+      drawText(texts.top, (r.x + r.x2) / 2, r.rowTop + 1, 'center', 'top', textColor);
+      drawText(texts.bottom, (r.x + r.x2) / 2, r.rowTop + p.rowHeight - 1, 'center', 'bottom', textColor);
+      if (texts.inside && bw > 24) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(r.x + 2, by, bw - 4, bh);
+        ctx.clip();
+        drawText(texts.inside, r.x + 4, r.cy, 'left', 'middle', '#ffffff');
+        ctx.restore();
       }
 
       // Hover affordances: link handle and progress handle.

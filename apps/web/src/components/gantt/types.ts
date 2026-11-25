@@ -25,6 +25,12 @@ export interface GanttRow {
   deadlineMs?: number | null;
   /** Text drawn right of the bar (MS Project default: resource names). */
   label?: string;
+  /** Resolved bar texts per position (override the style's text fields when given). */
+  texts?: { left?: string; right?: string; inside?: string; top?: string; bottom?: string };
+  /** End of the total-slack bar (late finish); drawn when `showSlack`. */
+  slackEndMs?: number | null;
+  /** Per-task bar formatting (MS Project "Format Bar"). */
+  style?: import('@ovoproject/core').TaskBarOverride;
   outlineLevel: number;
 }
 
@@ -96,6 +102,9 @@ export interface GanttChartProps extends GanttGestureHandlers {
   showCritical?: boolean;
   showLinks?: boolean;
   showLabels?: boolean;
+  showSlack?: boolean;
+  /** Bar styles by kind (task, critical, summary, milestone, manual, inactive, progress, baseline, slack, deadline, group). */
+  barStyles?: Partial<Record<import('@ovoproject/core').BarKind, import('@ovoproject/core').BarStyle>>;
 }
 
 /** Imperative handle exposed by `GanttChart` through `ref`. */
