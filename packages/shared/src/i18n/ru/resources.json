@@ -61,7 +61,7 @@
   },
   "msg": {
     "invalidResources": "Не применено: {tokens}",
-    "createdResources": "Добавлены новые {count, plural, one {ресурс} few {ресурса} other {ресурсов}}: {names}",
+    "createdResources": "{count, plural, one {Добавлен новый ресурс} few {Добавлены новые ресурсы} other {Добавлены новые ресурсы}}: {names}",
     "calendarInUse": "Календарь используется, его нельзя удалить."
   },
   "empty": "Ресурсов пока нет. Введите имя в столбце «Названия ресурсов» или добавьте здесь.",

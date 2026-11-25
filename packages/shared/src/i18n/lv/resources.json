@@ -61,7 +61,7 @@
   },
   "msg": {
     "invalidResources": "Netika piemērots: {tokens}",
-    "createdResources": "Pievienoti jauni {count, plural, one {resurss} other {resursi}}: {names}",
+    "createdResources": "{count, plural, one {Pievienots jauns resurss} other {Pievienoti jauni resursi}}: {names}",
     "calendarInUse": "Kalendārs tiek lietots, un to nevar dzēst."
   },
   "empty": "Resursu vēl nav. Ieraksti nosaukumu kolonnā Resursu nosaukumi vai ievieto šeit.",

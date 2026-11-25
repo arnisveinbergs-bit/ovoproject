@@ -61,7 +61,7 @@
   },
   "msg": {
     "invalidResources": "Not applied: {tokens}",
-    "createdResources": "New {count, plural, one {resource} other {resources}} added: {names}",
+    "createdResources": "{count, plural, one {New resource added} other {New resources added}}: {names}",
     "calendarInUse": "The calendar is in use and cannot be deleted."
   },
   "empty": "No resources yet. Type a name in the Resource names column or insert one here.",
