@@ -1,0 +1,49 @@
+{
+  "menu": { "title": "Uitvoer", "print": "Afdrukken…", "exportExcel": "Exporteren naar Excel…", "exportCsv": "Exporteren naar CSV…", "find": "Zoeken…" },
+  "print": {
+    "title": "Afdrukken",
+    "hint": "De huidige weergave wordt over pagina's verdeeld. PDF: kies “Bewaar als PDF” in het afdrukvenster van het systeem.",
+    "content": "Inhoud",
+    "contentTableGantt": "Tabel en Gantt-diagram",
+    "contentTable": "Alleen tabel",
+    "contentGantt": "Alleen Gantt-diagram",
+    "paper": "Papier",
+    "orientation": "Oriëntatie",
+    "portrait": "Staand",
+    "landscape": "Liggend",
+    "fitWidth": "Aanpassen aan paginabreedte",
+    "dates": "Tijdschaal",
+    "datesAll": "Hele project",
+    "datesRange": "Van / tot",
+    "header": "Titel",
+    "headerHint": "Bovenaan elke pagina afgedrukt",
+    "pageOf": "Pagina {page} van {pages}",
+    "rowsPerPage": "{rows} rijen per pagina",
+    "preparing": "{done}/{total} pagina's voorbereiden…",
+    "printButton": "Afdrukken",
+    "legend": { "task": "Taak", "critical": "Kritiek", "summary": "Samenvatting", "milestone": "Mijlpaal", "baseline": "Basislijn", "progress": "Voortgang" }
+  },
+  "export": {
+    "excelTitle": "Exporteren naar Excel",
+    "csvTitle": "Exporteren naar CSV",
+    "hint": "De zichtbare kolommen en rijen van de huidige tabel, met het huidige filter, de sortering en de groepering.",
+    "scopeTable": "Huidige tabel ({rows} rijen)",
+    "scopeAll": "Alle taken, alle kolommen van het takenblad",
+    "includeResources": "Blad “Resources” toevoegen",
+    "separator": "Scheidingsteken",
+    "separatorComma": "Komma (,)",
+    "separatorSemicolon": "Puntkomma (;)",
+    "separatorTab": "Tab",
+    "exportButton": "Exporteren",
+    "done": "{rows, plural, one {# rij geschreven} other {# rijen geschreven}} naar {name}.",
+    "sheetTasks": "Taken",
+    "sheetResources": "Resources"
+  },
+  "clipboard": {
+    "copied": "{count, plural, one {# rij gekopieerd} other {# rijen gekopieerd}}.",
+    "pasted": "{cells, plural, one {# cel geplakt} other {# cellen geplakt}} in {rows, plural, one {# rij} other {# rijen}}.",
+    "pasteErrors": "{count, plural, one {# waarde kon niet worden geplakt} other {# waarden konden niet worden geplakt}}.",
+    "undo": "Plakken"
+  },
+  "find": { "placeholder": "Zoeken in tabel…", "count": "{current} van {total}", "none": "Geen overeenkomsten", "next": "Volgende", "previous": "Vorige", "close": "Sluiten", "column": "Kolom", "allColumns": "Alle kolommen" }
+}

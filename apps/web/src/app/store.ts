@@ -33,6 +33,10 @@ export interface UiState {
   saveAsOpen: boolean;
   /** Open OvoTask dialog, if any. */
   ovotaskDialog: OvoTaskDialog | null;
+  /** Output dialogs: print and export. */
+  outputDialog: 'print' | 'excel' | 'csv' | null;
+  /** Find bar above the table. */
+  findOpen: boolean;
   /** Main view. */
   view: ViewKind;
   /** Table settings (columns, filter, sort, group) per view key. */
@@ -67,6 +71,8 @@ let ui: UiState = {
   scrollToSelected: 0,
   saveAsOpen: false,
   ovotaskDialog: null,
+  outputDialog: null,
+  findOpen: false,
   view: 'gantt',
   tables: {},
   collapsedGroups: new Set(),

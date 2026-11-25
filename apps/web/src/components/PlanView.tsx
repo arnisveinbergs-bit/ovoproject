@@ -18,6 +18,11 @@ import { ViewBar } from './tableui/ViewBar';
 import { ROW_HEIGHT, TaskTable } from './TaskTable';
 import { TaskToolbar } from './TaskToolbar';
 import { OtherViews } from './views/OtherViews';
+import { ExportDialog } from './output/ExportDialog';
+import { FindBar } from './output/FindBar';
+import { PrintDialog } from './output/PrintDialog';
+import { PrintView } from './output/PrintView';
+import { defaultPrintSettings, type PrintSettings } from './output/print';
 
 const HEADER_HEIGHT = ROW_HEIGHT + 1;
 
@@ -44,6 +49,7 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
   const [linkMenu, setLinkMenu] = useState<{ link: GanttLink; x: number; y: number } | null>(null);
   const [columnPicker, setColumnPicker] = useState<number | null>(null);
   const [fieldSettings, setFieldSettings] = useState<string | null>(null);
+  const [printing, setPrinting] = useState<{ settings: PrintSettings; onProgress: (done: number, total: number) => void; resolve: () => void } | null>(null);
 
   const view = ui.view;
   const tableView = view === 'trackingGantt' ? 'trackingGantt' : view === 'taskSheet' ? 'taskSheet' : 'gantt';
@@ -204,11 +210,55 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
     updateTable(tableView, { columns: next });
   };
 
+  const columnConfigs = table.columns.length ? table.columns : defaultColumns(tableView);
+  const columnFields = columnConfigs.map((c) => c.field);
+  const closeOutput = (o: boolean) => {
+    if (!o) setUi({ outputDialog: null });
+  };
+  const printInitial = useMemo(() => {
+    const from = doc.project.startDate ?? doc.tasks.find((x) => x.start)?.start ?? msToLocal(Date.now());
+    const to = doc.project.finishDate ?? doc.tasks.reduce<string | null>((m, x) => (x.finish && (!m || x.finish > m) ? x.finish : m), null) ?? from;
+    return defaultPrintSettings(ui.fileName?.replace(/\.[^.]+$/, '') ?? doc.project.title ?? doc.project.name ?? '', from.slice(0, 10), to.slice(0, 10));
+  }, [doc.project.startDate, doc.project.finishDate, doc.project.title, doc.project.name, doc.tasks, ui.fileName]);
   const dialogs = (
     <>
       <ColumnPickerDialog open={columnPicker !== null} onOpenChange={(o) => !o && setColumnPicker(null)} onPick={insertColumnAt} />
       <FieldSettingsDialog field={fieldSettings} onOpenChange={(o) => !o && setFieldSettings(null)} />
       <FormatDialogs />
+      <PrintDialog
+        open={ui.outputDialog === 'print'}
+        onOpenChange={closeOutput}
+        initial={printInitial}
+        rowCount={rows.length}
+        prepare={(settings, onProgress) => new Promise<void>((resolve) => setPrinting({ settings, onProgress, resolve }))}
+        cleanup={() => setPrinting(null)}
+      />
+      {ui.outputDialog === 'excel' || ui.outputDialog === 'csv' ? <ExportDialog kind={ui.outputDialog} open onOpenChange={closeOutput} rows={rows as DisplayRow[]} columns={columnFields} /> : null}
+      {printing ? (
+        <PrintView
+          settings={printing.settings}
+          doc={doc}
+          locale={locale}
+          rows={rows as DisplayRow[]}
+          ganttRows={ganttRows}
+          links={links}
+          columns={columnConfigs.map((c) => ({ field: c.field, width: c.width }))}
+          baselineIndex={ui.baselineIndex}
+          zoomId={ui.zoomId}
+          calendar={calendarInfo}
+          barStyles={ui.barStyles}
+          taskFormats={ui.taskFormats}
+          showCritical={ui.showCritical}
+          showBaseline={ui.showBaseline || view === 'trackingGantt'}
+          showSlack={ui.showSlack}
+          todayMs={todayMs}
+          projectStartMs={projectStartMs}
+          projectFinishMs={projectFinishMs}
+          weekStartsOn={weekStartsOn}
+          onProgress={printing.onProgress}
+          onReady={printing.resolve}
+        />
+      ) : null}
     </>
   );
 
@@ -283,6 +333,7 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
     <div className="flex h-full min-h-0 flex-col">
       <TaskToolbar onOpenTask={onOpenTask} onZoom={changeZoom} onOpenWorkingTime={onOpenWorkingTime} onOpenProjectInfo={onOpenProjectInfo} />
       <ViewBar />
+      <FindBar rows={rows as DisplayRow[]} columns={columnFields} />
       <div className="min-h-0 flex-1">{body}</div>
       {dialogs}
     </div>

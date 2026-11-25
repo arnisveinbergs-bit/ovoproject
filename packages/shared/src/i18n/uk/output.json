@@ -1,0 +1,49 @@
+{
+  "menu": { "title": "Виведення", "print": "Друк…", "exportExcel": "Експорт в Excel…", "exportCsv": "Експорт у CSV…", "find": "Знайти…" },
+  "print": {
+    "title": "Друк",
+    "hint": "Поточне подання розбивається на сторінки. PDF: у системному діалозі друку виберіть «Зберегти як PDF».",
+    "content": "Вміст",
+    "contentTableGantt": "Таблиця та діаграма Ганта",
+    "contentTable": "Лише таблиця",
+    "contentGantt": "Лише діаграма Ганта",
+    "paper": "Папір",
+    "orientation": "Орієнтація",
+    "portrait": "Книжкова",
+    "landscape": "Альбомна",
+    "fitWidth": "Вписати в ширину сторінки",
+    "dates": "Шкала часу",
+    "datesAll": "Увесь проєкт",
+    "datesRange": "З / до",
+    "header": "Заголовок",
+    "headerHint": "Друкується вгорі кожної сторінки",
+    "pageOf": "Сторінка {page} з {pages}",
+    "rowsPerPage": "{rows} рядків на сторінці",
+    "preparing": "Підготовка {done}/{total} сторінок…",
+    "printButton": "Друк",
+    "legend": { "task": "Завдання", "critical": "Критичне", "summary": "Сумарне", "milestone": "Віха", "baseline": "Базовий план", "progress": "Виконання" }
+  },
+  "export": {
+    "excelTitle": "Експорт в Excel",
+    "csvTitle": "Експорт у CSV",
+    "hint": "Видимі стовпці та рядки поточної таблиці з поточним фільтром, сортуванням і групуванням.",
+    "scopeTable": "Поточна таблиця ({rows} рядків)",
+    "scopeAll": "Усі завдання, усі стовпці аркуша завдань",
+    "includeResources": "Додати аркуш «Ресурси»",
+    "separator": "Роздільник",
+    "separatorComma": "Кома (,)",
+    "separatorSemicolon": "Крапка з комою (;)",
+    "separatorTab": "Табуляція",
+    "exportButton": "Експортувати",
+    "done": "{rows, plural, one {# рядок записано} few {# рядки записано} other {# рядків записано}} у {name}.",
+    "sheetTasks": "Завдання",
+    "sheetResources": "Ресурси"
+  },
+  "clipboard": {
+    "copied": "{count, plural, one {# рядок скопійовано} few {# рядки скопійовано} other {# рядків скопійовано}}.",
+    "pasted": "{cells, plural, one {# клітинку вставлено} few {# клітинки вставлено} other {# клітинок вставлено}} у {rows, plural, one {# рядок} few {# рядки} other {# рядків}}.",
+    "pasteErrors": "{count, plural, one {# значення не вдалося вставити} few {# значення не вдалося вставити} other {# значень не вдалося вставити}}.",
+    "undo": "Вставлення"
+  },
+  "find": { "placeholder": "Знайти в таблиці…", "count": "{current} з {total}", "none": "Збігів немає", "next": "Далі", "previous": "Назад", "close": "Закрити", "column": "Стовпець", "allColumns": "Усі стовпці" }
+}

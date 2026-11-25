@@ -136,3 +136,86 @@ body {
 .grid-cell {
   @apply border-r border-b border-border px-2 truncate;
 }
+
+/* ---- printing (components/output/PrintView.tsx) --------------------------------------- */
+#print-root {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body.printing > #root {
+    display: none !important;
+  }
+  body.printing #print-root {
+    display: block;
+  }
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+}
+#print-root .print-page {
+  overflow: hidden;
+  page-break-after: always;
+  break-after: page;
+  color: #111;
+  font-size: 12px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+#print-root .print-page:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+#print-root .print-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  height: 40px;
+  border-bottom: 1px solid #999;
+  margin-bottom: 6px;
+}
+#print-root .print-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+#print-root .print-meta {
+  font-size: 11px;
+  color: #555;
+}
+#print-root .print-body {
+  display: flex;
+  align-items: flex-start;
+}
+#print-root .print-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  flex: none;
+}
+#print-root .print-table th,
+#print-root .print-table td {
+  border: 1px solid #c8c8c8;
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 27px;
+}
+#print-root .print-table th {
+  background: #f1f1f1;
+  font-weight: 600;
+  text-align: left;
+}
+#print-root .print-summary td {
+  font-weight: 600;
+}
+#print-root .print-group td {
+  background: #e8f1ef;
+  font-weight: 600;
+}
+#print-root .print-gantt {
+  flex: none;
+}

@@ -1,0 +1,64 @@
+{
+  "menu": {
+    "title": "Output",
+    "print": "Print…",
+    "exportExcel": "Export to Excel…",
+    "exportCsv": "Export to CSV…",
+    "find": "Find…"
+  },
+  "print": {
+    "title": "Print",
+    "hint": "The current view is laid out on pages. PDF: choose “Save as PDF” in the system print dialog.",
+    "content": "Content",
+    "contentTableGantt": "Table and Gantt chart",
+    "contentTable": "Table only",
+    "contentGantt": "Gantt chart only",
+    "paper": "Paper",
+    "orientation": "Orientation",
+    "portrait": "Portrait",
+    "landscape": "Landscape",
+    "fitWidth": "Fit to page width",
+    "dates": "Timescale",
+    "datesAll": "Whole project",
+    "datesRange": "From / to",
+    "header": "Title",
+    "headerHint": "Printed at the top of every page",
+    "pageOf": "Page {page} of {pages}",
+    "rowsPerPage": "{rows} rows per page",
+    "preparing": "Preparing {done}/{total} pages…",
+    "printButton": "Print",
+    "legend": { "task": "Task", "critical": "Critical", "summary": "Summary", "milestone": "Milestone", "baseline": "Baseline", "progress": "Progress" }
+  },
+  "export": {
+    "excelTitle": "Export to Excel",
+    "csvTitle": "Export to CSV",
+    "hint": "The visible columns and rows of the current table, in the current filter, sort and grouping.",
+    "scopeTable": "Current table ({rows} rows)",
+    "scopeAll": "All tasks, all columns of the Task Sheet",
+    "includeResources": "Add a Resources sheet",
+    "separator": "Separator",
+    "separatorComma": "Comma (,)",
+    "separatorSemicolon": "Semicolon (;)",
+    "separatorTab": "Tab",
+    "exportButton": "Export",
+    "done": "{rows, plural, one {# row} other {# rows}} written to {name}.",
+    "sheetTasks": "Tasks",
+    "sheetResources": "Resources"
+  },
+  "clipboard": {
+    "copied": "{count, plural, one {# row} other {# rows}} copied.",
+    "pasted": "{cells, plural, one {# cell} other {# cells}} pasted into {rows, plural, one {# row} other {# rows}}.",
+    "pasteErrors": "{count, plural, one {# value} other {# values}} could not be pasted.",
+    "undo": "Paste"
+  },
+  "find": {
+    "placeholder": "Find in table…",
+    "count": "{current} of {total}",
+    "none": "No matches",
+    "next": "Next",
+    "previous": "Previous",
+    "close": "Close",
+    "column": "Column",
+    "allColumns": "All columns"
+  }
+}

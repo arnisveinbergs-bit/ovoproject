@@ -38,6 +38,14 @@ const useShortcuts = () => {
       } else if (key === 'y') {
         e.preventDefault();
         session.redo();
+      } else if (key === 'f' && !e.shiftKey) {
+        if (!ui.hasProject) return;
+        e.preventDefault();
+        setUi({ findOpen: true });
+      } else if (key === 'p') {
+        if (!ui.hasProject) return;
+        e.preventDefault();
+        setUi({ outputDialog: 'print' });
       }
     };
     window.addEventListener('keydown', handler);

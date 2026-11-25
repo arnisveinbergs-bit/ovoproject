@@ -1,0 +1,49 @@
+{
+  "menu": { "title": "Izvade", "print": "Drukāt…", "exportExcel": "Eksportēt uz Excel…", "exportCsv": "Eksportēt uz CSV…", "find": "Meklēt…" },
+  "print": {
+    "title": "Drukāt",
+    "hint": "Pašreizējais skats tiek izkārtots lapās. PDF: sistēmas drukas dialogā izvēlieties “Saglabāt kā PDF”.",
+    "content": "Saturs",
+    "contentTableGantt": "Tabula un Ganta diagramma",
+    "contentTable": "Tikai tabula",
+    "contentGantt": "Tikai Ganta diagramma",
+    "paper": "Papīrs",
+    "orientation": "Orientācija",
+    "portrait": "Portrets",
+    "landscape": "Ainava",
+    "fitWidth": "Ietilpināt lapas platumā",
+    "dates": "Laika skala",
+    "datesAll": "Viss projekts",
+    "datesRange": "No / līdz",
+    "header": "Virsraksts",
+    "headerHint": "Drukā katras lapas augšā",
+    "pageOf": "{page}. lapa no {pages}",
+    "rowsPerPage": "{rows} rindas lapā",
+    "preparing": "Sagatavo {done}/{total} lapas…",
+    "printButton": "Drukāt",
+    "legend": { "task": "Uzdevums", "critical": "Kritiskais", "summary": "Kopsavilkums", "milestone": "Atskaites punkts", "baseline": "Bāzes plāns", "progress": "Izpilde" }
+  },
+  "export": {
+    "excelTitle": "Eksportēt uz Excel",
+    "csvTitle": "Eksportēt uz CSV",
+    "hint": "Pašreizējās tabulas redzamās kolonnas un rindas ar esošo filtru, kārtojumu un grupējumu.",
+    "scopeTable": "Pašreizējā tabula ({rows} rindas)",
+    "scopeAll": "Visi uzdevumi, visas Uzdevumu lapas kolonnas",
+    "includeResources": "Pievienot lapu “Resursi”",
+    "separator": "Atdalītājs",
+    "separatorComma": "Komats (,)",
+    "separatorSemicolon": "Semikols (;)",
+    "separatorTab": "Tabulācija",
+    "exportButton": "Eksportēt",
+    "done": "{rows, plural, one {# rinda ierakstīta} other {# rindas ierakstītas}} failā {name}.",
+    "sheetTasks": "Uzdevumi",
+    "sheetResources": "Resursi"
+  },
+  "clipboard": {
+    "copied": "{count, plural, one {# rinda nokopēta} other {# rindas nokopētas}}.",
+    "pasted": "{cells, plural, one {# šūna ielīmēta} other {# šūnas ielīmētas}} {rows, plural, one {# rindā} other {# rindās}}.",
+    "pasteErrors": "{count, plural, one {# vērtību neizdevās ielīmēt} other {# vērtības neizdevās ielīmēt}}.",
+    "undo": "Ielīmēšana"
+  },
+  "find": { "placeholder": "Meklēt tabulā…", "count": "{current} no {total}", "none": "Nav atbilstību", "next": "Nākamais", "previous": "Iepriekšējais", "close": "Aizvērt", "column": "Kolonna", "allColumns": "Visas kolonnas" }
+}

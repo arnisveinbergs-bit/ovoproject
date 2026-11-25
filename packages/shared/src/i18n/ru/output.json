@@ -1,0 +1,49 @@
+{
+  "menu": { "title": "Вывод", "print": "Печать…", "exportExcel": "Экспорт в Excel…", "exportCsv": "Экспорт в CSV…", "find": "Найти…" },
+  "print": {
+    "title": "Печать",
+    "hint": "Текущее представление разбивается на страницы. PDF: в системном диалоге печати выберите «Сохранить как PDF».",
+    "content": "Содержимое",
+    "contentTableGantt": "Таблица и диаграмма Ганта",
+    "contentTable": "Только таблица",
+    "contentGantt": "Только диаграмма Ганта",
+    "paper": "Бумага",
+    "orientation": "Ориентация",
+    "portrait": "Книжная",
+    "landscape": "Альбомная",
+    "fitWidth": "Вписать в ширину страницы",
+    "dates": "Шкала времени",
+    "datesAll": "Весь проект",
+    "datesRange": "С / по",
+    "header": "Заголовок",
+    "headerHint": "Печатается вверху каждой страницы",
+    "pageOf": "Страница {page} из {pages}",
+    "rowsPerPage": "{rows} строк на странице",
+    "preparing": "Подготовка {done}/{total} страниц…",
+    "printButton": "Печать",
+    "legend": { "task": "Задача", "critical": "Критическая", "summary": "Суммарная", "milestone": "Веха", "baseline": "Базовый план", "progress": "Выполнение" }
+  },
+  "export": {
+    "excelTitle": "Экспорт в Excel",
+    "csvTitle": "Экспорт в CSV",
+    "hint": "Видимые столбцы и строки текущей таблицы с текущим фильтром, сортировкой и группировкой.",
+    "scopeTable": "Текущая таблица ({rows} строк)",
+    "scopeAll": "Все задачи, все столбцы листа задач",
+    "includeResources": "Добавить лист «Ресурсы»",
+    "separator": "Разделитель",
+    "separatorComma": "Запятая (,)",
+    "separatorSemicolon": "Точка с запятой (;)",
+    "separatorTab": "Табуляция",
+    "exportButton": "Экспорт",
+    "done": "{rows, plural, one {# строка записана} few {# строки записаны} other {# строк записано}} в {name}.",
+    "sheetTasks": "Задачи",
+    "sheetResources": "Ресурсы"
+  },
+  "clipboard": {
+    "copied": "{count, plural, one {# строка скопирована} few {# строки скопированы} other {# строк скопировано}}.",
+    "pasted": "{cells, plural, one {# ячейка вставлена} few {# ячейки вставлены} other {# ячеек вставлено}} в {rows, plural, one {# строку} few {# строки} other {# строк}}.",
+    "pasteErrors": "{count, plural, one {# значение не удалось вставить} few {# значения не удалось вставить} other {# значений не удалось вставить}}.",
+    "undo": "Вставка"
+  },
+  "find": { "placeholder": "Найти в таблице…", "count": "{current} из {total}", "none": "Совпадений нет", "next": "Далее", "previous": "Назад", "close": "Закрыть", "column": "Столбец", "allColumns": "Все столбцы" }
+}

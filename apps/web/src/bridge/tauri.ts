@@ -75,4 +75,8 @@ export const desktop = {
   readTextFile: (path: string) => invoke<string>('read_text_file', { path }),
   /** Writes `contents`; an existing file is first copied to `<path>.bak`. Returns the backup path. */
   writeTextFile: (path: string, contents: string) => invoke<string | null>('write_text_file_with_backup', { path, contents }),
+  /** Binary variant of `writeTextFile` (xlsx and other generated files). */
+  writeBinaryFile: (path: string, bytes: Uint8Array) => invoke<string | null>('write_binary_file_with_backup', { path, bytes: Array.from(bytes) }),
+  /** System print dialog of the WebView (PDF via "Save as PDF"). */
+  print: () => invoke<void>('plugin:webview|print'),
 };

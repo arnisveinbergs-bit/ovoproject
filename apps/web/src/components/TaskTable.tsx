@@ -1,10 +1,12 @@
-import { setTaskExpanded, type ColumnConfig, type DisplayRow, type ProjectDocument, type Task } from '@ovoproject/core';
+import { appendTaskAfter, insertTask, setTaskExpanded, type ColumnConfig, type DisplayRow, type ProjectDocument, type Task } from '@ovoproject/core';
 import { fmtCurrency, fmtDate, fmtDuration, fmtNumber, fmtPercent, fmtWork, localDateTimeToDate } from '@ovoproject/shared';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ChevronDown, ChevronRight, Diamond, Lock, StickyNote, UserRoundX } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { deleteSelected, indentSelected, insertTaskAbove, outdentSelected } from '@/app/actions';
+import { deleteSelected, indentSelected, insertTaskAbove, outdentSelected, selectedUids } from '@/app/actions';
+import { cellTextContext, taskCellText } from '@/app/cell-text';
+import { toast } from 'sonner';
 import { fieldLabel } from '@/app/field-labels';
 import { predecessorTexts, resourceTexts } from '@/app/predecessors';
 import { getUi, selectOnly, selectRange, selectToggle, session, setUi, toggleGroup, updateTable, useSession, useUi } from '@/app/store';
@@ -169,6 +171,64 @@ export const TaskTable = ({ rows, view, scrollTop, onScrollTop, onOpenTask, onIn
     virtualizer.scrollToIndex(next);
   };
 
+  /** Cmd/Ctrl+C: selected rows as tab-separated text of the visible columns (Excel-friendly). */
+  const onCopy = (e: ClipboardEvent<HTMLDivElement>) => {
+    if (editing || (e.target as HTMLElement).tagName === 'INPUT') return;
+    const sel = new Set(selectedUids());
+    const picked = taskRows.filter((r) => sel.has(r.task.uid));
+    if (!picked.length) return;
+    e.preventDefault();
+    const textCtx = cellTextContext(doc, locale, ui.baselineIndex);
+    const cols = columns.filter((c) => c.key !== 'indicators');
+    const text = picked.map((r) => cols.map((c) => taskCellText(r.task, c.key, textCtx).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
+    e.clipboardData.setData('text/plain', text);
+    toast.message(t('output:clipboard.copied', { count: picked.length }));
+  };
+
+  /** Cmd/Ctrl+V: tab-separated rows from the selected row and column on; new rows are appended. */
+  const onPaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    if (editing || (e.target as HTMLElement).tagName === 'INPUT') return;
+    const text = e.clipboardData.getData('text/plain');
+    if (!text.trim()) return;
+    e.preventDefault();
+    const lines = text.replace(/\r\n?/g, '\n').split('\n');
+    while (lines.length && !lines[lines.length - 1]!.trim()) lines.pop();
+    const cells = lines.map((l) => l.split('\t'));
+    const startRow = Math.max(0, taskRows.findIndex((r) => r.task.uid === getUi().selectedUid));
+    const colStart = Math.max(0, columns.findIndex((c) => c.key === column));
+    const targets = columns.slice(colStart).filter((c) => c.key !== 'indicators');
+    let written = 0;
+    let failed = 0;
+    let rowsTouched = 0;
+    session.batch(t('output:clipboard.undo'), () => {
+      let lastUid = taskRows[Math.min(taskRows.length - 1, startRow + cells.length - 1)]?.task.uid ?? null;
+      cells.forEach((line, i) => {
+        let target = taskRows[startRow + i]?.task;
+        if (!target) {
+          let uid = 0;
+          session.update(t('edit.insertTask'), (d) => {
+            uid = lastUid === null ? insertTask(null, {})(d) : appendTaskAfter(lastUid, {})(d);
+          });
+          lastUid = uid;
+          target = session.doc.tasks.find((x) => x.uid === uid);
+          if (!target) return;
+        }
+        rowsTouched++;
+        line.forEach((value, j) => {
+          const c = targets[j];
+          if (!c?.commit) return;
+          const fresh = session.doc.tasks.find((x) => x.uid === target!.uid)!;
+          if (c.editable && !c.editable(fresh)) return;
+          const ok = c.commit(fresh, value.trim());
+          if (ok === false) failed++;
+          else written++;
+        });
+      });
+    });
+    toast.message(t('output:clipboard.pasted', { cells: written, rows: rowsTouched }));
+    if (failed) toast.error(t('output:clipboard.pasteErrors', { count: failed }));
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (editing) return;
     const liveIndex = rowIndexOfUid(getUi().selectedUid);
@@ -308,6 +368,8 @@ export const TaskTable = ({ rows, view, scrollTop, onScrollTop, onOpenTask, onIn
         className="relative flex-1 overflow-auto outline-none"
         tabIndex={0}
         onKeyDown={onKeyDown}
+        onCopy={onCopy}
+        onPaste={onPaste}
         onScroll={(e) => {
           if (headerRef.current) headerRef.current.style.transform = `translateX(-${e.currentTarget.scrollLeft}px)`;
           onScrollTop(e.currentTarget.scrollTop);
