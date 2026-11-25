@@ -1,6 +1,14 @@
 {
-  "app": { "name": "{appName}", "untitled": "Проект без названия" },
-  "menu": { "file": "Файл", "edit": "Правка", "view": "Вид", "help": "Справка" },
+  "app": {
+    "name": "{appName}",
+    "untitled": "Проект без названия"
+  },
+  "menu": {
+    "file": "Файл",
+    "edit": "Правка",
+    "view": "Вид",
+    "help": "Справка"
+  },
   "action": {
     "new": "Создать",
     "open": "Открыть…",
@@ -16,9 +24,29 @@
     "expandAll": "Развернуть всё",
     "collapseAll": "Свернуть всё",
     "outlineLevel": "Уровень {level}",
-    "retry": "Повторить попытку"
+    "retry": "Повторить попытку",
+    "insertTask": "Вставить задачу",
+    "deleteTask": "Удалить задачу",
+    "indent": "Понизить уровень",
+    "outdent": "Повысить уровень",
+    "link": "Связать задачи",
+    "unlink": "Разорвать связи",
+    "milestone": "Веха",
+    "taskInfo": "Сведения о задаче",
+    "zoomIn": "Увеличить",
+    "zoomOut": "Уменьшить",
+    "zoomFit": "Весь проект",
+    "scrollToTask": "Перейти к задаче",
+    "showGantt": "Показать диаграмму Ганта",
+    "recalculate": "Пересчитать"
   },
-  "settings": { "language": "Язык", "theme": "Тема", "themeLight": "Светлая", "themeDark": "Тёмная", "themeSystem": "Как в системе" },
+  "settings": {
+    "language": "Язык",
+    "theme": "Тема",
+    "themeLight": "Светлая",
+    "themeDark": "Тёмная",
+    "themeSystem": "Как в системе"
+  },
   "file": {
     "openTitle": "Открыть проект",
     "supported": "Файлы Microsoft Project (.mpp, .mpt), Project XML (.xml), MPX (.mpx) и файлы {appName} (.ovoproj)",
@@ -33,7 +61,63 @@
     "bridgeDevHint": "Запустите его командой: pnpm dev:bridge",
     "readOnlySource": "Открыт из {format}; при сохранении записывается копия в формате .ovoproj."
   },
-  "status": { "tasks": "{count, plural, one {# задача} few {# задачи} other {# задач}}", "selected": "Строка {row}", "bridge": "Файловый мост: {state}", "bridgeOn": "подключён", "bridgeOff": "не подключён" },
-  "edit": { "rename": "Переименовать задачу", "notes": "Изменить заметки", "expand": "Развернуть", "collapse": "Свернуть", "expandAll": "Развернуть всё", "collapseAll": "Свернуть всё", "outlineLevel": "Показать уровень {level}" },
-  "project": { "start": "Начало проекта", "finish": "Окончание проекта", "statusDate": "Дата отчёта", "calendar": "Календарь", "currency": "Валюта" }
+  "status": {
+    "tasks": "{count, plural, one {# задача} few {# задачи} other {# задач}}",
+    "selected": "Строка {row}",
+    "bridge": "Файловый мост: {state}",
+    "bridgeOn": "подключён",
+    "bridgeOff": "не подключён"
+  },
+  "edit": {
+    "rename": "Переименовать задачу",
+    "notes": "Изменить заметки",
+    "expand": "Развернуть",
+    "collapse": "Свернуть",
+    "expandAll": "Развернуть всё",
+    "collapseAll": "Свернуть всё",
+    "outlineLevel": "Показать уровень {level}",
+    "duration": "Изменить длительность",
+    "start": "Изменить начало",
+    "finish": "Изменить окончание",
+    "percent": "Изменить % завершения",
+    "predecessors": "Изменить предшественников",
+    "insert": "Вставить задачу",
+    "delete": "Удалить задачу",
+    "indent": "Понизить уровень",
+    "outdent": "Повысить уровень",
+    "link": "Связать задачи",
+    "unlink": "Разорвать связи",
+    "milestone": "Переключить веху",
+    "moveTask": "Переместить задачу",
+    "resizeTask": "Изменить длительность",
+    "addLink": "Добавить связь",
+    "removeLink": "Удалить связь",
+    "progress": "Изменить выполнение",
+    "active": "Переключить активность",
+    "mode": "Изменить режим планирования",
+    "constraint": "Изменить ограничение",
+    "deadline": "Изменить крайний срок",
+    "calendar": "Изменить календарь",
+    "moveUp": "Переместить вверх",
+    "moveDown": "Переместить вниз"
+  },
+  "project": {
+    "start": "Начало проекта",
+    "finish": "Окончание проекта",
+    "statusDate": "Дата отчёта",
+    "calendar": "Календарь",
+    "currency": "Валюта"
+  },
+  "msg": {
+    "rescheduled": "Пересчитано: {count, plural, =0 {даты не изменились} one {изменилась # дата} few {изменились # даты} other {изменилось # дат}}",
+    "invalidPredecessors": "Не применено: {tokens}",
+    "cycle": "Эта связь создала бы циклическую зависимость.",
+    "linkExists": "Такая связь уже существует."
+  },
+  "gantt": {
+    "title": "Диаграмма Ганта",
+    "linkMenu": "Связь {from} → {to}",
+    "deleteLink": "Удалить связь",
+    "zoom": "Масштаб: {level}"
+  }
 }

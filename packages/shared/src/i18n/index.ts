@@ -1,18 +1,24 @@
 import type { Locale } from '../config.js';
 import enCommon from './en/common.json' with { type: 'json' };
 import enTasks from './en/tasks.json' with { type: 'json' };
+import enTaskInfo from './en/taskinfo.json' with { type: 'json' };
 import lvCommon from './lv/common.json' with { type: 'json' };
 import lvTasks from './lv/tasks.json' with { type: 'json' };
+import lvTaskInfo from './lv/taskinfo.json' with { type: 'json' };
 import nlCommon from './nl/common.json' with { type: 'json' };
 import nlTasks from './nl/tasks.json' with { type: 'json' };
+import nlTaskInfo from './nl/taskinfo.json' with { type: 'json' };
 import roCommon from './ro/common.json' with { type: 'json' };
 import roTasks from './ro/tasks.json' with { type: 'json' };
+import roTaskInfo from './ro/taskinfo.json' with { type: 'json' };
 import ruCommon from './ru/common.json' with { type: 'json' };
 import ruTasks from './ru/tasks.json' with { type: 'json' };
+import ruTaskInfo from './ru/taskinfo.json' with { type: 'json' };
 import ukCommon from './uk/common.json' with { type: 'json' };
 import ukTasks from './uk/tasks.json' with { type: 'json' };
+import ukTaskInfo from './uk/taskinfo.json' with { type: 'json' };
 
-export const NAMESPACES = ['common', 'tasks'] as const;
+export const NAMESPACES = ['common', 'tasks', 'taskinfo'] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 export type Catalog = Record<string, unknown>;
@@ -23,12 +29,12 @@ export type LocaleBundle = Record<Namespace, Catalog>;
  * app with hundreds of screens there is no need for per-language chunks yet.
  */
 export const resources: Record<Locale, LocaleBundle> = {
-  lv: { common: lvCommon, tasks: lvTasks },
-  en: { common: enCommon, tasks: enTasks },
-  ru: { common: ruCommon, tasks: ruTasks },
-  uk: { common: ukCommon, tasks: ukTasks },
-  ro: { common: roCommon, tasks: roTasks },
-  nl: { common: nlCommon, tasks: nlTasks },
+  lv: { common: lvCommon, tasks: lvTasks, taskinfo: lvTaskInfo },
+  en: { common: enCommon, tasks: enTasks, taskinfo: enTaskInfo },
+  ru: { common: ruCommon, tasks: ruTasks, taskinfo: ruTaskInfo },
+  uk: { common: ukCommon, tasks: ukTasks, taskinfo: ukTaskInfo },
+  ro: { common: roCommon, tasks: roTasks, taskinfo: roTaskInfo },
+  nl: { common: nlCommon, tasks: nlTasks, taskinfo: nlTaskInfo },
 };
 
 export * from './units.js';

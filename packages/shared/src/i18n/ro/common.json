@@ -1,6 +1,14 @@
 {
-  "app": { "name": "{appName}", "untitled": "Proiect fără titlu" },
-  "menu": { "file": "Fișier", "edit": "Editare", "view": "Vizualizare", "help": "Ajutor" },
+  "app": {
+    "name": "{appName}",
+    "untitled": "Proiect fără titlu"
+  },
+  "menu": {
+    "file": "Fișier",
+    "edit": "Editare",
+    "view": "Vizualizare",
+    "help": "Ajutor"
+  },
   "action": {
     "new": "Nou",
     "open": "Deschide…",
@@ -16,9 +24,29 @@
     "expandAll": "Extinde tot",
     "collapseAll": "Restrânge tot",
     "outlineLevel": "Nivelul {level}",
-    "retry": "Încearcă din nou"
+    "retry": "Încearcă din nou",
+    "insertTask": "Inserează activitate",
+    "deleteTask": "Șterge activitatea",
+    "indent": "Indentează",
+    "outdent": "Deindentează",
+    "link": "Leagă activitățile",
+    "unlink": "Dezleagă activitățile",
+    "milestone": "Jalon",
+    "taskInfo": "Informații activitate",
+    "zoomIn": "Mărește",
+    "zoomOut": "Micșorează",
+    "zoomFit": "Tot proiectul",
+    "scrollToTask": "Derulează la activitate",
+    "showGantt": "Afișează diagrama Gantt",
+    "recalculate": "Recalculează"
   },
-  "settings": { "language": "Limbă", "theme": "Temă", "themeLight": "Luminoasă", "themeDark": "Întunecată", "themeSystem": "Ca în sistem" },
+  "settings": {
+    "language": "Limbă",
+    "theme": "Temă",
+    "themeLight": "Luminoasă",
+    "themeDark": "Întunecată",
+    "themeSystem": "Ca în sistem"
+  },
   "file": {
     "openTitle": "Deschide un proiect",
     "supported": "Fișiere Microsoft Project (.mpp, .mpt), Project XML (.xml), MPX (.mpx) și fișiere {appName} (.ovoproj)",
@@ -33,7 +61,63 @@
     "bridgeDevHint": "Pornește-o cu: pnpm dev:bridge",
     "readOnlySource": "Deschis din {format}; la salvare se scrie o copie în formatul .ovoproj."
   },
-  "status": { "tasks": "{count, plural, one {# activitate} few {# activități} other {# de activități}}", "selected": "Rândul {row}", "bridge": "Punte de fișiere: {state}", "bridgeOn": "conectată", "bridgeOff": "neconectată" },
-  "edit": { "rename": "Redenumește activitatea", "notes": "Editează notele", "expand": "Extinde", "collapse": "Restrânge", "expandAll": "Extinde tot", "collapseAll": "Restrânge tot", "outlineLevel": "Afișează nivelul {level}" },
-  "project": { "start": "Început proiect", "finish": "Sfârșit proiect", "statusDate": "Data de stare", "calendar": "Calendar", "currency": "Monedă" }
+  "status": {
+    "tasks": "{count, plural, one {# activitate} few {# activități} other {# de activități}}",
+    "selected": "Rândul {row}",
+    "bridge": "Punte de fișiere: {state}",
+    "bridgeOn": "conectată",
+    "bridgeOff": "neconectată"
+  },
+  "edit": {
+    "rename": "Redenumește activitatea",
+    "notes": "Editează notele",
+    "expand": "Extinde",
+    "collapse": "Restrânge",
+    "expandAll": "Extinde tot",
+    "collapseAll": "Restrânge tot",
+    "outlineLevel": "Afișează nivelul {level}",
+    "duration": "Schimbă durata",
+    "start": "Schimbă începutul",
+    "finish": "Schimbă sfârșitul",
+    "percent": "Schimbă % finalizat",
+    "predecessors": "Schimbă predecesorii",
+    "insert": "Inserează activitate",
+    "delete": "Șterge activitatea",
+    "indent": "Indentează",
+    "outdent": "Deindentează",
+    "link": "Leagă activitățile",
+    "unlink": "Dezleagă activitățile",
+    "milestone": "Comută jalonul",
+    "moveTask": "Mută activitatea",
+    "resizeTask": "Schimbă durata",
+    "addLink": "Adaugă legătură",
+    "removeLink": "Elimină legătura",
+    "progress": "Schimbă progresul",
+    "active": "Comută activ",
+    "mode": "Schimbă modul de planificare",
+    "constraint": "Schimbă constrângerea",
+    "deadline": "Schimbă termenul limită",
+    "calendar": "Schimbă calendarul",
+    "moveUp": "Mută în sus",
+    "moveDown": "Mută în jos"
+  },
+  "project": {
+    "start": "Început proiect",
+    "finish": "Sfârșit proiect",
+    "statusDate": "Data de stare",
+    "calendar": "Calendar",
+    "currency": "Monedă"
+  },
+  "msg": {
+    "rescheduled": "Recalculat: {count, plural, =0 {nicio dată schimbată} one {# dată schimbată} few {# date schimbate} other {# de date schimbate}}",
+    "invalidPredecessors": "Neaplicat: {tokens}",
+    "cycle": "Această legătură ar crea o dependență circulară.",
+    "linkExists": "Legătura există deja."
+  },
+  "gantt": {
+    "title": "Diagramă Gantt",
+    "linkMenu": "Legătură {from} → {to}",
+    "deleteLink": "Șterge legătura",
+    "zoom": "Scară: {level}"
+  }
 }
