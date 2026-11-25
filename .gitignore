@@ -5,3 +5,11 @@ target/
 *.bak
 .DS_Store
 .env
+apps/filebridge/target/
+apps/filebridge/runtime/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/binaries/
+*.ovoproj.bak
+.tools/
+coverage/
