@@ -396,3 +396,13 @@ Pēc GitHub minūšu limita atjaunošanas darbplūsmas palaistas atkārtoti ("Re
   neparakstīts. Melnraksta GitHub Release "OvoProject v1.0.0" ar 8 pielikumiem izveidots
   automātiski; publicēšana — īpašnieka lēmums.
 - `actions/setup-java` pacelts uz v5 (v4 novecojis).
+
+### Release v1.0.0 publicēts (2026-12-02)
+
+Pēc īpašnieka apstiprinājuma ("Publicēt Release") melnraksts publicēts kā **OvoProject 1.0.0**
+(`Latest`): https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.0.0. Piezīmēs
+angļu valodā: iespēju kopsavilkums, lejupielādes pa platformām, zināmie ierobežojumi
+(nenotarizēts macOS / neparakstīts Windows, nav `.mpp` rakstīšanas, PP365 decimālkomata
+problēma). Mācība: uz viena taga var pastāvēt divi Release ieraksti — `releases/edit/v1.0.0`
+atvēra vecu tukšu melnrakstu no 2026-11-25, nevis GitHub Actions melnrakstu ar pielikumiem;
+tukšais ieraksts izdzēsts, publicēts pareizais ar visiem 8 pielikumiem.
