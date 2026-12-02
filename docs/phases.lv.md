@@ -573,3 +573,9 @@ jlinkots no arm64 Temurin JDK `jmods` (`OVOPROJECT_JLINK_MODULE_PATH`, `jlink.mj
 Mac `.dmg` solis krīt ar macOS 27 `hdiutil` brīdinājumu — `.dmg` jātaisa ar
 `hdiutil create -srcfolder` pašrocīgi.
 
+Krustbūve izgāja (Desktop #5 uz taga `v1.2.0` pie `40141ac`): arm64 binārs, arm64 Temurin
+21.0.13.1 runtime palaižas, tilts startē (pārbaudīts, lejupielādējot `.dmg` šajā Mac). Pēc īpašnieka
+"Publicēt 1.2.0 un instalēt" Release **OvoProject 1.2.0** publicēts kā `Latest` ar 8 pielikumiem:
+https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.2.0. Šajā Mac instalēta tieši CI
+būve no publicētā `.dmg` (/Applications/OvoProject.app).
+
