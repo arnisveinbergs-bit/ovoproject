@@ -143,6 +143,13 @@
     "title": "Gantt-diagram",
     "linkMenu": "Koppeling {from} → {to}",
     "deleteLink": "Koppeling verwijderen",
-    "zoom": "Zoom: {level}"
+    "zoom": "Zoom: {level}",
+    "tip": {
+      "critical": "Kritiek: totale speling {slack}",
+      "slack": "Totale speling: {total} · vrije speling: {free}",
+      "constraint": "Beperking: {type} {date}",
+      "deadline": "Deadline: {date}",
+      "drivers": "Kritieke voorgangers: {ids}"
+    }
   }
 }

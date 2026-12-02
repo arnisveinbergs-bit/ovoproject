@@ -50,6 +50,7 @@ interface Tooltip {
   start: string;
   finish: string;
   percent: string;
+  lines: string[];
 }
 
 interface Derived {
@@ -735,6 +736,7 @@ const GanttChart = forwardRef<GanttChartHandle, GanttChartProps>(function GanttC
           start: hit.row.startMs != null ? formatMs(hit.row.startMs, p.localeTag, withTime) : '',
           finish: hit.row.finishMs != null ? formatMs(hit.row.finishMs, p.localeTag, withTime) : '',
           percent: fmtPct(hit.row.percentComplete, p.localeTag),
+          lines: hit.row.tooltip ?? [],
         });
       } else if (!hit) {
         setTooltip(null);
@@ -1000,6 +1002,11 @@ const GanttChart = forwardRef<GanttChartHandle, GanttChartProps>(function GanttC
           <div className="text-fg-muted">
             {t('tasks:column.percentComplete')}: {tooltip.percent}
           </div>
+          {tooltip.lines.map((line, i) => (
+            <div key={i} className={i === 0 ? 'mt-1 border-t border-border pt-1 text-fg' : 'text-fg-muted'}>
+              {line}
+            </div>
+          ))}
         </div>
       ) : null}
     </div>

@@ -524,3 +524,13 @@ priekšteču šūnā un lūdza tādu pašu ērtību ("izvēlnes iespējas priek�
   kas nav 100 %, — ar tekstu vai dialogā "Resursi".
 - Tastatūras navigācijas sarakstā nav (bultiņas paliek šūnas ievadlaukā).
 
+## Ganta uzvedne "kāpēc kritisks" (2026-12-02)
+
+Īpašnieks jautāja, kas izsauc sarkano krāsu Gantā (kritiskais ceļš) un kur redzēt cēloni.
+Uzvirzot peli uz joslas, uzvedne tagad zem sākuma/beigām/izpildes rāda: "Kritisks: kopējā
+rezerve 0 d" vai "Kopējā rezerve: X · brīvā: Y", ierobežojumu ar datumu, termiņu un kritiskos
+priekštečus (saites, kurām abi gali ir kritiski). Rindas veido tīrā funkcija
+`app/gantt-tooltip.ts` (`ganttTooltipLines`, `criticalPredecessorIds`), `GanttRow.tooltip`
+nes gatavus tekstus; 6 valodas (`common.json` → `gantt.tip.*`). Testi `gantt-tooltip.test.ts`;
+pārbaudīts Chrome ar paraugu.
+

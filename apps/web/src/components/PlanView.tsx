@@ -7,6 +7,7 @@ import { resourceTexts } from '@/app/predecessors';
 import { selectOnly, session, setUi, tableOf, updateTable, useSession, useUi } from '@/app/store';
 import { defaultColumns } from '@/app/table-columns';
 import { barKindOf, barTextsFor, effectiveBarStyle } from '@/app/bar-texts';
+import { criticalPredecessorIds, ganttTooltipLines } from '@/app/gantt-tooltip';
 import { FormatDialogs } from './tableui/format';
 import { currentLocale } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
@@ -65,6 +66,7 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
   }, [doc]);
 
   const resources = useMemo(() => resourceTexts(doc), [doc]);
+  const criticalPreds = useMemo(() => criticalPredecessorIds(doc), [doc]);
   const ganttRows = useMemo<GanttRow[]>(
     () =>
       rows.map((row, index) => {
@@ -97,9 +99,10 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
           slackEndMs: task.lateFinish ? localToMs(task.lateFinish) : null,
           style: override,
           outlineLevel: task.outlineLevel,
+          tooltip: ganttTooltipLines(task, doc, locale, t, criticalPreds.get(task.uid)),
         };
       }),
-    [rows, resources, ui.baselineIndex, view, ui.taskBars, ui.barStyles, ui.showCritical, doc, locale],
+    [rows, resources, ui.baselineIndex, view, ui.taskBars, ui.barStyles, ui.showCritical, doc, locale, criticalPreds, t],
   );
 
   const links = useMemo<GanttLink[]>(() => {

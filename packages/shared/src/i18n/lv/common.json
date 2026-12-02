@@ -143,6 +143,13 @@
     "title": "Ganta diagramma",
     "linkMenu": "Saite {from} → {to}",
     "deleteLink": "Dzēst saiti",
-    "zoom": "Mērogs: {level}"
+    "zoom": "Mērogs: {level}",
+    "tip": {
+      "critical": "Kritisks: kopējā rezerve {slack}",
+      "slack": "Kopējā rezerve: {total} · brīvā: {free}",
+      "constraint": "Ierobežojums: {type} {date}",
+      "deadline": "Termiņš: {date}",
+      "drivers": "Kritiskie priekšteči: {ids}"
+    }
   }
 }

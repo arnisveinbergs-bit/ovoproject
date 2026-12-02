@@ -143,6 +143,13 @@
     "title": "Diagramă Gantt",
     "linkMenu": "Legătură {from} → {to}",
     "deleteLink": "Șterge legătura",
-    "zoom": "Scară: {level}"
+    "zoom": "Scară: {level}",
+    "tip": {
+      "critical": "Critică: rezervă totală {slack}",
+      "slack": "Rezervă totală: {total} · liberă: {free}",
+      "constraint": "Constrângere: {type} {date}",
+      "deadline": "Termen limită: {date}",
+      "drivers": "Predecesori critici: {ids}"
+    }
   }
 }

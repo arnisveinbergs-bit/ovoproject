@@ -143,6 +143,13 @@
     "title": "Gantt chart",
     "linkMenu": "Link {from} → {to}",
     "deleteLink": "Delete link",
-    "zoom": "Zoom: {level}"
+    "zoom": "Zoom: {level}",
+    "tip": {
+      "critical": "Critical: total slack {slack}",
+      "slack": "Total slack: {total} · free slack: {free}",
+      "constraint": "Constraint: {type} {date}",
+      "deadline": "Deadline: {date}",
+      "drivers": "Critical predecessors: {ids}"
+    }
   }
 }

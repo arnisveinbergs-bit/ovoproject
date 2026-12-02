@@ -32,6 +32,8 @@ export interface GanttRow {
   /** Per-task bar formatting (MS Project "Format Bar"). */
   style?: import('@ovoproject/core').TaskBarOverride;
   outlineLevel: number;
+  /** Extra tooltip lines (slack, constraint, deadline, critical predecessors), pre-formatted. */
+  tooltip?: string[];
 }
 
 export type GanttLinkType = 'FS' | 'SS' | 'FF' | 'SF';

@@ -143,6 +143,13 @@
     "title": "Діаграма Ганта",
     "linkMenu": "Зв’язок {from} → {to}",
     "deleteLink": "Видалити зв’язок",
-    "zoom": "Масштаб: {level}"
+    "zoom": "Масштаб: {level}",
+    "tip": {
+      "critical": "Критичне: загальний резерв {slack}",
+      "slack": "Загальний резерв: {total} · вільний: {free}",
+      "constraint": "Обмеження: {type} {date}",
+      "deadline": "Кінцевий термін: {date}",
+      "drivers": "Критичні попередники: {ids}"
+    }
   }
 }
