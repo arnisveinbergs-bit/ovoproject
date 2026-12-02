@@ -7,7 +7,8 @@ import type { ProjectDocument } from '@ovoproject/core';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ZoomLevel } from '../../gantt/types';
-import { assignmentWork, buildUsageModel, resourceCapacity, resourceWork } from './model';
+import { buildUsageModel } from './model';
+import { buildResourceUsageRows, resourceKey, resourceUsageCellOver, resourceUsageCellValue } from './rows';
 import { UsageGrid, type UsageRow } from './UsageGrid';
 
 export interface ResourceUsageViewProps {
@@ -37,12 +38,6 @@ export interface ResourceUsageViewProps {
   scrollToMs?: number | null;
 }
 
-const resourceKey = (uid: number) => `r:${uid}`;
-const assignmentKey = (uid: number) => `a:${uid}`;
-
-/** Half a minute of tolerance against floating-point drift in the day sums. */
-const OVER_TOLERANCE_MIN = 0.5;
-
 export const ResourceUsageView = (p: ResourceUsageViewProps) => {
   const { t } = useTranslation();
   const { doc, version, originMs, endMs, selectedResourceUid, onSelectResource, onSelectTask, onOpenTask, onOpenResource } = p;
@@ -51,56 +46,13 @@ export const ResourceUsageView = (p: ResourceUsageViewProps) => {
 
   const model = useMemo(() => buildUsageModel(doc, version, originMs, endMs), [doc, version, originMs, endMs]);
 
-  const rows = useMemo<UsageRow[]>(() => {
-    const out: UsageRow[] = [];
-    for (const r of model.doc.resources) {
-      const assignments = (model.index.assignmentsByResource.get(r.uid) ?? []).filter((a) => !p.taskUids || p.taskUids.has(a.taskUid));
-      const expandable = assignments.length > 0;
-      const expanded = expandable && !collapsed.has(r.uid);
-      const work = r.work?.minutes ?? assignments.reduce((s, a) => s + (a.work?.minutes ?? 0), 0);
-      out.push({ key: resourceKey(r.uid), kind: 'resource', label: r.name, depth: 0, uid: r.uid, work, cost: r.cost ?? 0, expandable, expanded });
-      if (!expanded) continue;
-      for (const a of assignments) {
-        out.push({
-          key: assignmentKey(a.uid),
-          kind: 'assignment',
-          label: model.index.taskByUid.get(a.taskUid)?.name ?? '',
-          depth: 1,
-          uid: r.uid,
-          assignmentUid: a.uid,
-          work: a.work?.minutes ?? 0,
-          cost: a.cost ?? 0,
-          units: a.units,
-          expandable: false,
-          expanded: false,
-        });
-      }
-    }
-    return out;
-  }, [model, collapsed, p.taskUids]);
+  const rows = useMemo<UsageRow[]>(() => buildResourceUsageRows(model, p.taskUids, collapsed), [model, collapsed, p.taskUids]);
 
   const assignmentOf = useCallback((row: UsageRow) => (row.assignmentUid !== undefined ? model.doc.assignments.find((x) => x.uid === row.assignmentUid) : undefined), [model]);
 
-  const cellValue = useCallback(
-    (row: UsageRow, from: number, to: number): number => {
-      if (row.kind === 'assignment') {
-        const a = assignmentOf(row);
-        return a ? assignmentWork(model, a, from, to) : 0;
-      }
-      return resourceWork(model, row.uid, from, to);
-    },
-    [model, assignmentOf],
-  );
+  const cellValue = useCallback((row: UsageRow, from: number, to: number): number => resourceUsageCellValue(model, row, from, to), [model]);
 
-  const cellOver = useCallback(
-    (row: UsageRow, from: number, to: number): boolean => {
-      if (row.kind !== 'resource') return false;
-      const r = model.index.resourceByUid.get(row.uid);
-      if (!r || r.type !== 'work') return false;
-      return resourceWork(model, row.uid, from, to) > resourceCapacity(model, row.uid, from, to) + OVER_TOLERANCE_MIN;
-    },
-    [model],
-  );
+  const cellOver = useCallback((row: UsageRow, from: number, to: number): boolean => resourceUsageCellOver(model, row, from, to), [model]);
 
   const onToggle = useCallback((key: string) => {
     const uid = Number(key.slice(2));

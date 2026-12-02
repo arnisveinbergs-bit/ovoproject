@@ -1,5 +1,9 @@
 export { UsageGrid, HEADER_HEIGHT as USAGE_HEADER_HEIGHT, MIN_CELL_WIDTH as USAGE_MIN_CELL_WIDTH, MIN_TABLE_WIDTH as USAGE_MIN_TABLE_WIDTH, ROW_HEIGHT as USAGE_ROW_HEIGHT } from './UsageGrid';
-export type { UsageBucket, UsageGridProps, UsageRow, UsageRowKind } from './UsageGrid';
+export type { UsageBucket, UsageGridProps, UsageLayout, UsageRow, UsageRowKind } from './UsageGrid';
+export { buildUsageLayout, COST_WIDTH as USAGE_COST_WIDTH, UNITS_WIDTH as USAGE_UNITS_WIDTH, WORK_WIDTH as USAGE_WORK_WIDTH } from './UsageGrid';
+export { buildUsageModel } from './model';
+export type { UsageModel } from './model';
+export { buildResourceUsageRows, buildTaskUsageRows, groupMembersOf, resourceUsageCellOver, resourceUsageCellValue, taskUsageCellValue } from './rows';
 export { TaskUsageView } from './TaskUsageView';
 export type { TaskUsageViewProps } from './TaskUsageView';
 export { ResourceUsageView } from './ResourceUsageView';

@@ -180,7 +180,8 @@ export interface Palette {
   success: string;
 }
 
-const FALLBACK: Palette = {
+/** Light-theme palette; also what printing uses regardless of the screen theme. */
+export const LIGHT_PALETTE: Palette = {
   accent: '15 118 110',
   accentHover: '17 94 89',
   accentSoft: '204 251 241',
@@ -209,9 +210,9 @@ const TOKENS: Record<keyof Palette, string> = {
 };
 
 export const readPalette = (): Palette => {
-  if (typeof document === 'undefined') return FALLBACK;
+  if (typeof document === 'undefined') return LIGHT_PALETTE;
   const cs = getComputedStyle(document.documentElement);
-  const out = { ...FALLBACK };
+  const out = { ...LIGHT_PALETTE };
   for (const key of Object.keys(TOKENS) as (keyof Palette)[]) {
     const v = cs.getPropertyValue(TOKENS[key]).trim();
     if (/^\d+\s+\d+\s+\d+$/.test(v)) out[key] = v;

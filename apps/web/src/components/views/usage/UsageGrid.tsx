@@ -24,9 +24,9 @@ export const HEADER_HEIGHT = ROW_HEIGHT * 2;
 export const MIN_CELL_WIDTH = 44;
 export const MIN_TABLE_WIDTH = 160;
 const INDENT = 16;
-const WORK_WIDTH = 80;
-const UNITS_WIDTH = 64;
-const COST_WIDTH = 100;
+export const WORK_WIDTH = 80;
+export const UNITS_WIDTH = 64;
+export const COST_WIDTH = 100;
 const OVERSCAN_BUCKETS = 2;
 
 export type UsageRowKind = 'task' | 'resource' | 'assignment' | 'group';
@@ -94,7 +94,7 @@ export interface UsageGridProps {
   emptyLabel?: string;
 }
 
-interface Layout {
+export interface UsageLayout {
   buckets: UsageBucket[];
   totalWidth: number;
   top: { x: number; width: number; label: string; shortLabel: string }[];
@@ -118,7 +118,7 @@ const xOfMs = (ms: number, buckets: UsageBucket[], totalWidth: number): number =
   return b.x + ((ms - b.startMs) / (b.endMs - b.startMs)) * b.width;
 };
 
-const buildLayout = (zoom: ZoomLevel, originMs: number, endMs: number, weekStartsOn: 0 | 1, localeTag: string): Layout => {
+export const buildUsageLayout = (zoom: ZoomLevel, originMs: number, endMs: number, weekStartsOn: 0 | 1, localeTag: string): UsageLayout => {
   let x = 0;
   const buckets: UsageBucket[] = tierCells(zoom.bottom, originMs, endMs, weekStartsOn, localeTag).map((c) => {
     const natural = ((c.endMs - c.startMs) / DAY_MS) * zoom.pxPerDay;
@@ -170,7 +170,7 @@ export const UsageGrid = (p: UsageGridProps) => {
   const [scrollLeft, setScrollLeft] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(1200);
 
-  const layout = useMemo(() => buildLayout(zoom, originMs, endMs, weekStartsOn, localeTag), [zoom, originMs, endMs, weekStartsOn, localeTag]);
+  const layout = useMemo(() => buildUsageLayout(zoom, originMs, endMs, weekStartsOn, localeTag), [zoom, originMs, endMs, weekStartsOn, localeTag]);
 
   // Initial / requested horizontal position (e.g. the project start instead of the earliest task).
   const scrollToMs = p.scrollToMs;

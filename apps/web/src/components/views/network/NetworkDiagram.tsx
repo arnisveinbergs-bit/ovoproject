@@ -101,11 +101,14 @@ const wrapTwoLines = (ctx: CanvasRenderingContext2D, text: string, maxW: number)
 };
 
 /** Draws one node box with its text. `lines` caches the wrapped name per uid. */
+/** What the painter needs to know besides the layout: the same options the view receives. */
+export type NetworkPaintOptions = Pick<NetworkDiagramProps, 'selectedUid' | 'showCritical' | 'fmtDate' | 'fmtDuration'>;
+
 const drawNode = (
   ctx: CanvasRenderingContext2D,
   node: NetworkNode,
   task: Task,
-  p: NetworkDiagramProps,
+  p: NetworkPaintOptions,
   pal: Palette,
   lines: Map<number, string[]>,
   percentFmt: Intl.NumberFormat,
@@ -177,6 +180,74 @@ const drawNode = (
     ctx.moveTo(x + NODE_W - 2, y + 2);
     ctx.lineTo(x + 2, y + NODE_H - 2);
     ctx.stroke();
+  }
+};
+
+/** Culling rectangle in layout pixels (zoom 1). */
+export interface NetworkViewRect {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+/**
+ * Paints the links and nodes intersecting `view` in layout coordinates. The caller has set the
+ * transform (device pixels, scroll offset, zoom); the same painter serves the interactive
+ * view and the print tiles, so both look identical.
+ */
+export const paintNetwork = (
+  ctx: CanvasRenderingContext2D,
+  lay: NetworkLayout,
+  taskByUid: Map<number, Task>,
+  p: NetworkPaintOptions,
+  pal: Palette,
+  view: NetworkViewRect,
+  lines: Map<number, string[]>,
+  percentFmt: Intl.NumberFormat,
+) => {
+  const { x1: vx1, y1: vy1, x2: vx2, y2: vy2 } = view;
+
+  // Links first, so the boxes cover their ends.
+  ctx.lineWidth = 1.25;
+  ctx.lineJoin = 'round';
+  for (const e of lay.edges) {
+    if (e.maxX < vx1 || e.minX > vx2 || e.maxY < vy1 || e.minY > vy2) continue;
+    const from = taskByUid.get(e.fromUid);
+    const to = taskByUid.get(e.toUid);
+    const critical = p.showCritical && !!from?.critical && !!to?.critical;
+    const color = critical ? rgba(pal.danger) : rgba(pal.fgMuted);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    e.points.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+    ctx.stroke();
+    const end = e.points[e.points.length - 1]!;
+    ctx.beginPath();
+    ctx.moveTo(end.x, end.y);
+    ctx.lineTo(end.x - ARROW, end.y - ARROW / 2);
+    ctx.lineTo(end.x - ARROW, end.y + ARROW / 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Nodes in the visible columns / rows only.
+  const c0 = Math.max(0, Math.floor(vx1 / COL_PITCH));
+  const c1 = Math.min(lay.columns.length - 1, Math.floor(vx2 / COL_PITCH));
+  const r0 = Math.max(0, Math.floor(vy1 / ROW_PITCH));
+  const r1 = Math.floor(vy2 / ROW_PITCH);
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  for (let c = c0; c <= c1; c++) {
+    const column = lay.columns[c];
+    if (!column) continue;
+    const last = Math.min(column.length - 1, r1);
+    for (let r = r0; r <= last; r++) {
+      const node = column[r]!;
+      const task = taskByUid.get(node.uid);
+      if (!task) continue;
+      drawNode(ctx, node, task, p, pal, lines, percentFmt);
+    }
   }
 };
 
@@ -260,52 +331,8 @@ const NetworkDiagram = (props: NetworkDiagramProps) => {
     ctx.scale(z, z);
 
     // Visible rectangle in layout pixels.
-    const vx1 = sl / z;
-    const vy1 = st / z;
-    const vx2 = (sl + w) / z;
-    const vy2 = (st + h) / z;
-
-    // Links first, so the boxes cover their ends.
-    ctx.lineWidth = 1.25;
-    ctx.lineJoin = 'round';
-    for (const e of lay.edges) {
-      if (e.maxX < vx1 || e.minX > vx2 || e.maxY < vy1 || e.minY > vy2) continue;
-      const from = taskByUidRef.current.get(e.fromUid);
-      const to = taskByUidRef.current.get(e.toUid);
-      const critical = p.showCritical && !!from?.critical && !!to?.critical;
-      const color = critical ? rgba(pal.danger) : rgba(pal.fgMuted);
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      e.points.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-      ctx.stroke();
-      const end = e.points[e.points.length - 1]!;
-      ctx.beginPath();
-      ctx.moveTo(end.x, end.y);
-      ctx.lineTo(end.x - ARROW, end.y - ARROW / 2);
-      ctx.lineTo(end.x - ARROW, end.y + ARROW / 2);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Nodes in the visible columns / rows only.
-    const c0 = Math.max(0, Math.floor(vx1 / COL_PITCH));
-    const c1 = Math.min(lay.columns.length - 1, Math.floor(vx2 / COL_PITCH));
-    const r0 = Math.max(0, Math.floor(vy1 / ROW_PITCH));
-    const r1 = Math.floor(vy2 / ROW_PITCH);
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    for (let c = c0; c <= c1; c++) {
-      const column = lay.columns[c];
-      if (!column) continue;
-      const last = Math.min(column.length - 1, r1);
-      for (let r = r0; r <= last; r++) {
-        const node = column[r]!;
-        const task = taskByUidRef.current.get(node.uid);
-        if (!task) continue;
-        drawNode(ctx, node, task, p, pal, linesRef.current, percentFmtRef.current);
-      }
-    }
+    const view = { x1: sl / z, y1: st / z, x2: (sl + w) / z, y2: (st + h) / z };
+    paintNetwork(ctx, lay, taskByUidRef.current, p, pal, view, linesRef.current, percentFmtRef.current);
   }, []);
 
   const scheduleDraw = useCallback(() => {
