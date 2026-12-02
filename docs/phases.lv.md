@@ -489,3 +489,7 @@ versija 1.1.0, tags `v1.1.0`, GitHub Actions būvē instalatorus un izveido meln
 Izmaiņas kopš 1.0.0: druka visiem skatiem (uzdevumu/resursu noslodze, tīkla diagramma,
 kalendārs, laika josla), ātrāka Ganta drukas sagatavošana, `setup-java` v5.
 
+Desktop #3 zaļš 12 min 36 s (Rust un Maven keši); pēc īpašnieka "Publicēt 1.1.0" Release
+publicēts kā **OvoProject 1.1.0** (`Latest`, 8 pielikumi):
+https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.1.0. Piezīme: pēc "Save draft"
+GitHub melnrakstam piešķir jaunu `untagged-…` adresi — rediģēšanas saite jāņem no Release saraksta.
