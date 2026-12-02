@@ -560,3 +560,9 @@ Tauri lietotnei nebija savas izvēlnes, macOS rādīja tikai noklusēto (File �
 - Izvēlnes atzīmes (kritiskie, bāzes plāns, rezerve) ir pārslēdzējas bez ķeksīša stāvokļa.
 - Pārlūka versijā izvēlnes nav (tur ir rīkjosla un tastatūras īsinājumi).
 
+## Versija 1.2.0 (2026-12-02)
+
+Īpašnieka apstiprinājums "Jā, 1.2.0": `tauri.conf.json` 1.2.0, tags `v1.2.0`. Kopš 1.1.0:
+priekšteču un resursu izvēles saraksti tabulas šūnās, Ganta uzvedne par kritiskumu/rezervi/
+ierobežojumu, darbvirsmas izvēlņu josla, `jlink.mjs` atstāj runtime rakstāmu.
+
