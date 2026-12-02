@@ -92,7 +92,11 @@ export const AdvancedTab = ({ task, doc }: TabProps) => {
         id={`${id}-constraint-type`}
         label={t('tasks:column.constraintType')}
         value={task.constraintType}
-        options={CONSTRAINTS.map((c) => ({ value: c, label: t(`tasks:constraint.${c}`) }))}
+        options={CONSTRAINTS.map((c) => ({
+          value: c,
+          // "As soon as possible" is MS Project's "no constraint"; say so where the choice is made.
+          label: c === 'asSoonAsPossible' ? t('tasks:constraintNone', { type: t(`tasks:constraint.${c}`) }) : t(`tasks:constraint.${c}`),
+        }))}
         onChange={changeConstraintType}
       />
       <TextField

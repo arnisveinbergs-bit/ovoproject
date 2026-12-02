@@ -39,9 +39,29 @@
     "finishNoEarlierThan": "Завершення не раніше",
     "finishNoLaterThan": "Завершення не пізніше"
   },
-  "type": { "fixedUnits": "Фіксовані одиниці", "fixedDuration": "Фіксована тривалість", "fixedWork": "Фіксовані трудовитрати" },
-  "mode": { "auto": "Автоматичне планування", "manual": "Ручне планування" },
-  "relation": { "FS": "ЗП", "SS": "ПП", "FF": "ЗЗ", "SF": "ПЗ" },
-  "indicator": { "notes": "Є нотатки", "milestone": "Віха", "inactive": "Неактивне", "constraint": "Обмеження: {type}", "completed": "Виконано", "critical": "Критичне" },
+  "constraintNone": "{type} (без обмеження)",
+  "type": {
+    "fixedUnits": "Фіксовані одиниці",
+    "fixedDuration": "Фіксована тривалість",
+    "fixedWork": "Фіксовані трудовитрати"
+  },
+  "mode": {
+    "auto": "Автоматичне планування",
+    "manual": "Ручне планування"
+  },
+  "relation": {
+    "FS": "ЗП",
+    "SS": "ПП",
+    "FF": "ЗЗ",
+    "SF": "ПЗ"
+  },
+  "indicator": {
+    "notes": "Є нотатки",
+    "milestone": "Віха",
+    "inactive": "Неактивне",
+    "constraint": "Обмеження: {type}",
+    "completed": "Виконано",
+    "critical": "Критичне"
+  },
   "empty": "Проєкт не відкрито."
 }

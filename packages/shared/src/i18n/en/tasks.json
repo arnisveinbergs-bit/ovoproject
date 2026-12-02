@@ -39,9 +39,29 @@
     "finishNoEarlierThan": "Finish no earlier than",
     "finishNoLaterThan": "Finish no later than"
   },
-  "type": { "fixedUnits": "Fixed units", "fixedDuration": "Fixed duration", "fixedWork": "Fixed work" },
-  "mode": { "auto": "Auto scheduled", "manual": "Manually scheduled" },
-  "relation": { "FS": "FS", "SS": "SS", "FF": "FF", "SF": "SF" },
-  "indicator": { "notes": "Has notes", "milestone": "Milestone", "inactive": "Inactive", "constraint": "Constraint: {type}", "completed": "Completed", "critical": "Critical" },
+  "constraintNone": "{type} (no constraint)",
+  "type": {
+    "fixedUnits": "Fixed units",
+    "fixedDuration": "Fixed duration",
+    "fixedWork": "Fixed work"
+  },
+  "mode": {
+    "auto": "Auto scheduled",
+    "manual": "Manually scheduled"
+  },
+  "relation": {
+    "FS": "FS",
+    "SS": "SS",
+    "FF": "FF",
+    "SF": "SF"
+  },
+  "indicator": {
+    "notes": "Has notes",
+    "milestone": "Milestone",
+    "inactive": "Inactive",
+    "constraint": "Constraint: {type}",
+    "completed": "Completed",
+    "critical": "Critical"
+  },
   "empty": "No project is open."
 }

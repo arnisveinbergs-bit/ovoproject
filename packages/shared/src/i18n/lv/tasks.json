@@ -39,9 +39,29 @@
     "finishNoEarlierThan": "Pabeigt ne agrāk kā",
     "finishNoLaterThan": "Pabeigt ne vēlāk kā"
   },
-  "type": { "fixedUnits": "Fiksētas vienības", "fixedDuration": "Fiksēts ilgums", "fixedWork": "Fiksēts darbs" },
-  "mode": { "auto": "Automātiski plānots", "manual": "Manuāli plānots" },
-  "relation": { "FS": "FS", "SS": "SS", "FF": "FF", "SF": "SF" },
-  "indicator": { "notes": "Ir piezīmes", "milestone": "Atskaites punkts", "inactive": "Neaktīvs", "constraint": "Ierobežojums: {type}", "completed": "Pabeigts", "critical": "Kritisks" },
+  "constraintNone": "{type} (bez ierobežojuma)",
+  "type": {
+    "fixedUnits": "Fiksētas vienības",
+    "fixedDuration": "Fiksēts ilgums",
+    "fixedWork": "Fiksēts darbs"
+  },
+  "mode": {
+    "auto": "Automātiski plānots",
+    "manual": "Manuāli plānots"
+  },
+  "relation": {
+    "FS": "FS",
+    "SS": "SS",
+    "FF": "FF",
+    "SF": "SF"
+  },
+  "indicator": {
+    "notes": "Ir piezīmes",
+    "milestone": "Atskaites punkts",
+    "inactive": "Neaktīvs",
+    "constraint": "Ierobežojums: {type}",
+    "completed": "Pabeigts",
+    "critical": "Kritisks"
+  },
   "empty": "Nav atvērts neviens projekts."
 }

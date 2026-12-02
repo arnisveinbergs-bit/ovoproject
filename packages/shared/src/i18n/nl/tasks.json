@@ -39,9 +39,29 @@
     "finishNoEarlierThan": "Niet eerder eindigen dan",
     "finishNoLaterThan": "Niet later eindigen dan"
   },
-  "type": { "fixedUnits": "Vaste eenheden", "fixedDuration": "Vaste duur", "fixedWork": "Vast werk" },
-  "mode": { "auto": "Automatisch gepland", "manual": "Handmatig gepland" },
-  "relation": { "FS": "EB", "SS": "BB", "FF": "EE", "SF": "BE" },
-  "indicator": { "notes": "Heeft notities", "milestone": "Mijlpaal", "inactive": "Inactief", "constraint": "Beperking: {type}", "completed": "Voltooid", "critical": "Kritiek" },
+  "constraintNone": "{type} (geen beperking)",
+  "type": {
+    "fixedUnits": "Vaste eenheden",
+    "fixedDuration": "Vaste duur",
+    "fixedWork": "Vast werk"
+  },
+  "mode": {
+    "auto": "Automatisch gepland",
+    "manual": "Handmatig gepland"
+  },
+  "relation": {
+    "FS": "EB",
+    "SS": "BB",
+    "FF": "EE",
+    "SF": "BE"
+  },
+  "indicator": {
+    "notes": "Heeft notities",
+    "milestone": "Mijlpaal",
+    "inactive": "Inactief",
+    "constraint": "Beperking: {type}",
+    "completed": "Voltooid",
+    "critical": "Kritiek"
+  },
   "empty": "Er is geen project geopend."
 }

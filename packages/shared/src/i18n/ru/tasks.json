@@ -39,9 +39,29 @@
     "finishNoEarlierThan": "Окончание не ранее",
     "finishNoLaterThan": "Окончание не позднее"
   },
-  "type": { "fixedUnits": "Фиксированные единицы", "fixedDuration": "Фиксированная длительность", "fixedWork": "Фиксированные трудозатраты" },
-  "mode": { "auto": "Автоматическое планирование", "manual": "Ручное планирование" },
-  "relation": { "FS": "ОН", "SS": "НН", "FF": "ОО", "SF": "НО" },
-  "indicator": { "notes": "Есть заметки", "milestone": "Веха", "inactive": "Неактивная", "constraint": "Ограничение: {type}", "completed": "Завершена", "critical": "Критическая" },
+  "constraintNone": "{type} (без ограничения)",
+  "type": {
+    "fixedUnits": "Фиксированные единицы",
+    "fixedDuration": "Фиксированная длительность",
+    "fixedWork": "Фиксированные трудозатраты"
+  },
+  "mode": {
+    "auto": "Автоматическое планирование",
+    "manual": "Ручное планирование"
+  },
+  "relation": {
+    "FS": "ОН",
+    "SS": "НН",
+    "FF": "ОО",
+    "SF": "НО"
+  },
+  "indicator": {
+    "notes": "Есть заметки",
+    "milestone": "Веха",
+    "inactive": "Неактивная",
+    "constraint": "Ограничение: {type}",
+    "completed": "Завершена",
+    "critical": "Критическая"
+  },
   "empty": "Проект не открыт."
 }

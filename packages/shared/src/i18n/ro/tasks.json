@@ -39,9 +39,29 @@
     "finishNoEarlierThan": "Sfârșit nu mai devreme de",
     "finishNoLaterThan": "Sfârșit nu mai târziu de"
   },
-  "type": { "fixedUnits": "Unități fixe", "fixedDuration": "Durată fixă", "fixedWork": "Muncă fixă" },
-  "mode": { "auto": "Planificare automată", "manual": "Planificare manuală" },
-  "relation": { "FS": "FS", "SS": "SS", "FF": "FF", "SF": "SF" },
-  "indicator": { "notes": "Are note", "milestone": "Jalon", "inactive": "Inactivă", "constraint": "Constrângere: {type}", "completed": "Finalizată", "critical": "Critică" },
+  "constraintNone": "{type} (fără constrângere)",
+  "type": {
+    "fixedUnits": "Unități fixe",
+    "fixedDuration": "Durată fixă",
+    "fixedWork": "Muncă fixă"
+  },
+  "mode": {
+    "auto": "Planificare automată",
+    "manual": "Planificare manuală"
+  },
+  "relation": {
+    "FS": "FS",
+    "SS": "SS",
+    "FF": "FF",
+    "SF": "SF"
+  },
+  "indicator": {
+    "notes": "Are note",
+    "milestone": "Jalon",
+    "inactive": "Inactivă",
+    "constraint": "Constrângere: {type}",
+    "completed": "Finalizată",
+    "critical": "Critică"
+  },
   "empty": "Niciun proiect deschis."
 }
