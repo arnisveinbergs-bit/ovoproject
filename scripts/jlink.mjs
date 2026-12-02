@@ -76,7 +76,12 @@ if (
 }
 rmSync(out, { recursive: true, force: true });
 const jlink = join(home, 'bin', exe('jlink'));
+// Cross-linking (CI builds the Apple silicon runtime on an Intel runner): point this at the
+// `jmods` folder of a JDK for the target platform, same version as the host JDK. The result
+// cannot be executed on the host, so the version check is skipped.
+const crossModulePath = process.env.OVOPROJECT_JLINK_MODULE_PATH;
 const argv = [
+  ...(crossModulePath ? ['--module-path', crossModulePath] : []),
   '--add-modules',
   MODULES.join(','),
   '--strip-debug',
@@ -99,5 +104,6 @@ const makeWritable = (dir) => {
   }
 };
 makeWritable(out);
-console.log(spawnSync(javaBin, ['-version'], { encoding: 'utf8' }).stderr.trim());
+if (crossModulePath) console.log(`cross-linked from ${crossModulePath}`);
+else console.log(spawnSync(javaBin, ['-version'], { encoding: 'utf8' }).stderr.trim());
 console.log(`runtime written to ${out}`);

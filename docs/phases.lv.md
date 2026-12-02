@@ -566,3 +566,10 @@ Tauri lietotnei nebija savas izvēlnes, macOS rādīja tikai noklusēto (File �
 priekšteču un resursu izvēles saraksti tabulas šūnās, Ganta uzvedne par kritiskumu/rezervi/
 ierobežojumu, darbvirsmas izvēlņu josla, `jlink.mjs` atstāj runtime rakstāmu.
 
+GitHub macOS arm64 runneri 2026-12-02 pēcpusdienā nebija pieejami (pieci mēģinājumi nokrita ar
+"job was not acquired by Runner … capacity constraints"), tāpēc `desktop.yml` Apple silicon būve
+pārcelta uz `macos-15-intel` ar krustbūvi: Rust mērķis `aarch64-apple-darwin`, Java runtime
+jlinkots no arm64 Temurin JDK `jmods` (`OVOPROJECT_JLINK_MODULE_PATH`, `jlink.mjs`). Lokāli uz šī
+Mac `.dmg` solis krīt ar macOS 27 `hdiutil` brīdinājumu — `.dmg` jātaisa ar
+`hdiutil create -srcfolder` pašrocīgi.
+

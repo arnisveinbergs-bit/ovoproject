@@ -26,10 +26,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Built on the Intel runner: GitHub's macOS arm64 runners are often unavailable for
+          # hours ("job was not acquired by Runner"). Rust cross-compiles to aarch64 there and
+          # the Java runtime is jlinked from the aarch64 JDK's jmods (cross-jdk below).
           - name: macOS (Apple silicon)
-            os: macos-latest
+            os: macos-15-intel
             target: aarch64-apple-darwin
             platform: darwin-aarch64
+            cross-jdk: mac/aarch64
           - name: macOS (Intel)
             os: macos-15-intel
             target: x86_64-apple-darwin
@@ -92,6 +96,19 @@ jobs:
 
       - name: Build the file bridge (MPXJ)
         run: mvn -B -q -f apps/filebridge/pom.xml -DskipTests package
+
+      - name: Fetch the target platform's JDK modules (cross-build)
+        if: matrix.cross-jdk != ''
+        shell: bash
+        run: |
+          # Same Temurin 21 GA as setup-java resolves, for the target platform; only its jmods are used.
+          curl -fsSL -o "$RUNNER_TEMP/cross-jdk.tar.gz" "https://api.adoptium.net/v3/binary/latest/21/ga/${{ matrix.cross-jdk }}/jdk/hotspot/normal/eclipse"
+          mkdir -p "$RUNNER_TEMP/cross-jdk"
+          tar -xzf "$RUNNER_TEMP/cross-jdk.tar.gz" -C "$RUNNER_TEMP/cross-jdk" --strip-components=1
+          jmods="$RUNNER_TEMP/cross-jdk/Contents/Home/jmods"
+          [ -d "$jmods" ] || jmods="$RUNNER_TEMP/cross-jdk/jmods"
+          ls "$jmods" | head -3
+          echo "OVOPROJECT_JLINK_MODULE_PATH=$jmods" >> "$GITHUB_ENV"
 
       - name: Build the bundled Java runtime (jlink)
         run: node scripts/jlink.mjs --force
