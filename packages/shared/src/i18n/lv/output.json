@@ -1,12 +1,22 @@
 {
-  "menu": { "title": "Izvade", "print": "Drukāt…", "exportExcel": "Eksportēt uz Excel…", "exportCsv": "Eksportēt uz CSV…", "find": "Meklēt…" },
+  "menu": {
+    "title": "Izvade",
+    "print": "Drukāt…",
+    "exportExcel": "Eksportēt uz Excel…",
+    "exportCsv": "Eksportēt uz CSV…",
+    "find": "Meklēt…"
+  },
   "print": {
     "title": "Drukāt",
     "hint": "Pašreizējais skats tiek izkārtots lapās. PDF: sistēmas drukas dialogā izvēlieties “Saglabāt kā PDF”.",
+    "usageHint": "Katrs uzdevums un resurss tiek drukāts ar izvērstām piešķīrumu rindām. PDF: sistēmas drukas dialogā izvēlieties “Saglabāt kā PDF”.",
+    "networkHint": "Diagramma tiek sadalīta pa lapām ar veselām kastītēm katrā; saites, kas iziet no lapas, turpinās nākamajā. PDF: sistēmas drukas dialogā izvēlieties “Saglabāt kā PDF”.",
     "content": "Saturs",
     "contentTableGantt": "Tabula un Ganta diagramma",
     "contentTable": "Tikai tabula",
     "contentGantt": "Tikai Ganta diagramma",
+    "contentTableUsage": "Tabula un detaļas",
+    "contentUsage": "Tikai detaļas",
     "paper": "Papīrs",
     "orientation": "Orientācija",
     "portrait": "Portrets",
@@ -21,7 +31,14 @@
     "rowsPerPage": "{rows} rindas lapā",
     "preparing": "Sagatavo {done}/{total} lapas…",
     "printButton": "Drukāt",
-    "legend": { "task": "Uzdevums", "critical": "Kritiskais", "summary": "Kopsavilkums", "milestone": "Atskaites punkts", "baseline": "Bāzes plāns", "progress": "Izpilde" }
+    "legend": {
+      "task": "Uzdevums",
+      "critical": "Kritiskais",
+      "summary": "Kopsavilkums",
+      "milestone": "Atskaites punkts",
+      "baseline": "Bāzes plāns",
+      "progress": "Izpilde"
+    }
   },
   "export": {
     "excelTitle": "Eksportēt uz Excel",
@@ -45,5 +62,14 @@
     "pasteErrors": "{count, plural, one {# vērtību neizdevās ielīmēt} other {# vērtības neizdevās ielīmēt}}.",
     "undo": "Ielīmēšana"
   },
-  "find": { "placeholder": "Meklēt tabulā…", "count": "{current} no {total}", "none": "Nav atbilstību", "next": "Nākamais", "previous": "Iepriekšējais", "close": "Aizvērt", "column": "Kolonna", "allColumns": "Visas kolonnas" }
+  "find": {
+    "placeholder": "Meklēt tabulā…",
+    "count": "{current} no {total}",
+    "none": "Nav atbilstību",
+    "next": "Nākamais",
+    "previous": "Iepriekšējais",
+    "close": "Aizvērt",
+    "column": "Kolonna",
+    "allColumns": "Visas kolonnas"
+  }
 }

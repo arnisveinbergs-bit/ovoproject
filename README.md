@@ -151,10 +151,15 @@ The toolbar menu **OvoTask** exchanges tasks with an OvoTask server (`packages/o
 
 ## Printing, export, clipboard and find
 
-- **Output → Print…** (⌘P / Ctrl+P): title, content (table + Gantt, table, Gantt), paper
-  size, orientation, fit to page width and the timescale range. Pages carry the visible table
+- **Output → Print…** (⌘P / Ctrl+P): title, content (table + chart, table, chart), paper
+  size, orientation, fit to page width and the timescale range. The page layout follows the
+  current view: the Gantt views (and the sheets, calendar and timeline) print the visible table
   columns on the left and an image of the Gantt chart rendered by the same canvas renderer as
-  the screen on the right. PDF: choose “Save as PDF” in the system print dialog.
+  the screen on the right; **Task Usage / Resource Usage** print the name / work / units / cost
+  table with the timephased work cells (over-allocations tinted, every row expanded), the
+  timescale split into page-wide strips; the **Network Diagram** is tiled across pages with
+  whole boxes per page, painted by the same canvas painter as on screen ("fit to page width"
+  shrinks the boxes down to 60 %). PDF: choose “Save as PDF” in the system print dialog.
 - **Output → Export to Excel… / CSV…**: the current table (visible columns, current filter,
   sort and grouping) as `.xlsx` with typed cells (dates, percentages, currency, flags), a
   frozen header and outline levels — optionally with a Resources sheet — or as CSV with a

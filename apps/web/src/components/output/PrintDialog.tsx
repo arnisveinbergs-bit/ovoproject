@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { desktop } from '@/bridge/tauri';
 import { isTauri } from '@/lib/platform';
 import { Button } from '@/ui/button';
-import { PAPERS, pageArea, type PrintSettings } from './print';
+import { PAPERS, pageArea, type PrintKind, type PrintSettings } from './print';
 
 const input = 'h-8 w-full rounded-md border border-border bg-surface px-2 text-sm';
 
@@ -13,6 +13,8 @@ export interface PrintDialogProps {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   initial: PrintSettings;
+  /** Page layout of the current view; decides which options apply. */
+  kind: PrintKind;
   rowCount: number;
   /** Mounts the print layout; resolves once every page is rendered. */
   prepare: (
@@ -27,6 +29,7 @@ export const PrintDialog = ({
   open,
   onOpenChange,
   initial,
+  kind,
   rowCount,
   prepare,
   cleanup,
@@ -78,7 +81,7 @@ export const PrintDialog = ({
         <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[520px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded-lg border bg-surface p-5 shadow-panel">
           <Dialog.Title className="text-base font-semibold">{t('print.title')}</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-fg-muted">
-            {t('print.hint')}
+            {kind === 'usage' ? t('print.usageHint') : kind === 'network' ? t('print.networkHint') : t('print.hint')}
           </Dialog.Description>
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <label className="col-span-2 flex flex-col gap-1">
@@ -90,18 +93,24 @@ export const PrintDialog = ({
                 placeholder={t('print.headerHint')}
               />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-fg-muted">{t('print.content')}</span>
-              <select
-                className={input}
-                value={s.content}
-                onChange={(e) => set({ content: e.target.value as PrintSettings['content'] })}
-              >
-                <option value="both">{t('print.contentTableGantt')}</option>
-                <option value="table">{t('print.contentTable')}</option>
-                <option value="gantt">{t('print.contentGantt')}</option>
-              </select>
-            </label>
+            {kind !== 'network' ? (
+              <label className="flex flex-col gap-1">
+                <span className="text-fg-muted">{t('print.content')}</span>
+                <select
+                  className={input}
+                  value={s.content}
+                  onChange={(e) => set({ content: e.target.value as PrintSettings['content'] })}
+                >
+                  <option value="both">
+                    {kind === 'usage' ? t('print.contentTableUsage') : t('print.contentTableGantt')}
+                  </option>
+                  <option value="table">{t('print.contentTable')}</option>
+                  <option value="gantt">
+                    {kind === 'usage' ? t('print.contentUsage') : t('print.contentGantt')}
+                  </option>
+                </select>
+              </label>
+            ) : null}
             <label className="flex flex-col gap-1">
               <span className="text-fg-muted">{t('print.paper')}</span>
               <select
@@ -137,7 +146,7 @@ export const PrintDialog = ({
                 {t('print.portrait')}
               </label>
             </fieldset>
-            <fieldset className="flex flex-col gap-1">
+            <fieldset className={kind === 'network' ? 'hidden' : 'flex flex-col gap-1'}>
               <legend className="text-fg-muted">{t('print.dates')}</legend>
               <label className="flex items-center gap-2">
                 <input
@@ -182,13 +191,15 @@ export const PrintDialog = ({
               />
               {t('print.fitWidth')}
             </label>
-            <div className="col-span-2 text-xs text-fg-muted">
-              {t('print.rowsPerPage', { rows: rowsPerPage })} ·{' '}
-              {t('print.pageOf', {
-                page: 1,
-                pages: Math.max(1, Math.ceil(rowCount / rowsPerPage)),
-              })}
-            </div>
+            {kind !== 'network' ? (
+              <div className="col-span-2 text-xs text-fg-muted">
+                {t('print.rowsPerPage', { rows: rowsPerPage })} ·{' '}
+                {t('print.pageOf', {
+                  page: 1,
+                  pages: Math.max(1, Math.ceil(rowCount / rowsPerPage)),
+                })}
+              </div>
+            ) : null}
           </div>
           {progress ? (
             <p className="mt-3 text-sm text-fg-muted">{t('print.preparing', progress)}</p>

@@ -1,7 +1,19 @@
 /** Print settings and page geometry (CSS px at 96 dpi). */
 
+import type { ViewKind } from '@ovoproject/core';
+
 export type PaperId = 'a4' | 'a3' | 'letter' | 'legal';
+/** Table and chart, table only, or chart only ("chart" is the Gantt or the usage details). */
 export type PrintContent = 'both' | 'table' | 'gantt';
+/** Which page layout a view prints with. */
+export type PrintKind = 'gantt' | 'usage' | 'network';
+
+export const printKindOf = (view: ViewKind): PrintKind =>
+  view === 'taskUsage' || view === 'resourceUsage'
+    ? 'usage'
+    : view === 'network'
+      ? 'network'
+      : 'gantt';
 
 export interface PrintSettings {
   content: PrintContent;
@@ -26,6 +38,29 @@ export const PAGE_HEADER_PX = 40;
 export const PAGE_FOOTER_PX = 18;
 
 export const mmToPx = (mm: number) => (mm / 25.4) * 96;
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Time span to print: the data's own extent, or the chosen range; a day on either side
+ * and a 30-day minimum so an empty plan still gets a timescale.
+ */
+export const printSpan = (
+  minMs: number,
+  maxMs: number,
+  s: Pick<PrintSettings, 'dates' | 'from' | 'to'>,
+  localToMs: (local: string) => number,
+): { min: number; max: number } => {
+  let min = minMs;
+  let max = maxMs;
+  if (s.dates === 'range') {
+    min = localToMs(`${s.from}T00:00:00`);
+    max = localToMs(`${s.to}T23:59:59`);
+  }
+  if (!Number.isFinite(min)) min = Date.now();
+  if (!Number.isFinite(max) || max <= min) max = min + 30 * DAY_MS;
+  return { min, max };
+};
 
 /** Printable area of a page in CSS pixels. */
 export const pageArea = (

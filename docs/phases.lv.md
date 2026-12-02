@@ -366,8 +366,9 @@ Jauna pakotne `packages/ovotask` un rīkjoslas izvēlne **OvoTask** tīmekļa/da
 
 ### Ierobežojumi
 - PDF tiek radīts caur sistēmas drukas dialogu (nav sava PDF ģeneratora) — tāpat kā PP365.
-- Drukā netiek iekļauti Uzdevumu/Resursu noslodzes, Tīkla, Kalendāra un Laika joslas skati (tiem
-  var izmantot pārlūka/WebView standarta druku); drukas iestatījumi netiek saglabāti failā.
+- Drukā netiek iekļauti Kalendāra un Laika joslas skati (tiem var izmantot pārlūka/WebView
+  standarta druku); drukas iestatījumi netiek saglabāti failā. Noslodzes un Tīkla skati
+  pievienoti drukai 2026-12-02 (skat. zemāk).
 - `desktop.yml` vēl nav darbināts GitHub Actions vidē (pirmais palaidiens — ar tagu `v1.0.0` vai
   manuāli); Windows būvējums šajā Mac nav pārbaudāms.
 
@@ -406,3 +407,47 @@ angļu valodā: iespēju kopsavilkums, lejupielādes pa platformām, zināmie ie
 problēma). Mācība: uz viena taga var pastāvēt divi Release ieraksti — `releases/edit/v1.0.0`
 atvēra vecu tukšu melnrakstu no 2026-11-25, nevis GitHub Actions melnrakstu ar pielikumiem;
 tukšais ieraksts izdzēsts, publicēts pareizais ar visiem 8 pielikumiem.
+
+## Druka: noslodzes un tīkla skati (2026-12-02)
+
+Pēc v1.0.0 publicēšanas īpašnieks izvēlējās nākamo darbu: "drukā iekļaut noslodzes un tīkla
+skatus".
+
+### Kas uzbūvēts
+- `PrintView` kļuvis par sadalītāju pēc aktīvā skata (`printKindOf`): Ganta skati (arī lapas,
+  kalendārs, laika josla) → `GanttPrint` (līdzšinējais izkārtojums), Uzdevumu/Resursu noslodze →
+  `UsagePrint`, Tīkla diagramma → `NetworkPrint`. Kopīgs lapas rāmis `PrintPage` (virsraksts,
+  datums, "lapa X no Y", mērogs).
+- **Noslodzes druka** (`UsagePrint.tsx`): tīrs HTML (bez canvas) — kreisajā pusē tabula
+  Nosaukums / Darbs / Vienības / Izmaksas tādā pašā kolonnu dalījumā kā ekrānā, labajā — laika
+  skalas šūnas ar darbu periodā; pārslodzes šūnas resursu noslodzē iekrāsotas sarkanas; piešķīrumu
+  rindas kursīvā. Laika skala tiek dalīta joslās pa šūnu robežām (`splitStrips`), lapas kārtībā
+  "uz leju, tad pa labi". "Ietilpināt lapas platumā" izvēlas smalkāko tālummaiņu, kuras šūnu
+  rinda ietilpst pirmajā joslā; ja neietilpst pat ceturkšņi, tie tiek sašaurināti no 137 px līdz
+  72 px (vērtības "1 080 h" joprojām ietilpst). Visas rindas tiek drukātas izvērstas (ekrāna
+  sakļaušanas stāvoklis paliek komponentē).
+- Rindu veidošana un šūnu vērtības izdalītas tīrās funkcijās `views/usage/rows.ts`, ko lieto gan
+  ekrāna skati, gan druka; `buildUsageLayout` eksportēts no `UsageGrid`.
+- **Tīkla druka** (`NetworkPrint.tsx`): zīmēšana no `NetworkDiagram` izdalīta funkcijā
+  `paintNetwork(ctx, layout, …, viewRect)`, ko lieto gan ekrāns, gan druka. Lapas = veselu kolonnu
+  × rindu flīzes (`networkTiles`), griezums spraugu vidū, saites, kas iziet no lapas, turpinās
+  nākamajā. Katra flīze tiek uzzīmēta 2× izšķirtspējā gaišajā paletē (`LIGHT_PALETTE`) neatkarīgi
+  no ekrāna tēmas. "Ietilpināt" samazina kastītes līdz 60 %, tālāk — vairāk lapu.
+- Drukas dialogs pielāgojas skatam: noslodzei "Tabula un detaļas / Tikai tabula / Tikai detaļas",
+  tīklam nav satura un laika skalas opciju; katram savs paskaidrojums (6 valodās).
+- Ganta drukas uzlabojums: vienlaikus tiek montēti ne vairāk kā 8 momentuzņēmumi (agrāk — visi
+  uzreiz, un 70 lapu plānam kadri kļuva tik smagi, ka sagatavošana ilga minūtes; tagad ~19 s
+  Chrome).
+
+### Pārbaudīts
+- Testi: `print-layouts.test.ts` (skatu kartējums, laika spans, joslu dalīšana, tīkla flīzes,
+  noslodzes rindas un vērtības); visi 63 web testi un lokāļu paritāte zaļi; tsc un eslint tīri.
+- Pārlūkā ar paraugu (507 uzdevumi): Uzdevumu noslodze, Resursu noslodze (24 lapas, 4 joslas)
+  un Tīkla diagramma (21 lapa pie 0,6 mēroga) izkārtojas pareizi; Ganta druka joprojām strādā.
+  Piezīme: iebūvētajā Claude pārlūka panelī, kad tas ir paslēpts, animācijas kadri ir ierobežoti
+  līdz ~2/s, un Ganta momentuzņēmumi tur nepabeidzas — tā ir paneļa īpatnība, Chrome un
+  darbvirsmas lietotnē tā nav.
+
+### Ierobežojumi
+- Noslodzes druka vienmēr izvērsta; sakļautie uzdevumi/resursi netiek ņemti vērā.
+- Kalendāra un Laika joslas skati drukā joprojām rāda Ganta izkārtojumu.

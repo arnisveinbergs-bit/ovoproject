@@ -1,12 +1,22 @@
 {
-  "menu": { "title": "Ieșire", "print": "Tipărire…", "exportExcel": "Export în Excel…", "exportCsv": "Export în CSV…", "find": "Căutare…" },
+  "menu": {
+    "title": "Ieșire",
+    "print": "Tipărire…",
+    "exportExcel": "Export în Excel…",
+    "exportCsv": "Export în CSV…",
+    "find": "Căutare…"
+  },
   "print": {
     "title": "Tipărire",
     "hint": "Vizualizarea curentă este așezată pe pagini. PDF: alegeți „Salvare ca PDF” în dialogul de tipărire al sistemului.",
+    "usageHint": "Fiecare sarcină și resursă se tipărește cu rândurile de alocări extinse. PDF: alegeți „Salvare ca PDF” în dialogul de tipărire al sistemului.",
+    "networkHint": "Diagrama este împărțită pe pagini cu casete întregi pe fiecare; legăturile care ies din pagină continuă pe următoarea. PDF: alegeți „Salvare ca PDF” în dialogul de tipărire al sistemului.",
     "content": "Conținut",
     "contentTableGantt": "Tabel și diagramă Gantt",
     "contentTable": "Doar tabelul",
     "contentGantt": "Doar diagrama Gantt",
+    "contentTableUsage": "Tabel și detalii",
+    "contentUsage": "Doar detalii",
     "paper": "Hârtie",
     "orientation": "Orientare",
     "portrait": "Portret",
@@ -21,7 +31,14 @@
     "rowsPerPage": "{rows} rânduri pe pagină",
     "preparing": "Se pregătesc {done}/{total} pagini…",
     "printButton": "Tipărește",
-    "legend": { "task": "Sarcină", "critical": "Critică", "summary": "Rezumat", "milestone": "Jalon", "baseline": "Plan de referință", "progress": "Progres" }
+    "legend": {
+      "task": "Sarcină",
+      "critical": "Critică",
+      "summary": "Rezumat",
+      "milestone": "Jalon",
+      "baseline": "Plan de referință",
+      "progress": "Progres"
+    }
   },
   "export": {
     "excelTitle": "Export în Excel",
@@ -45,5 +62,14 @@
     "pasteErrors": "{count, plural, one {# valoare nu a putut fi lipită} few {# valori nu au putut fi lipite} other {# de valori nu au putut fi lipite}}.",
     "undo": "Lipire"
   },
-  "find": { "placeholder": "Caută în tabel…", "count": "{current} din {total}", "none": "Nicio potrivire", "next": "Următorul", "previous": "Anteriorul", "close": "Închide", "column": "Coloană", "allColumns": "Toate coloanele" }
+  "find": {
+    "placeholder": "Caută în tabel…",
+    "count": "{current} din {total}",
+    "none": "Nicio potrivire",
+    "next": "Următorul",
+    "previous": "Anteriorul",
+    "close": "Închide",
+    "column": "Coloană",
+    "allColumns": "Toate coloanele"
+  }
 }

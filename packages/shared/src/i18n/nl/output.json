@@ -1,12 +1,22 @@
 {
-  "menu": { "title": "Uitvoer", "print": "Afdrukken…", "exportExcel": "Exporteren naar Excel…", "exportCsv": "Exporteren naar CSV…", "find": "Zoeken…" },
+  "menu": {
+    "title": "Uitvoer",
+    "print": "Afdrukken…",
+    "exportExcel": "Exporteren naar Excel…",
+    "exportCsv": "Exporteren naar CSV…",
+    "find": "Zoeken…"
+  },
   "print": {
     "title": "Afdrukken",
     "hint": "De huidige weergave wordt over pagina's verdeeld. PDF: kies “Bewaar als PDF” in het afdrukvenster van het systeem.",
+    "usageHint": "Elke taak en resource wordt afgedrukt met uitgevouwen toewijzingsregels. PDF: kies “Opslaan als PDF” in het afdrukvenster van het systeem.",
+    "networkHint": "Het diagram wordt over pagina’s verdeeld met hele vakken per pagina; koppelingen die de pagina verlaten gaan op de volgende verder. PDF: kies “Opslaan als PDF” in het afdrukvenster van het systeem.",
     "content": "Inhoud",
     "contentTableGantt": "Tabel en Gantt-diagram",
     "contentTable": "Alleen tabel",
     "contentGantt": "Alleen Gantt-diagram",
+    "contentTableUsage": "Tabel en details",
+    "contentUsage": "Alleen details",
     "paper": "Papier",
     "orientation": "Oriëntatie",
     "portrait": "Staand",
@@ -21,7 +31,14 @@
     "rowsPerPage": "{rows} rijen per pagina",
     "preparing": "{done}/{total} pagina's voorbereiden…",
     "printButton": "Afdrukken",
-    "legend": { "task": "Taak", "critical": "Kritiek", "summary": "Samenvatting", "milestone": "Mijlpaal", "baseline": "Basislijn", "progress": "Voortgang" }
+    "legend": {
+      "task": "Taak",
+      "critical": "Kritiek",
+      "summary": "Samenvatting",
+      "milestone": "Mijlpaal",
+      "baseline": "Basislijn",
+      "progress": "Voortgang"
+    }
   },
   "export": {
     "excelTitle": "Exporteren naar Excel",
@@ -45,5 +62,14 @@
     "pasteErrors": "{count, plural, one {# waarde kon niet worden geplakt} other {# waarden konden niet worden geplakt}}.",
     "undo": "Plakken"
   },
-  "find": { "placeholder": "Zoeken in tabel…", "count": "{current} van {total}", "none": "Geen overeenkomsten", "next": "Volgende", "previous": "Vorige", "close": "Sluiten", "column": "Kolom", "allColumns": "Alle kolommen" }
+  "find": {
+    "placeholder": "Zoeken in tabel…",
+    "count": "{current} van {total}",
+    "none": "Geen overeenkomsten",
+    "next": "Volgende",
+    "previous": "Vorige",
+    "close": "Sluiten",
+    "column": "Kolom",
+    "allColumns": "Alle kolommen"
+  }
 }

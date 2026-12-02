@@ -1,12 +1,22 @@
 {
-  "menu": { "title": "Виведення", "print": "Друк…", "exportExcel": "Експорт в Excel…", "exportCsv": "Експорт у CSV…", "find": "Знайти…" },
+  "menu": {
+    "title": "Виведення",
+    "print": "Друк…",
+    "exportExcel": "Експорт в Excel…",
+    "exportCsv": "Експорт у CSV…",
+    "find": "Знайти…"
+  },
   "print": {
     "title": "Друк",
     "hint": "Поточне подання розбивається на сторінки. PDF: у системному діалозі друку виберіть «Зберегти як PDF».",
+    "usageHint": "Кожне завдання та ресурс друкуються з розгорнутими рядками призначень. PDF: у системному діалозі друку виберіть «Зберегти як PDF».",
+    "networkHint": "Діаграма розбивається на сторінки цілими блоками; зв’язки, що виходять за край сторінки, тривають на наступній. PDF: у системному діалозі друку виберіть «Зберегти як PDF».",
     "content": "Вміст",
     "contentTableGantt": "Таблиця та діаграма Ганта",
     "contentTable": "Лише таблиця",
     "contentGantt": "Лише діаграма Ганта",
+    "contentTableUsage": "Таблиця й деталі",
+    "contentUsage": "Лише деталі",
     "paper": "Папір",
     "orientation": "Орієнтація",
     "portrait": "Книжкова",
@@ -21,7 +31,14 @@
     "rowsPerPage": "{rows} рядків на сторінці",
     "preparing": "Підготовка {done}/{total} сторінок…",
     "printButton": "Друк",
-    "legend": { "task": "Завдання", "critical": "Критичне", "summary": "Сумарне", "milestone": "Віха", "baseline": "Базовий план", "progress": "Виконання" }
+    "legend": {
+      "task": "Завдання",
+      "critical": "Критичне",
+      "summary": "Сумарне",
+      "milestone": "Віха",
+      "baseline": "Базовий план",
+      "progress": "Виконання"
+    }
   },
   "export": {
     "excelTitle": "Експорт в Excel",
@@ -45,5 +62,14 @@
     "pasteErrors": "{count, plural, one {# значення не вдалося вставити} few {# значення не вдалося вставити} other {# значень не вдалося вставити}}.",
     "undo": "Вставлення"
   },
-  "find": { "placeholder": "Знайти в таблиці…", "count": "{current} з {total}", "none": "Збігів немає", "next": "Далі", "previous": "Назад", "close": "Закрити", "column": "Стовпець", "allColumns": "Усі стовпці" }
+  "find": {
+    "placeholder": "Знайти в таблиці…",
+    "count": "{current} з {total}",
+    "none": "Збігів немає",
+    "next": "Далі",
+    "previous": "Назад",
+    "close": "Закрити",
+    "column": "Стовпець",
+    "allColumns": "Усі стовпці"
+  }
 }

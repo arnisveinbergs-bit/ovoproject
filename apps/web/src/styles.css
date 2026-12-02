@@ -219,3 +219,38 @@ body {
 #print-root .print-gantt {
   flex: none;
 }
+#print-root .print-usage-th {
+  vertical-align: bottom;
+}
+#print-root .print-usage-top {
+  padding: 0;
+}
+#print-root .print-usage-tier {
+  position: relative;
+  height: 27px;
+  overflow: hidden;
+}
+#print-root .print-usage-tier > span {
+  position: absolute;
+  top: 0;
+  height: 27px;
+  padding: 0 6px;
+  border-right: 1px solid #c8c8c8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+#print-root .print-muted td {
+  color: #555;
+  font-style: italic;
+}
+#print-root .print-over {
+  color: #b91c1c;
+  background: #fee2e2;
+  font-weight: 600;
+}
+#print-root .print-tile {
+  flex: none;
+  overflow: hidden;
+}

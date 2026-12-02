@@ -22,7 +22,7 @@ import { ExportDialog } from './output/ExportDialog';
 import { FindBar } from './output/FindBar';
 import { PrintDialog } from './output/PrintDialog';
 import { PrintView } from './output/PrintView';
-import { defaultPrintSettings, type PrintSettings } from './output/print';
+import { defaultPrintSettings, printKindOf, type PrintSettings } from './output/print';
 
 const HEADER_HEIGHT = ROW_HEIGHT + 1;
 
@@ -40,7 +40,7 @@ export interface PlanViewProps {
 /** Table on the left, Gantt on the right, one shared vertical scroll position; other views by `ui.view`. */
 export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: PlanViewProps) => {
   const { t } = useTranslation();
-  const { doc } = useSession();
+  const { doc, version } = useSession();
   const ui = useUi();
   const locale = currentLocale();
   const [scrollTop, setScrollTop] = useState(0);
@@ -229,6 +229,7 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
         open={ui.outputDialog === 'print'}
         onOpenChange={closeOutput}
         initial={printInitial}
+        kind={printKindOf(view)}
         rowCount={rows.length}
         prepare={(settings, onProgress) => new Promise<void>((resolve) => setPrinting({ settings, onProgress, resolve }))}
         cleanup={() => setPrinting(null)}
@@ -236,6 +237,9 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
       {ui.outputDialog === 'excel' || ui.outputDialog === 'csv' ? <ExportDialog kind={ui.outputDialog} open onOpenChange={closeOutput} rows={rows as DisplayRow[]} columns={columnFields} /> : null}
       {printing ? (
         <PrintView
+          view={view}
+          version={version}
+          usageTableWidth={ui.tableWidth}
           settings={printing.settings}
           doc={doc}
           locale={locale}

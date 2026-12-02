@@ -9,10 +9,14 @@
   "print": {
     "title": "Print",
     "hint": "The current view is laid out on pages. PDF: choose “Save as PDF” in the system print dialog.",
+    "usageHint": "Every task and resource is printed with its assignment rows expanded. PDF: choose “Save as PDF” in the system print dialog.",
+    "networkHint": "The diagram is tiled across pages, whole boxes per page; links leaving a page continue on the next. PDF: choose “Save as PDF” in the system print dialog.",
     "content": "Content",
     "contentTableGantt": "Table and Gantt chart",
     "contentTable": "Table only",
     "contentGantt": "Gantt chart only",
+    "contentTableUsage": "Table and details",
+    "contentUsage": "Details only",
     "paper": "Paper",
     "orientation": "Orientation",
     "portrait": "Portrait",
@@ -27,7 +31,14 @@
     "rowsPerPage": "{rows} rows per page",
     "preparing": "Preparing {done}/{total} pages…",
     "printButton": "Print",
-    "legend": { "task": "Task", "critical": "Critical", "summary": "Summary", "milestone": "Milestone", "baseline": "Baseline", "progress": "Progress" }
+    "legend": {
+      "task": "Task",
+      "critical": "Critical",
+      "summary": "Summary",
+      "milestone": "Milestone",
+      "baseline": "Baseline",
+      "progress": "Progress"
+    }
   },
   "export": {
     "excelTitle": "Export to Excel",
