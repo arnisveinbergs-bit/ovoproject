@@ -39,10 +39,10 @@ jobs:
             target: x86_64-pc-windows-msvc
             platform: windows-x86_64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 26, cache: pnpm }
 
       - uses: actions/setup-java@v5
@@ -128,7 +128,7 @@ jobs:
           releaseDraft: true
           prerelease: false
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: desktop-${{ matrix.platform }}
           path: |
