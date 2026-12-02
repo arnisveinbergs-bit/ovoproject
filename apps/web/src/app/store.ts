@@ -29,6 +29,8 @@ export interface UiState {
   editRequest: { uid: number; column: string } | null;
   /** Timestamp token: ask the Gantt to scroll to the selected task. */
   scrollToSelected: number;
+  /** Zoom step asked for from outside the plan view (native menu): -1 out, 1 in, 0 fit. */
+  zoomRequest: { direction: -1 | 1 | 0; at: number } | null;
   /** "Save as…" dialog visibility. */
   saveAsOpen: boolean;
   /** Open OvoTask dialog, if any. */
@@ -69,6 +71,7 @@ let ui: UiState = {
   tableWidth: 620,
   editRequest: null,
   scrollToSelected: 0,
+  zoomRequest: null,
   saveAsOpen: false,
   ovotaskDialog: null,
   outputDialog: null,

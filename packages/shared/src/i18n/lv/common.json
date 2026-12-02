@@ -7,7 +7,22 @@
     "file": "Fails",
     "edit": "Rediģēt",
     "view": "Skats",
-    "help": "Palīdzība"
+    "project": "Projekts",
+    "window": "Logs",
+    "about": "Par OvoProject",
+    "services": "Pakalpojumi",
+    "hide": "Paslēpt OvoProject",
+    "hideOthers": "Paslēpt pārējās",
+    "showAll": "Rādīt visas",
+    "quit": "Aizvērt OvoProject",
+    "closeWindow": "Aizvērt logu",
+    "cut": "Izgriezt",
+    "copy": "Kopēt",
+    "paste": "Ielīmēt",
+    "selectAll": "Atlasīt visu",
+    "minimize": "Minimizēt",
+    "zoomWindow": "Mainīt loga izmēru",
+    "fullscreen": "Pilnekrāna režīms"
   },
   "action": {
     "new": "Jauns",

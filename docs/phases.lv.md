@@ -534,3 +534,29 @@ priekštečus (saites, kurām abi gali ir kritiski). Rindas veido tīrā funkcij
 nes gatavus tekstus; 6 valodas (`common.json` → `gantt.tip.*`). Testi `gantt-tooltip.test.ts`;
 pārbaudīts Chrome ar paraugu.
 
+## Darbvirsmas izvēlņu josla (2026-12-02)
+
+Īpašnieks: "Nav izvēlnes atvērt, saglabāt u.t.t., arī pārējās izvēlnes ir gandrīz tukšas" —
+Tauri lietotnei nebija savas izvēlnes, macOS rādīja tikai noklusēto (File → Close Window).
+
+### Kas uzbūvēts
+- Rust komanda `set_app_menu(spec)` (`lib.rs`): web puse apraksta izvēlni JSON (apakšizvēlnes,
+  vienumi ar id/nosaukumu/īsinājumtaustiņu, atdalītāji, sistēmas vienumi about/quit/hide/
+  copy/paste/select_all/close_window/minimize/fullscreen…), Rust to uzbūvē ar `MenuBuilder` un
+  `app.set_menu`; izvēlētā vienuma id tiek nosūtīts web pusei kā `menu` notikums.
+- `apps/web/src/app/menu.ts`: `buildMenuSpec` (nosaukumi no esošajām i18n atslēgām, jaunas
+  tikai `menu.*` sešās valodās) un `runMenuCommand` (tās pašas darbības, ko lieto rīkjosla).
+  Izvēlnes: OvoProject (macOS), Fails, Rediģēt, Skats, Projekts (arī OvoTask dialogi), Logs.
+  Bez projekta ar projektu saistītie vienumi ir neaktīvi; izvēlne tiek pārbūvēta, mainot valodu
+  vai atverot/aizverot projektu.
+- Īsinājumtaustiņi izvēlnē (⌘N/⌘O/⌘S/⇧⌘S/⌘P/⌘F/⌘Z/⇧⌘Z/⌘I/⌘=/⌘-/⌘0/F9) macOS tiek apstrādāti
+  pirms WebView, tāpēc "Atsaukt" izvēlnē teksta laukā izsauc lauka paša atsaukšanu
+  (`document.execCommand('undo')`), citur — dokumenta atsaukšanu.
+- Tālummaiņa no izvēlnes iet caur `ui.zoomRequest`, uz ko reaģē `PlanView`.
+- Atradums: `tauri-build` kopē resursus uz `target/debug`, un jlink runtime faili ir tikai
+  lasāmi — atkārtota būve krīt ar "Permission denied", līdz `chmod -R u+w target/debug/runtime`.
+
+### Ierobežojumi
+- Izvēlnes atzīmes (kritiskie, bāzes plāns, rezerve) ir pārslēdzējas bez ķeksīša stāvokļa.
+- Pārlūka versijā izvēlnes nav (tur ir rīkjosla un tastatūras īsinājumi).
+

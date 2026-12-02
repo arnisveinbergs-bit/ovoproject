@@ -7,7 +7,22 @@
     "file": "Файл",
     "edit": "Редагувати",
     "view": "Вигляд",
-    "help": "Довідка"
+    "project": "Проєкт",
+    "window": "Вікно",
+    "about": "Про OvoProject",
+    "services": "Служби",
+    "hide": "Сховати OvoProject",
+    "hideOthers": "Сховати інші",
+    "showAll": "Показати всі",
+    "quit": "Завершити OvoProject",
+    "closeWindow": "Закрити вікно",
+    "cut": "Вирізати",
+    "copy": "Копіювати",
+    "paste": "Вставити",
+    "selectAll": "Вибрати все",
+    "minimize": "Згорнути",
+    "zoomWindow": "Змінити розмір",
+    "fullscreen": "Повноекранний режим"
   },
   "action": {
     "new": "Створити",

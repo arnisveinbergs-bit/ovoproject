@@ -6,7 +6,83 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use bridge::{BridgeError, BridgeState};
+use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::{AppHandle, Emitter, Manager, State};
+
+/// One entry of a native menu, as the web app describes it (labels come from its i18n).
+#[derive(serde::Deserialize)]
+struct MenuItemSpec {
+    /// Custom item: emitted to the web view as the `menu` event payload.
+    id: Option<String>,
+    label: Option<String>,
+    /// Tauri accelerator, e.g. "CmdOrCtrl+Shift+S".
+    accelerator: Option<String>,
+    /// Native item: about, quit, hide, hide_others, show_all, services, close_window,
+    /// minimize, maximize, fullscreen, undo, redo, cut, copy, paste, select_all.
+    predefined: Option<String>,
+    separator: Option<bool>,
+    enabled: Option<bool>,
+}
+
+#[derive(serde::Deserialize)]
+struct SubmenuSpec {
+    label: String,
+    items: Vec<MenuItemSpec>,
+}
+
+fn build_menu(app: &AppHandle, spec: &[SubmenuSpec]) -> tauri::Result<Menu<tauri::Wry>> {
+    let mut menu = MenuBuilder::new(app);
+    for sub in spec {
+        let mut sb = SubmenuBuilder::new(app, &sub.label);
+        for it in &sub.items {
+            if it.separator.unwrap_or(false) {
+                sb = sb.separator();
+                continue;
+            }
+            let label = it.label.as_deref();
+            if let Some(kind) = it.predefined.as_deref() {
+                let item = match kind {
+                    "about" => PredefinedMenuItem::about(app, label, None)?,
+                    "quit" => PredefinedMenuItem::quit(app, label)?,
+                    "hide" => PredefinedMenuItem::hide(app, label)?,
+                    "hide_others" => PredefinedMenuItem::hide_others(app, label)?,
+                    "show_all" => PredefinedMenuItem::show_all(app, label)?,
+                    "services" => PredefinedMenuItem::services(app, label)?,
+                    "close_window" => PredefinedMenuItem::close_window(app, label)?,
+                    "minimize" => PredefinedMenuItem::minimize(app, label)?,
+                    "maximize" => PredefinedMenuItem::maximize(app, label)?,
+                    "fullscreen" => PredefinedMenuItem::fullscreen(app, label)?,
+                    "undo" => PredefinedMenuItem::undo(app, label)?,
+                    "redo" => PredefinedMenuItem::redo(app, label)?,
+                    "cut" => PredefinedMenuItem::cut(app, label)?,
+                    "copy" => PredefinedMenuItem::copy(app, label)?,
+                    "paste" => PredefinedMenuItem::paste(app, label)?,
+                    "select_all" => PredefinedMenuItem::select_all(app, label)?,
+                    _ => continue,
+                };
+                sb = sb.item(&item);
+                continue;
+            }
+            if let (Some(id), Some(text)) = (it.id.as_deref(), label) {
+                let mut b = MenuItemBuilder::with_id(id, text).enabled(it.enabled.unwrap_or(true));
+                if let Some(acc) = it.accelerator.as_deref() {
+                    b = b.accelerator(acc);
+                }
+                sb = sb.item(&b.build(app)?);
+            }
+        }
+        menu = menu.item(&sb.build()?);
+    }
+    menu.build()
+}
+
+/// The web app installs (and on a language change re-installs) the native menu bar.
+#[tauri::command]
+fn set_app_menu(app: AppHandle, spec: Vec<SubmenuSpec>) -> Result<(), String> {
+    let menu = build_menu(&app, &spec).map_err(|e| e.to_string())?;
+    app.set_menu(menu).map_err(|e| e.to_string())?;
+    Ok(())
+}
 
 /// Files the OS asked us to open (Finder double-click, `open -a`) before the web view was ready.
 #[derive(Default)]
@@ -115,8 +191,12 @@ pub fn run() {
             write_text_file_with_backup,
             write_binary_file_with_backup,
             write_temp_file,
-            take_pending_open_files
+            take_pending_open_files,
+            set_app_menu
         ])
+        .on_menu_event(|app, event| {
+            let _ = app.emit("menu", event.id().0.clone());
+        })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::Destroyed = event {
                 bridge::shutdown(window.state::<BridgeState>().inner());

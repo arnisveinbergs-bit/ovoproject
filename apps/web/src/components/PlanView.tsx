@@ -145,6 +145,12 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
     [zoom, originMs, spanStart, spanEnd, ui.tableWidth],
   );
 
+  useEffect(() => {
+    if (!ui.zoomRequest) return;
+    changeZoom(ui.zoomRequest.direction);
+    setUi({ zoomRequest: null });
+  }, [ui.zoomRequest, changeZoom]);
+
   const openedRef = useRef<string | null>(null);
   useEffect(() => {
     const key = `${ui.fileName}|${doc.source.path}|${doc.tasks.length > 0}`;

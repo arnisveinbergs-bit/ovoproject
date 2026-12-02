@@ -7,7 +7,22 @@
     "file": "Файл",
     "edit": "Правка",
     "view": "Вид",
-    "help": "Справка"
+    "project": "Проект",
+    "window": "Окно",
+    "about": "О программе OvoProject",
+    "services": "Службы",
+    "hide": "Скрыть OvoProject",
+    "hideOthers": "Скрыть остальные",
+    "showAll": "Показать все",
+    "quit": "Завершить OvoProject",
+    "closeWindow": "Закрыть окно",
+    "cut": "Вырезать",
+    "copy": "Копировать",
+    "paste": "Вставить",
+    "selectAll": "Выбрать всё",
+    "minimize": "Свернуть",
+    "zoomWindow": "Изменить размер",
+    "fullscreen": "Полноэкранный режим"
   },
   "action": {
     "new": "Создать",

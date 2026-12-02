@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
 import { openDevPathFromUrl, openFileObject, openPath, openWithDialog, refreshBridgeState } from '@/app/files';
+import { buildMenuSpec, runMenuCommand, type MenuContext } from '@/app/menu';
 import { saveCurrent } from '@/app/save';
 import { session, setUi, useUi } from '@/app/store';
 import { StatusBar } from '@/components/StatusBar';
@@ -10,7 +12,7 @@ import { useWorkingTimeDialog } from '@/components/calendars';
 import { useProjectInfoDialog } from '@/components/project-info';
 import { Toolbar } from '@/components/Toolbar';
 import { Welcome } from '@/components/Welcome';
-import { isTauri } from '@/lib/platform';
+import { isMac, isTauri } from '@/lib/platform';
 import { cn } from '@/lib/cn';
 
 const useShortcuts = () => {
@@ -51,6 +53,29 @@ const useShortcuts = () => {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [ui.hasProject, ui.fileName, ui.filePath]);
+};
+
+/**
+ * Desktop: the native menu bar. Rebuilt when the language or the project state changes;
+ * item ids come back as `menu` events and run the same actions as the toolbar.
+ */
+const useNativeMenu = (ctx: MenuContext) => {
+  const ui = useUi();
+  const { i18n } = useTranslation();
+  const ctxRef = { current: ctx };
+  ctxRef.current = ctx;
+  useEffect(() => {
+    if (!isTauri()) return;
+    void import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_app_menu', { spec: buildMenuSpec(ui.hasProject, isMac()) })).catch(() => undefined);
+  }, [ui.hasProject, i18n.resolvedLanguage]);
+  useEffect(() => {
+    if (!isTauri()) return;
+    let unlisten: (() => void) | undefined;
+    void import('@tauri-apps/api/event').then(async ({ listen }) => {
+      unlisten = await listen<string>('menu', (e) => runMenuCommand(e.payload, ctxRef.current));
+    });
+    return () => unlisten?.();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 };
 
 /** Dropped files: paths inside Tauri, File objects in the browser. */
@@ -95,6 +120,7 @@ export const App = () => {
   const workingTime = useWorkingTimeDialog();
   const projectInfo = useProjectInfoDialog();
   useShortcuts();
+  useNativeMenu({ openTask: taskInfo.open, openWorkingTime: workingTime.open, openProjectInfo: projectInfo.open });
   const { dragging, browserProps } = useFileDrop();
   // Desktop: files passed by the OS (file associations, `open -a`), at launch and later.
   useEffect(() => {

@@ -157,6 +157,16 @@ outline level, with its ID) or every resource, with a filter box. Ticking adds a
 finish-to-start link or a 100 % assignment, unticking removes it; each tick is one undoable
 edit and the cell text updates, so typing `12SS+2d` or `Anna[50%]` in the cell keeps working.
 
+## Native menu bar (desktop)
+
+The desktop app has a full menu bar: File (new, open, save, save as, print, Excel/CSV
+export), Edit (undo/redo, cut/copy/paste, find, task editing, task information), View (the
+nine views, zoom, Gantt toggles, expand/collapse), Project (project information, working
+time, recalculate, OvoTask) and Window. The web app describes the menu, with labels from its
+own translations, and sends it to the Rust shell (`set_app_menu`); chosen items come back as a
+`menu` event and run the same actions as the toolbar (`apps/web/src/app/menu.ts`). The menu is
+rebuilt when the language or the project state changes.
+
 ## Printing, export, clipboard and find
 
 - **Output → Print…** (⌘P / Ctrl+P): title, content (table + chart, table, chart), paper

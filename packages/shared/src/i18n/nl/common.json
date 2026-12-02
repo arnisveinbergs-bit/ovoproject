@@ -4,10 +4,25 @@
     "untitled": "Naamloos project"
   },
   "menu": {
-    "file": "Bestand",
-    "edit": "Bewerken",
+    "file": "Archief",
+    "edit": "Wijzig",
     "view": "Weergave",
-    "help": "Help"
+    "project": "Project",
+    "window": "Venster",
+    "about": "Over OvoProject",
+    "services": "Voorzieningen",
+    "hide": "Verberg OvoProject",
+    "hideOthers": "Verberg andere",
+    "showAll": "Toon alles",
+    "quit": "Stop OvoProject",
+    "closeWindow": "Sluit venster",
+    "cut": "Knip",
+    "copy": "Kopieer",
+    "paste": "Plak",
+    "selectAll": "Selecteer alles",
+    "minimize": "Minimaliseer",
+    "zoomWindow": "Zoom",
+    "fullscreen": "Schakel schermvullend in/uit"
   },
   "action": {
     "new": "Nieuw",

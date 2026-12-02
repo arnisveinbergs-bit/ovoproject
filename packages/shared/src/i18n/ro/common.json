@@ -7,7 +7,22 @@
     "file": "Fișier",
     "edit": "Editare",
     "view": "Vizualizare",
-    "help": "Ajutor"
+    "project": "Proiect",
+    "window": "Fereastră",
+    "about": "Despre OvoProject",
+    "services": "Servicii",
+    "hide": "Ascunde OvoProject",
+    "hideOthers": "Ascunde celelalte",
+    "showAll": "Afișează tot",
+    "quit": "Închide OvoProject",
+    "closeWindow": "Închide fereastra",
+    "cut": "Decupează",
+    "copy": "Copiază",
+    "paste": "Lipește",
+    "selectAll": "Selectează tot",
+    "minimize": "Minimizează",
+    "zoomWindow": "Redimensionează",
+    "fullscreen": "Ecran complet"
   },
   "action": {
     "new": "Nou",

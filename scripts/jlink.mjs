@@ -11,7 +11,7 @@
  * the machine, so packaged apps need no Java installation.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, rmSync, statSync } from 'node:fs';
+import { chmodSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -89,5 +89,15 @@ const argv = [
 ];
 console.log(`${jlink} ${argv.join(' ')}`);
 execFileSync(jlink, argv, { stdio: 'inherit' });
+// jlink writes the legal notices read-only; tauri-build copies the tree on every build and
+// cannot overwrite its own earlier copy of a read-only file ("Permission denied").
+const makeWritable = (dir) => {
+  for (const name of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, name.name);
+    if (name.isDirectory()) makeWritable(path);
+    else chmodSync(path, statSync(path).mode | 0o200);
+  }
+};
+makeWritable(out);
 console.log(spawnSync(javaBin, ['-version'], { encoding: 'utf8' }).stderr.trim());
 console.log(`runtime written to ${out}`);

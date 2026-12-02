@@ -7,7 +7,22 @@
     "file": "File",
     "edit": "Edit",
     "view": "View",
-    "help": "Help"
+    "project": "Project",
+    "window": "Window",
+    "about": "About OvoProject",
+    "services": "Services",
+    "hide": "Hide OvoProject",
+    "hideOthers": "Hide Others",
+    "showAll": "Show All",
+    "quit": "Quit OvoProject",
+    "closeWindow": "Close Window",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select All",
+    "minimize": "Minimize",
+    "zoomWindow": "Zoom",
+    "fullscreen": "Toggle Full Screen"
   },
   "action": {
     "new": "New",
