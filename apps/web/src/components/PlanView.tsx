@@ -220,6 +220,16 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
     const to = doc.project.finishDate ?? doc.tasks.reduce<string | null>((m, x) => (x.finish && (!m || x.finish > m) ? x.finish : m), null) ?? from;
     return defaultPrintSettings(ui.fileName?.replace(/\.[^.]+$/, '') ?? doc.project.title ?? doc.project.name ?? '', from.slice(0, 10), to.slice(0, 10));
   }, [doc.project.startDate, doc.project.finishDate, doc.project.title, doc.project.name, doc.tasks, ui.fileName]);
+  const printRange = useMemo(() => {
+    let min = Number.POSITIVE_INFINITY;
+    let max = Number.NEGATIVE_INFINITY;
+    for (const r of rows) {
+      if (r.kind !== 'task' || r.task.blank) continue;
+      if (r.task.start) min = Math.min(min, localToMs(r.task.start));
+      if (r.task.finish) max = Math.max(max, localToMs(r.task.finish));
+    }
+    return { min, max };
+  }, [rows]);
   const dialogs = (
     <>
       <ColumnPickerDialog open={columnPicker !== null} onOpenChange={(o) => !o && setColumnPicker(null)} onPick={insertColumnAt} />
@@ -231,6 +241,7 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
         initial={printInitial}
         kind={printKindOf(view)}
         rowCount={rows.length}
+        dataRange={printRange}
         prepare={(settings, onProgress) => new Promise<void>((resolve) => setPrinting({ settings, onProgress, resolve }))}
         cleanup={() => setPrinting(null)}
       />
@@ -240,6 +251,8 @@ export const PlanView = ({ onOpenTask, onOpenWorkingTime, onOpenProjectInfo }: P
           view={view}
           version={version}
           usageTableWidth={ui.tableWidth}
+          timelineTasks={ui.timelineTasks}
+          isNonWorkingDay={calendarInfo.isNonWorkingDay}
           settings={printing.settings}
           doc={doc}
           locale={locale}

@@ -11,6 +11,8 @@
     "hint": "De huidige weergave wordt over pagina's verdeeld. PDF: kies “Bewaar als PDF” in het afdrukvenster van het systeem.",
     "usageHint": "Elke taak en resource wordt afgedrukt met uitgevouwen toewijzingsregels. PDF: kies “Opslaan als PDF” in het afdrukvenster van het systeem.",
     "networkHint": "Het diagram wordt over pagina’s verdeeld met hele vakken per pagina; koppelingen die de pagina verlaten gaan op de volgende verder. PDF: kies “Opslaan als PDF” in het afdrukvenster van het systeem.",
+    "calendarHint": "Eén pagina per maand van het project of van de gekozen periode; balken die niet in een weekrij passen worden geteld als “+N meer”. PDF: kies “Opslaan als PDF” in het afdrukvenster van het systeem.",
+    "timelineHint": "De tijdlijn wordt op één pagina op paginabreedte afgedrukt. PDF: kies “Opslaan als PDF” in het afdrukvenster van het systeem.",
     "content": "Inhoud",
     "contentTableGantt": "Tabel en Gantt-diagram",
     "contentTable": "Alleen tabel",
@@ -29,6 +31,7 @@
     "headerHint": "Bovenaan elke pagina afgedrukt",
     "pageOf": "Pagina {page} van {pages}",
     "rowsPerPage": "{rows} rijen per pagina",
+    "calendarPages": "{count, plural, one {# pagina} other {# pagina’s}}, één per maand",
     "preparing": "{done}/{total} pagina's voorbereiden…",
     "printButton": "Afdrukken",
     "legend": {

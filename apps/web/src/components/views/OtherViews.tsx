@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { msToLocal } from '@ovoproject/core';
 import { CalendarView } from './calendar';
 import { NetworkDiagram } from './network';
-import { TimelineView } from './timeline';
+import { TimelineView, timelineTasksOf } from './timeline';
 import { selectOnly, setUi, useSession, useUi } from '@/app/store';
 import { currentLocale } from '@/lib/i18n';
 import type { ZoomLevel } from '../gantt';
@@ -44,11 +44,7 @@ export const OtherViews = (p: OtherViewsProps) => {
     const d = new Date(base);
     return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
   });
-  const timelineTasks = useMemo(() => {
-    const pinned = new Set(ui.timelineTasks);
-    const picked = tasks.filter((x) => pinned.has(x.uid));
-    return picked.length ? picked : tasks.filter((x) => x.outlineLevel === 1 || x.milestone);
-  }, [tasks, ui.timelineTasks]);
+  const timelineTasks = useMemo(() => timelineTasksOf(tasks, ui.timelineTasks), [tasks, ui.timelineTasks]);
   const common = {
     doc,
     zoom: p.zoom,

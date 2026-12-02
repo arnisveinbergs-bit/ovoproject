@@ -11,6 +11,8 @@
     "hint": "Vizualizarea curentă este așezată pe pagini. PDF: alegeți „Salvare ca PDF” în dialogul de tipărire al sistemului.",
     "usageHint": "Fiecare sarcină și resursă se tipărește cu rândurile de alocări extinse. PDF: alegeți „Salvare ca PDF” în dialogul de tipărire al sistemului.",
     "networkHint": "Diagrama este împărțită pe pagini cu casete întregi pe fiecare; legăturile care ies din pagină continuă pe următoarea. PDF: alegeți „Salvare ca PDF” în dialogul de tipărire al sistemului.",
+    "calendarHint": "Câte o pagină pentru fiecare lună a proiectului sau a intervalului ales; barele care nu încap pe rândul săptămânii sunt numărate ca „+N în plus”. PDF: alegeți „Salvare ca PDF” în dialogul de tipărire al sistemului.",
+    "timelineHint": "Cronologia se tipărește pe o singură pagină, la lățimea paginii. PDF: alegeți „Salvare ca PDF” în dialogul de tipărire al sistemului.",
     "content": "Conținut",
     "contentTableGantt": "Tabel și diagramă Gantt",
     "contentTable": "Doar tabelul",
@@ -29,6 +31,7 @@
     "headerHint": "Tipărit în partea de sus a fiecărei pagini",
     "pageOf": "Pagina {page} din {pages}",
     "rowsPerPage": "{rows} rânduri pe pagină",
+    "calendarPages": "{count, plural, one {# pagină} other {# pagini}}, câte una pe lună",
     "preparing": "Se pregătesc {done}/{total} pagini…",
     "printButton": "Tipărește",
     "legend": {

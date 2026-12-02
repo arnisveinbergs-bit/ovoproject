@@ -2,7 +2,9 @@
 import { localToMs, parseProjectDocument, scheduleInPlace, type ProjectDocument } from '@ovoproject/core';
 import { describe, expect, it } from 'vitest';
 import { ZOOM_LEVELS, unitStart } from '../gantt/timescale';
+import { monthsBetween } from '../views/calendar/layout';
 import { COL_PITCH, GAP_X, GAP_Y, ROW_PITCH, layoutNetwork } from '../views/network/layout';
+import { timelineTasksOf } from '../views/timeline/select';
 import { buildUsageModel } from '../views/usage/model';
 import { buildResourceUsageRows, buildTaskUsageRows, resourceUsageCellOver, taskUsageCellValue } from '../views/usage/rows';
 import { buildUsageLayout, type UsageBucket } from '../views/usage/UsageGrid';
@@ -47,7 +49,9 @@ const bucket = (x: number, width: number, i: number): UsageBucket => ({ x, width
 describe('printKindOf / printSpan', () => {
   it('maps views to page layouts', () => {
     expect(printKindOf('gantt')).toBe('gantt');
-    expect(printKindOf('calendar')).toBe('gantt');
+    expect(printKindOf('calendar')).toBe('calendar');
+    expect(printKindOf('timeline')).toBe('timeline');
+    expect(printKindOf('resourceSheet')).toBe('gantt');
     expect(printKindOf('taskUsage')).toBe('usage');
     expect(printKindOf('resourceUsage')).toBe('usage');
     expect(printKindOf('network')).toBe('network');
@@ -123,5 +127,19 @@ describe('usage rows for printing', () => {
     // Collapsed resources print without their assignment rows; the filter drops tasks.
     expect(buildResourceUsageRows(model, undefined, new Set([1])).map((r) => r.key)).toEqual(['r:1']);
     expect(buildResourceUsageRows(model, new Set([2]), new Set()).map((r) => r.key)).toEqual(['r:1', 'a:2']);
+  });
+});
+
+describe('calendar months and timeline tasks', () => {
+  it('lists one month page per month of the span', () => {
+    const months = monthsBetween(localToMs('2026-11-20T08:00:00'), localToMs('2027-02-03T17:00:00'));
+    expect(months).toEqual([Date.UTC(2026, 10, 1), Date.UTC(2026, 11, 1), Date.UTC(2027, 0, 1), Date.UTC(2027, 1, 1)]);
+    expect(monthsBetween(5, 5)).toEqual([Date.UTC(1970, 0, 1)]);
+  });
+  it('shows pinned tasks, else level-1 tasks and milestones', () => {
+    const d = doc();
+    const tasks = d.tasks.filter((x) => !x.blank);
+    expect(timelineTasksOf(tasks, [3]).map((x) => x.uid)).toEqual([3]);
+    expect(timelineTasksOf(tasks, []).map((x) => x.uid)).toEqual([1, 2, 3]);
   });
 });

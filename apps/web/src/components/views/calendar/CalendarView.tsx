@@ -7,13 +7,14 @@
  * All times are "local epoch milliseconds" (wall clock read as UTC), so only `Date.UTC`
  * and `getUTC*` are used and `Intl.DateTimeFormat` is pinned to UTC.
  */
-import { localToMs, startOfDay, type Task } from '@ovoproject/core';
+import type { Task } from '@ovoproject/core';
 import { ChevronLeft, ChevronRight, Diamond, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/button';
 import { DAY_MS, unitStart } from '../../gantt/timescale';
+import { HEADER_H, LANE_H, MORE_H, WEEKDAYS_H, WEEKS, dtf, packWeek, taskDays, type DayTask, type Segment } from './layout';
 
 export interface CalendarViewProps {
   tasks: Task[];
@@ -32,84 +33,9 @@ export interface CalendarViewProps {
   className?: string;
 }
 
-const WEEKS = 6;
-const HEADER_H = 22; // day number line inside a cell
-const LANE_H = 20;
-const MORE_H = 18;
-const WEEKDAYS_H = 28;
-
-interface Segment {
-  uid: number;
-  /** Day index within the week, 0..6 inclusive. */
-  from: number;
-  to: number;
-  lane: number;
-}
-
-interface WeekLayout {
-  weekStartMs: number;
-  segments: Segment[];
-  /** Hidden (overflowing) task uids per day index. */
-  hidden: number[][];
-}
-
-interface DayTask {
-  uid: number;
-  startDay: number;
-  finishDay: number;
-}
-
-const dtf = (localeTag: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
-  try {
-    return new Intl.DateTimeFormat(localeTag, { ...options, timeZone: 'UTC' });
-  } catch {
-    return new Intl.DateTimeFormat('en', { ...options, timeZone: 'UTC' });
-  }
-};
-
 const localToday = (): number => {
   const now = new Date();
   return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-};
-
-/** First and last calendar day a task occupies; a finish exactly at midnight ends the day before. */
-const taskDays = (task: Task): DayTask | null => {
-  if (task.blank || !task.start) return null;
-  const startMs = localToMs(task.start);
-  const finishMs = task.finish ? localToMs(task.finish) : startMs;
-  const startDay = startOfDay(startMs);
-  let finishDay = startOfDay(finishMs);
-  if (finishMs === finishDay && finishMs > startMs) finishDay -= DAY_MS;
-  if (finishDay < startDay) finishDay = startDay;
-  return { uid: task.uid, startDay, finishDay };
-};
-
-/** Greedy lane packing of one week's segments (longest first within the same start). */
-const packWeek = (weekStartMs: number, days: DayTask[], maxLanes: number): WeekLayout => {
-  const weekEnd = weekStartMs + 7 * DAY_MS;
-  const segs: Segment[] = [];
-  for (const d of days) {
-    if (d.finishDay < weekStartMs || d.startDay >= weekEnd) continue;
-    const from = Math.max(0, Math.round((d.startDay - weekStartMs) / DAY_MS));
-    const to = Math.min(6, Math.round((d.finishDay - weekStartMs) / DAY_MS));
-    segs.push({ uid: d.uid, from, to, lane: -1 });
-  }
-  segs.sort((a, b) => a.from - b.from || b.to - b.from - (a.to - a.from) || a.uid - b.uid);
-  const laneEnd: number[] = [];
-  for (const s of segs) {
-    let lane = laneEnd.findIndex((end) => end < s.from);
-    if (lane === -1) {
-      lane = laneEnd.length;
-      laneEnd.push(s.to);
-    } else laneEnd[lane] = s.to;
-    s.lane = lane;
-  }
-  const hidden: number[][] = Array.from({ length: 7 }, () => []);
-  for (const s of segs) {
-    if (s.lane < maxLanes) continue;
-    for (let d = s.from; d <= s.to; d++) hidden[d]!.push(s.uid);
-  }
-  return { weekStartMs, segments: segs, hidden };
 };
 
 const CalendarView = (props: CalendarViewProps) => {

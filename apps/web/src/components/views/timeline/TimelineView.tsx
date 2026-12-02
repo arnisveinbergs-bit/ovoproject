@@ -27,6 +27,10 @@ export interface TimelineViewProps {
   onRemove?: (uid: number) => void;
   showCritical?: boolean;
   className?: string;
+  /** Fixed width in pixels (printing); the band measures its container when absent. */
+  width?: number;
+  /** No hover card, focus handling or remove button (printing). */
+  static?: boolean;
 }
 
 const PAD_X = 12;
@@ -66,15 +70,18 @@ const toItem = (task: Task): Item | null => {
 
 const TimelineView = (props: TimelineViewProps) => {
   const { t } = useTranslation('views');
-  const { tasks, projectStartMs, projectFinishMs, todayMs, localeTag, selectedUid, onSelect, onOpenTask, onRemove, showCritical } = props;
+  const { tasks, projectStartMs, projectFinishMs, todayMs, localeTag, selectedUid, onSelect, onOpenTask, onRemove, showCritical, width: fixedWidth } = props;
   const rootRef = useRef<HTMLDivElement>(null);
   const clipId = useId();
-  const [width, setWidth] = useState(800);
+  const [measured, setMeasured] = useState(800);
+  const width = props.width ?? measured;
   const [hover, setHover] = useState<{ uid: number; x: number; y: number } | null>(null);
+  const isStatic = props.static ?? false;
 
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || fixedWidth !== undefined) return;
+    const setWidth = setMeasured;
     const measure = () => setWidth(Math.max(200, root.clientWidth));
     measure();
     if (typeof ResizeObserver === 'undefined') {
@@ -84,7 +91,7 @@ const TimelineView = (props: TimelineViewProps) => {
     const ro = new ResizeObserver(measure);
     ro.observe(root);
     return () => ro.disconnect();
-  }, []);
+  }, [fixedWidth]);
 
   const items = useMemo(() => tasks.map(toItem).filter((x): x is Item => !!x), [tasks]);
 
@@ -205,11 +212,11 @@ const TimelineView = (props: TimelineViewProps) => {
           return (
             <g
               key={p.task.uid}
-              role="button"
-              tabIndex={0}
+              role={isStatic ? undefined : 'button'}
+              tabIndex={isStatic ? undefined : 0}
               aria-label={p.task.name}
-              aria-pressed={selected}
-              className="cursor-pointer outline-none"
+              aria-pressed={isStatic ? undefined : selected}
+              className={isStatic ? undefined : 'cursor-pointer outline-none'}
               onClick={(e) => {
                 e.stopPropagation();
                 onSelect(p.task.uid);
@@ -279,7 +286,7 @@ const TimelineView = (props: TimelineViewProps) => {
                   )}
                 </>
               )}
-              {onRemove && (isHover || selected) ? (
+              {onRemove && !isStatic && (isHover || selected) ? (
                 <g
                   role="button"
                   tabIndex={-1}
@@ -320,7 +327,7 @@ const TimelineView = (props: TimelineViewProps) => {
         ) : null}
       </svg>
       {placed.length === 0 ? <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-fg-muted">{t('timeline.empty')}</div> : null}
-      {hovered && hover ? (
+      {hovered && hover && !isStatic ? (
         <div
           className="pointer-events-none absolute z-10 max-w-xs rounded-md border border-border bg-surface px-2 py-1 text-xs text-fg shadow-panel"
           style={{ left: Math.min(hover.x + 12, Math.max(0, width - 200)), top: hover.y + 14 }}

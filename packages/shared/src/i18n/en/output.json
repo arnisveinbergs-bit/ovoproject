@@ -11,6 +11,8 @@
     "hint": "The current view is laid out on pages. PDF: choose “Save as PDF” in the system print dialog.",
     "usageHint": "Every task and resource is printed with its assignment rows expanded. PDF: choose “Save as PDF” in the system print dialog.",
     "networkHint": "The diagram is tiled across pages, whole boxes per page; links leaving a page continue on the next. PDF: choose “Save as PDF” in the system print dialog.",
+    "calendarHint": "One page per month of the project or of the chosen range; bars that do not fit a week row are counted as “+N more”. PDF: choose “Save as PDF” in the system print dialog.",
+    "timelineHint": "The timeline is printed on one page at the page width. PDF: choose “Save as PDF” in the system print dialog.",
     "content": "Content",
     "contentTableGantt": "Table and Gantt chart",
     "contentTable": "Table only",
@@ -29,6 +31,7 @@
     "headerHint": "Printed at the top of every page",
     "pageOf": "Page {page} of {pages}",
     "rowsPerPage": "{rows} rows per page",
+    "calendarPages": "{count, plural, one {# page} other {# pages}}, one per month",
     "preparing": "Preparing {done}/{total} pages…",
     "printButton": "Print",
     "legend": {

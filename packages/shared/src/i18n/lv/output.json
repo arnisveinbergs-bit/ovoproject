@@ -11,6 +11,8 @@
     "hint": "Pašreizējais skats tiek izkārtots lapās. PDF: sistēmas drukas dialogā izvēlieties “Saglabāt kā PDF”.",
     "usageHint": "Katrs uzdevums un resurss tiek drukāts ar izvērstām piešķīrumu rindām. PDF: sistēmas drukas dialogā izvēlieties “Saglabāt kā PDF”.",
     "networkHint": "Diagramma tiek sadalīta pa lapām ar veselām kastītēm katrā; saites, kas iziet no lapas, turpinās nākamajā. PDF: sistēmas drukas dialogā izvēlieties “Saglabāt kā PDF”.",
+    "calendarHint": "Viena lapa katram projekta vai izvēlētā perioda mēnesim; joslas, kas neietilpst nedēļas rindā, tiek saskaitītas kā “+N vēl”. PDF: sistēmas drukas dialogā izvēlieties “Saglabāt kā PDF”.",
+    "timelineHint": "Laika josla tiek drukāta vienā lapā lapas platumā. PDF: sistēmas drukas dialogā izvēlieties “Saglabāt kā PDF”.",
     "content": "Saturs",
     "contentTableGantt": "Tabula un Ganta diagramma",
     "contentTable": "Tikai tabula",
@@ -29,6 +31,7 @@
     "headerHint": "Drukā katras lapas augšā",
     "pageOf": "{page}. lapa no {pages}",
     "rowsPerPage": "{rows} rindas lapā",
+    "calendarPages": "{count, plural, one {# lapa} other {# lapas}}, pa vienai katram mēnesim",
     "preparing": "Sagatavo {done}/{total} lapas…",
     "printButton": "Drukāt",
     "legend": {

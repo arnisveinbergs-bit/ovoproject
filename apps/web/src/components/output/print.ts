@@ -6,14 +6,21 @@ export type PaperId = 'a4' | 'a3' | 'letter' | 'legal';
 /** Table and chart, table only, or chart only ("chart" is the Gantt or the usage details). */
 export type PrintContent = 'both' | 'table' | 'gantt';
 /** Which page layout a view prints with. */
-export type PrintKind = 'gantt' | 'usage' | 'network';
+export type PrintKind = 'gantt' | 'usage' | 'network' | 'calendar' | 'timeline';
 
-export const printKindOf = (view: ViewKind): PrintKind =>
-  view === 'taskUsage' || view === 'resourceUsage'
-    ? 'usage'
-    : view === 'network'
-      ? 'network'
-      : 'gantt';
+export const printKindOf = (view: ViewKind): PrintKind => {
+  switch (view) {
+    case 'taskUsage':
+    case 'resourceUsage':
+      return 'usage';
+    case 'network':
+    case 'calendar':
+    case 'timeline':
+      return view;
+    default:
+      return 'gantt';
+  }
+};
 
 export interface PrintSettings {
   content: PrintContent;

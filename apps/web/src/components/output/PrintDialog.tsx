@@ -5,7 +5,9 @@ import { toast } from 'sonner';
 import { desktop } from '@/bridge/tauri';
 import { isTauri } from '@/lib/platform';
 import { Button } from '@/ui/button';
-import { PAPERS, pageArea, type PrintKind, type PrintSettings } from './print';
+import { localToMs } from '@ovoproject/core';
+import { monthsBetween } from '../views/calendar';
+import { PAPERS, pageArea, printSpan, type PrintKind, type PrintSettings } from './print';
 
 const input = 'h-8 w-full rounded-md border border-border bg-surface px-2 text-sm';
 
@@ -16,6 +18,8 @@ export interface PrintDialogProps {
   /** Page layout of the current view; decides which options apply. */
   kind: PrintKind;
   rowCount: number;
+  /** Extent of the printed tasks (local epoch ms); the calendar's page estimate. */
+  dataRange: { min: number; max: number };
   /** Mounts the print layout; resolves once every page is rendered. */
   prepare: (
     settings: PrintSettings,
@@ -31,6 +35,7 @@ export const PrintDialog = ({
   initial,
   kind,
   rowCount,
+  dataRange,
   prepare,
   cleanup,
 }: PrintDialogProps) => {
@@ -43,6 +48,21 @@ export const PrintDialog = ({
   const area = pageArea(s);
   const rowsPerPage = Math.max(1, Math.floor((area.height - 58) / 28 - 1));
   const set = (patch: Partial<PrintSettings>) => setS((x) => ({ ...x, ...patch }));
+  const hasContent = kind === 'gantt' || kind === 'usage';
+  const hasDates = hasContent || kind === 'calendar';
+  const hasFit = kind !== 'calendar' && kind !== 'timeline';
+  const span = printSpan(dataRange.min, dataRange.max, s, localToMs);
+  const monthPages = kind === 'calendar' ? monthsBetween(span.min, span.max).length : 0;
+  const hint =
+    kind === 'usage'
+      ? t('print.usageHint')
+      : kind === 'network'
+        ? t('print.networkHint')
+        : kind === 'calendar'
+          ? t('print.calendarHint')
+          : kind === 'timeline'
+            ? t('print.timelineHint')
+            : t('print.hint');
 
   const print = async () => {
     setProgress({ done: 0, total: 1 });
@@ -81,7 +101,7 @@ export const PrintDialog = ({
         <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[520px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 rounded-lg border bg-surface p-5 shadow-panel">
           <Dialog.Title className="text-base font-semibold">{t('print.title')}</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-fg-muted">
-            {kind === 'usage' ? t('print.usageHint') : kind === 'network' ? t('print.networkHint') : t('print.hint')}
+            {hint}
           </Dialog.Description>
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <label className="col-span-2 flex flex-col gap-1">
@@ -93,7 +113,7 @@ export const PrintDialog = ({
                 placeholder={t('print.headerHint')}
               />
             </label>
-            {kind !== 'network' ? (
+            {hasContent ? (
               <label className="flex flex-col gap-1">
                 <span className="text-fg-muted">{t('print.content')}</span>
                 <select
@@ -146,7 +166,7 @@ export const PrintDialog = ({
                 {t('print.portrait')}
               </label>
             </fieldset>
-            <fieldset className={kind === 'network' ? 'hidden' : 'flex flex-col gap-1'}>
+            <fieldset className={hasDates ? 'flex flex-col gap-1' : 'hidden'}>
               <legend className="text-fg-muted">{t('print.dates')}</legend>
               <label className="flex items-center gap-2">
                 <input
@@ -183,15 +203,20 @@ export const PrintDialog = ({
                 </div>
               ) : null}
             </fieldset>
-            <label className="col-span-2 flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={s.fitWidth}
-                onChange={(e) => set({ fitWidth: e.target.checked })}
-              />
-              {t('print.fitWidth')}
-            </label>
-            {kind !== 'network' ? (
+            {hasFit ? (
+              <label className="col-span-2 flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={s.fitWidth}
+                  onChange={(e) => set({ fitWidth: e.target.checked })}
+                />
+                {t('print.fitWidth')}
+              </label>
+            ) : null}
+            {kind === 'calendar' ? (
+              <div className="col-span-2 text-xs text-fg-muted">{t('print.calendarPages', { count: monthPages })}</div>
+            ) : null}
+            {hasContent ? (
               <div className="col-span-2 text-xs text-fg-muted">
                 {t('print.rowsPerPage', { rows: rowsPerPage })} ·{' '}
                 {t('print.pageOf', {

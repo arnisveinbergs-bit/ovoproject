@@ -366,8 +366,7 @@ Jauna pakotne `packages/ovotask` un rīkjoslas izvēlne **OvoTask** tīmekļa/da
 
 ### Ierobežojumi
 - PDF tiek radīts caur sistēmas drukas dialogu (nav sava PDF ģeneratora) — tāpat kā PP365.
-- Drukā netiek iekļauti Kalendāra un Laika joslas skati (tiem var izmantot pārlūka/WebView
-  standarta druku); drukas iestatījumi netiek saglabāti failā. Noslodzes un Tīkla skati
+- Drukas iestatījumi netiek saglabāti failā. Noslodzes, Tīkla, Kalendāra un Laika joslas skati
   pievienoti drukai 2026-12-02 (skat. zemāk).
 - `desktop.yml` vēl nav darbināts GitHub Actions vidē (pirmais palaidiens — ar tagu `v1.0.0` vai
   manuāli); Windows būvējums šajā Mac nav pārbaudāms.
@@ -450,4 +449,35 @@ skatus".
 
 ### Ierobežojumi
 - Noslodzes druka vienmēr izvērsta; sakļautie uzdevumi/resursi netiek ņemti vērā.
-- Kalendāra un Laika joslas skati drukā joprojām rāda Ganta izkārtojumu.
+
+## Druka: kalendāra un laika joslas skati (2026-12-02)
+
+Turpinājums pēc īpašnieka norādes "pabeidz — kalendāra un laika joslas skati drukā joprojām".
+
+### Kas uzbūvēts
+- **Kalendāra druka** (`CalendarPrint.tsx`): viena lapa katram projekta (vai izvēlētā "No/līdz"
+  perioda) mēnesim — tas pats 6 × 7 režģis, joslu pakošana un "+N vēl" kā ekrānā. Tīrais
+  izkārtojums (`taskDays`, `packWeek`, `monthsBetween`) izdalīts failā `views/calendar/layout.ts`,
+  ko lieto gan ekrāns, gan druka. Rindu augstums un joslu skaits tiek rēķināts no lapas augstuma.
+  Drukas dialogs kalendāram rāda lapu skaitu ("131 lapas, pa vienai katram mēnesim" visam
+  paraugam, jo tajā ir uzdevums ar 2018. gada ierobežojumu — ar "No/līdz" var izvēlēties periodu).
+- **Laika joslas druka** (`TimelinePrint.tsx`): `TimelineView` ieguvis `width` (fiksēts platums,
+  bez mērīšanas) un `static` (bez peles kartītes, fokusa un "×" pogas) parametrus; druka to
+  montē lapas platumā vienā lapā, un, ja joslu rindas neietilpst lapas augstumā, lapu samazina.
+  Rādāmo uzdevumu izvēle (piespraustie vai 1. līmenis + atskaites punkti) izdalīta funkcijā
+  `timelineTasksOf`, ko lieto arī ekrāns.
+- Drukātajās lapās krāsu mainīgie vienmēr ir gaišās tēmas (`#print-root { --accent … }`), tāpēc
+  arī tumšajā režīmā SVG laika josla un kalendārs drukājas gaiši.
+- Dialoga opcijas pēc skata: kalendāram ir laika periods, bet nav satura un "ietilpināt";
+  laika joslai ir tikai papīrs un orientācija.
+
+### Pārbaudīts
+- Testi: `monthsBetween`, `timelineTasksOf`, skatu kartējums; 65 web testi, lokāļu paritāte,
+  tsc un eslint zaļi.
+- Chrome ar paraugu: kalendārs 2025. gada septembrim–oktobrim (2 lapas), laika josla (1 lapa,
+  "Šodien" līnija, atskaites punkti, kritiskais kopsavilkums sarkans).
+
+### Ierobežojumi
+- Laika joslas mēnešu nosaukumi netiek rādīti, ja mēneši ir pārāk šauri (tāpat kā ekrānā);
+  12 gadu projektam skalā paliek tikai atzīmes.
+- Kalendāra druka nerāda ekrānā atvērto mēnesi īpaši — vienmēr visu periodu.
