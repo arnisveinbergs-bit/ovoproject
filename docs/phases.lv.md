@@ -385,3 +385,14 @@ Risinājums: “Saglabāt kā → Project XML” rūtiņa **“Bez izmaksām (Pr
 izmaksas tagad vienmēr noapaļotas līdz centiem, kopsavilkumu aprēķinātās izmaksas netiek
 rakstītas un vērtības virs 21 474 836,47 tiek izlaistas (32 bitu lasītāji). Alternatīva lietotājam:
 macOS reģiona skaitļu formāts ar decimālpunktu.
+
+### Pirmais instalatoru būvējums GitHub Actions (2026-12-02)
+
+Pēc GitHub minūšu limita atjaunošanas darbplūsmas palaistas atkārtoti ("Re-run jobs"):
+- **CI** — zaļš (1 min 25 s): typecheck, lint, testi, Maven testi tiltam.
+- **Desktop** (tags `v1.0.0`, commit `7537188`) — zaļš, 18 min 16 s, trīs artefakti: macOS Apple
+  silicon (75 MB), macOS Intel (77 MB), Windows x64 (147 MB, NSIS `.exe` un `.msi`). macOS
+  būvējumi ad-hoc parakstīti (bez Developer ID un notarizācijas — nav noslēpumu), Windows
+  neparakstīts. Melnraksta GitHub Release "OvoProject v1.0.0" ar 8 pielikumiem izveidots
+  automātiski; publicēšana — īpašnieka lēmums.
+- `actions/setup-java` pacelts uz v5 (v4 novecojis).
