@@ -481,3 +481,11 @@ Turpinājums pēc īpašnieka norādes "pabeidz — kalendāra un laika joslas s
 - Laika joslas mēnešu nosaukumi netiek rādīti, ja mēneši ir pārāk šauri (tāpat kā ekrānā);
   12 gadu projektam skalā paliek tikai atzīmes.
 - Kalendāra druka nerāda ekrānā atvērto mēnesi īpaši — vienmēr visu periodu.
+
+## Versija 1.1.0 (2026-12-02)
+
+Pēc drukas papildinājumiem īpašnieks apstiprināja jaunu versiju ("Jā, 1.1.0"): `tauri.conf.json`
+versija 1.1.0, tags `v1.1.0`, GitHub Actions būvē instalatorus un izveido melnraksta Release.
+Izmaiņas kopš 1.0.0: druka visiem skatiem (uzdevumu/resursu noslodze, tīkla diagramma,
+kalendārs, laika josla), ātrāka Ganta drukas sagatavošana, `setup-java` v5.
+
