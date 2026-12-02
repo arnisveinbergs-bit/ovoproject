@@ -270,5 +270,11 @@
       "dash": "Linie",
       "dot": "Punct"
     }
+  },
+  "picker": {
+    "filter": "Filtrare după ID sau nume…",
+    "predecessors": "Predecesorii sarcinii {name}",
+    "resources": "Resursele sarcinii {name}",
+    "empty": "Nicio potrivire"
   }
 }

@@ -270,5 +270,11 @@
       "dash": "Streepje",
       "dot": "Punt"
     }
+  },
+  "picker": {
+    "filter": "Filteren op ID of naam…",
+    "predecessors": "Voorgangers van {name}",
+    "resources": "Resources voor {name}",
+    "empty": "Geen overeenkomsten"
   }
 }

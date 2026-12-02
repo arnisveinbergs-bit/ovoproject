@@ -493,3 +493,34 @@ Desktop #3 zaļš 12 min 36 s (Rust un Maven keši); pēc īpašnieka "Publicēt
 publicēts kā **OvoProject 1.1.0** (`Latest`, 8 pielikumi):
 https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.1.0. Piezīme: pēc "Save draft"
 GitHub melnrakstam piešķir jaunu `untagged-…` adresi — rediģēšanas saite jāņem no Release saraksta.
+
+## Priekšteču un resursu izvēlnes tabulas šūnās (2026-12-02)
+
+Īpašnieks pēc 1.1.0 instalēšanas parādīja PP365 ekrānuzņēmumu ar nolaižamo atzīmju sarakstu
+priekšteču šūnā un lūdza tādu pašu ērtību ("izvēlnes iespējas priekšteči, resursi").
+
+### Kas uzbūvēts
+- `components/tableui/CellPicker.tsx`: rediģējot šūnu "Priekšteči" vai "Resursu nosaukumi",
+  zem šūnas atveras saraksts ar izvēles rūtiņām — visi uzdevumi (ar ID, atkāpi pēc struktūras
+  līmeņa, kopsavilkumi treknrakstā; pats uzdevums nav sarakstā) vai visi resursi, augšā filtrs
+  pēc ID vai nosaukuma. Atzīme pievieno FS saiti ar nulles nobīdi vai 100 % piešķīrumu, noņemšana
+  dzēš; katra atzīme ir atsevišķs atsaucams labojums, un šūnas teksts tiek atjaunots, tāpēc
+  rakstīšana ("12SS+2d", "Anna[50%]") darbojas kā līdz šim. Cikliska saite tiek noraidīta ar
+  esošo paziņojumu.
+- Saraksts atveras pie uzdevuma, ko rediģē (ritina līdz iepriekšējam uzdevumam), resursiem — pie
+  pirmā atzīmētā. Peles klikšķi sarakstā nenoņem fokusu no šūnas; fokuss filtrā un atpakaļ
+  neaizver rediģēšanu; klikšķis ārpusē apstiprina šūnu kā līdz šim.
+- Atradums: `assignResource` atgriež jauno uid, tāpēc Immer `session.update` to jāiesaiņo
+  producerā bez atgriežamās vērtības (citādi "returned a new value and modified its draft").
+
+### Pārbaudīts
+- Testi `TaskTable.test.tsx`: resursa piešķiršana/noņemšana ar atzīmi, priekšteča noņemšana un
+  pievienošana caur filtru; 67 web testi, lokāļu paritāte, tsc un eslint zaļi.
+- Chrome ar paraugu: priekšteču saraksts 507 uzdevumiem atveras uzreiz, atzīme ieraksta "6" šūnā
+  un pārrēķina Gantu; resursu saraksts rāda piešķirto resursu atzīmētu.
+
+### Ierobežojumi
+- Saiti ar citu tipu vai nobīdi joprojām ievada ar tekstu vai dialogā "Priekšteči"; vienības,
+  kas nav 100 %, — ar tekstu vai dialogā "Resursi".
+- Tastatūras navigācijas sarakstā nav (bultiņas paliek šūnas ievadlaukā).
+

@@ -270,5 +270,11 @@
       "dash": "Dash",
       "dot": "Dot"
     }
+  },
+  "picker": {
+    "filter": "Filter by ID or name…",
+    "predecessors": "Predecessors of {name}",
+    "resources": "Resources for {name}",
+    "empty": "No matches"
   }
 }

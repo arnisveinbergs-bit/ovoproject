@@ -149,6 +149,14 @@ The toolbar menu **OvoTask** exchanges tasks with an OvoTask server (`packages/o
   `OVOTASK_LIVE=http://localhost:4000 pnpm --filter @ovoproject/ovotask test`
   (defaults to the seed user; override with `OVOTASK_EMAIL`, `OVOTASK_PASSWORD`, `OVOTASK_PROJECT`).
 
+## Predecessor and resource pickers
+
+Editing the **Predecessors** or **Resource names** cell (double-click, F2 or just start
+typing) also opens a checklist under the cell, as in Project Plan 365: every task (indented by
+outline level, with its ID) or every resource, with a filter box. Ticking adds a
+finish-to-start link or a 100 % assignment, unticking removes it; each tick is one undoable
+edit and the cell text updates, so typing `12SS+2d` or `Anna[50%]` in the cell keeps working.
+
 ## Printing, export, clipboard and find
 
 - **Output → Print…** (⌘P / Ctrl+P): title, content (table + chart, table, chart), paper

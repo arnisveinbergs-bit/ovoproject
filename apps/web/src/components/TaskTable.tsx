@@ -14,6 +14,7 @@ import { columnFor, defaultColumns, type CellCtx, type TaskColumn } from '@/app/
 import { currentLocale } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { HeaderMenu, type HeaderMenuState } from './tableui/HeaderMenu';
+import { CellPicker, type CellPickerKind } from './tableui/CellPicker';
 import { RowContextMenu, type RowMenuState } from './RowContextMenu';
 
 export const ROW_HEIGHT = 28;
@@ -99,6 +100,18 @@ export const TaskTable = ({ rows, view, scrollTop, onScrollTop, onOpenTask, onIn
   const virtualizer = useVirtualizer({ count: rows.length, getScrollElement: () => bodyRef.current, estimateSize: () => ROW_HEIGHT, overscan: 20 });
   const [editing, setEditing] = useState<Editing | null>(null);
   const [column, setColumn] = useState<string>('name');
+  // Checklist dropdown under the "Predecessors" / "Resource names" cell being edited.
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const [pickerAnchor, setPickerAnchor] = useState<DOMRect | null>(null);
+  const pickerKind: CellPickerKind | null = editing?.column === 'predecessors' ? 'predecessors' : editing?.column === 'resources' ? 'resources' : null;
+  useLayoutEffect(() => {
+    if (!editing || !pickerKind) {
+      setPickerAnchor(null);
+      return;
+    }
+    const el = bodyRef.current?.querySelector<HTMLElement>(`[data-uid="${editing.uid}"] [data-col="${editing.column}"]`);
+    setPickerAnchor(el ? el.getBoundingClientRect() : null);
+  }, [editing?.uid, editing?.column, pickerKind]); // eslint-disable-line react-hooks/exhaustive-deps
   const [menu, setMenu] = useState<RowMenuState | null>(null);
   const [headerMenu, setHeaderMenu] = useState<HeaderMenuState | null>(null);
   const selected = useMemo(() => new Set(ui.selectedUids), [ui.selectedUids]);
@@ -492,12 +505,17 @@ export const TaskTable = ({ rows, view, scrollTop, onScrollTop, onOpenTask, onIn
                           className="h-6 w-full rounded border border-focus bg-surface px-1 text-[13px] outline-none"
                           type={c.editor === 'date' ? 'date' : 'text'}
                           inputMode={c.editor === 'number' ? 'decimal' : undefined}
+                          data-cell-editor=""
                           // eslint-disable-next-line jsx-a11y/no-autofocus
                           autoFocus
                           onFocus={(e) => e.currentTarget.select()}
                           value={editing.value}
                           onChange={(e) => setEditing({ ...editing, value: e.target.value })}
-                          onBlur={commitEdit}
+                          onBlur={(e) => {
+                            // Moving into the checklist dropdown keeps the cell in edit mode.
+                            if (e.relatedTarget && pickerRef.current?.contains(e.relatedTarget as Node)) return;
+                            commitEdit();
+                          }}
                           onKeyDown={(e) => {
                             e.stopPropagation();
                             if (e.key === 'Enter') {
@@ -530,6 +548,21 @@ export const TaskTable = ({ rows, view, scrollTop, onScrollTop, onOpenTask, onIn
           })}
         </div>
       </div>
+      {editing && pickerKind && pickerAnchor ? (
+        <CellPicker
+          kind={pickerKind}
+          task={doc.tasks.find((x) => x.uid === editing.uid)!}
+          doc={doc}
+          anchor={pickerAnchor}
+          containerRef={pickerRef}
+          onChanged={(text) => setEditing((e) => (e ? { ...e, value: text } : e))}
+          onBlurOutside={commitEdit}
+          onEscape={() => {
+            setEditing(null);
+            bodyRef.current?.focus();
+          }}
+        />
+      ) : null}
       {menu ? <RowContextMenu menu={menu} onClose={() => setMenu(null)} onOpenTask={(uid) => onOpenTask?.(uid)} /> : null}
       {headerMenu ? (
         <HeaderMenu

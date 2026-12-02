@@ -270,5 +270,11 @@
       "dash": "Svītra",
       "dot": "Punkts"
     }
+  },
+  "picker": {
+    "filter": "Filtrēt pēc ID vai nosaukuma…",
+    "predecessors": "Uzdevuma {name} priekšteči",
+    "resources": "Uzdevuma {name} resursi",
+    "empty": "Nav atbilstību"
   }
 }
