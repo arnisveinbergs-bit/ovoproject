@@ -605,3 +605,8 @@ Desktop #6 uz `v1.2.1`: dūmu tests apstiprināja cēloni (iepakotais tilts ar p
 informatīvās pārbaudes izejas kods kļuva par soļa rezultātu. Labots (`$LASTEXITCODE = 0`); lai
 nepārvietotu tagu, versija ir **1.2.2**, tags `v1.2.2`. Melnraksts `v1.2.1` (tikai macOS pielikumi)
 paliek dzēšams.
+
+Īpašnieka "Publicēt 1.2.2" (2026-12-03): Desktop #7 uz `v1.2.2` (`eac56ee`) zaļš visās platformās,
+Windows dūmu tests 7 s; Release **OvoProject 1.2.2** publicēts kā `Latest` ar 8 pielikumiem:
+https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.2.2. Liekais melnraksts un tags
+`v1.2.1` dzēsti. Pārbaude uz īsta Windows datora paliek īpašniekam.
