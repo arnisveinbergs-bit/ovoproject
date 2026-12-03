@@ -667,3 +667,9 @@ Pārbaudīts atkļūdošanas būvē (`eu.ovoproject.debug`): Jauns → otrs logs
 neaiztiktā jaunā logā → nomaina turpat (paliek 2 logi, 1 tilts); Logs izvēlne uzskaita abus un
 pārslēdz; izmaiņas 1. logā + Iziet → jautājums 1. logā, "Nesaglabāt" → lietotne un tilts beidzas.
 Nav pārbaudīts: divi netīri logi vienlaikus (ķēde caur `quit-requested`), Windows.
+
+## Versija 1.3.0 (2026-12-03)
+
+Īpašnieka apstiprinājums "Jā, 1.3.0": `tauri.conf.json` 1.3.0, tags `v1.3.0`. Kopš 1.2.2: pogu
+nosaukumi "Ievietot uzdevumu virs / zem", jautājums par nesaglabātām izmaiņām + "Atvērt nesenos",
+katrs projekts savā logā.
