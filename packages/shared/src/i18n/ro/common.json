@@ -41,6 +41,8 @@
     "outlineLevel": "Nivelul {level}",
     "retry": "Încearcă din nou",
     "insertTask": "Inserează activitate",
+    "insertTaskAbove": "Inserează activitate deasupra",
+    "insertTaskBelow": "Inserează activitate dedesubt",
     "deleteTask": "Șterge activitatea",
     "indent": "Indentează",
     "outdent": "Deindentează",

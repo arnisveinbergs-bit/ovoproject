@@ -41,6 +41,8 @@
     "outlineLevel": "Уровень {level}",
     "retry": "Повторить попытку",
     "insertTask": "Вставить задачу",
+    "insertTaskAbove": "Вставить задачу выше",
+    "insertTaskBelow": "Вставить задачу ниже",
     "deleteTask": "Удалить задачу",
     "indent": "Понизить уровень",
     "outdent": "Повысить уровень",

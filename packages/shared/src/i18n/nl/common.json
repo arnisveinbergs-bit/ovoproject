@@ -41,6 +41,8 @@
     "outlineLevel": "Niveau {level}",
     "retry": "Opnieuw proberen",
     "insertTask": "Taak invoegen",
+    "insertTaskAbove": "Taak invoegen erboven",
+    "insertTaskBelow": "Taak invoegen eronder",
     "deleteTask": "Taak verwijderen",
     "indent": "Inspringen",
     "outdent": "Uitspringen",

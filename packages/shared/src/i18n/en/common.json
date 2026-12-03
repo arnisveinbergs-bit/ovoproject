@@ -41,6 +41,8 @@
     "outlineLevel": "Outline level {level}",
     "retry": "Retry",
     "insertTask": "Insert task",
+    "insertTaskAbove": "Insert task above",
+    "insertTaskBelow": "Insert task below",
     "deleteTask": "Delete task",
     "indent": "Indent task",
     "outdent": "Outdent task",

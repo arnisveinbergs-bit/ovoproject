@@ -41,6 +41,8 @@
     "outlineLevel": "{level}. līmenis",
     "retry": "Mēģināt vēlreiz",
     "insertTask": "Ievietot uzdevumu",
+    "insertTaskAbove": "Ievietot uzdevumu virs",
+    "insertTaskBelow": "Ievietot uzdevumu zem",
     "deleteTask": "Dzēst uzdevumu",
     "indent": "Pakārtot",
     "outdent": "Pacelt līmeni",

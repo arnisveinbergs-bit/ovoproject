@@ -46,11 +46,11 @@ export const TaskToolbar = ({ onOpenTask, onZoom, onOpenWorkingTime, onOpenProje
   }
   return (
     <div className="flex h-9 shrink-0 items-center gap-0.5 border-b bg-surface px-2">
-      <Button size="sm" onClick={insertTaskAbove} disabled={!ui.hasProject} title={`${t('action.insertTask')} (Insert)`}>
+      <Button size="sm" onClick={insertTaskAbove} disabled={!ui.hasProject} title={`${t('action.insertTaskAbove')} (Insert)`}>
         <ListPlus className="h-4 w-4" />
         <span className="hidden lg:inline">{t('action.insertTask')}</span>
       </Button>
-      <Button size="sm" onClick={insertTaskBelow} disabled={!ui.hasProject} aria-label={t('action.insertTask')} title={t('action.insertTask')}>
+      <Button size="sm" onClick={insertTaskBelow} disabled={!ui.hasProject} aria-label={t('action.insertTaskBelow')} title={t('action.insertTaskBelow')}>
         <ArrowDownToLine className="h-4 w-4" />
       </Button>
       <Button size="sm" onClick={deleteSelected} disabled={!sel.length} title={`${t('action.deleteTask')} (Delete)`}>

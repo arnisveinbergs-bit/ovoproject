@@ -1,5 +1,5 @@
 import { setTaskExpanded } from '@ovoproject/core';
-import { ChevronsLeft, ChevronsRight, Diamond, Info, Link2, Link2Off, ListPlus, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, ChevronsLeft, ChevronsRight, Diamond, Info, Link2, Link2Off, ListPlus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { deleteSelected, indentSelected, insertTaskAbove, insertTaskBelow, linkSelected, outdentSelected, selectedUids, toggleMilestoneSelected, unlinkSelected } from '@/app/actions';
@@ -72,8 +72,8 @@ export const RowContextMenu = ({ menu, onClose, onOpenTask }: Props) => {
     <div ref={ref} role="menu" className="fixed z-50 min-w-56 rounded-md border bg-surface p-1 shadow-panel" style={{ left: menu.x, top: menu.y }}>
       <Item icon={<Info className="h-4 w-4" />} label={t('action.taskInfo')} onClick={run(() => onOpenTask(task.uid))} disabled={task.blank} />
       <Sep />
-      <Item icon={<ListPlus className="h-4 w-4" />} label={t('action.insertTask')} onClick={run(insertTaskAbove)} shortcut="Insert" />
-      <Item label={t('action.insertTask') + ' ↓'} onClick={run(insertTaskBelow)} />
+      <Item icon={<ListPlus className="h-4 w-4" />} label={t('action.insertTaskAbove')} onClick={run(insertTaskAbove)} shortcut="Insert" />
+      <Item icon={<ArrowDownToLine className="h-4 w-4" />} label={t('action.insertTaskBelow')} onClick={run(insertTaskBelow)} />
       <Item icon={<Trash2 className="h-4 w-4" />} label={t('action.deleteTask')} onClick={run(deleteSelected)} shortcut="Delete" />
       <Sep />
       <Item icon={<ChevronsRight className="h-4 w-4" />} label={t('action.indent')} onClick={run(indentSelected)} shortcut="⌥⇧→" />

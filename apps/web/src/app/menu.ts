@@ -10,6 +10,7 @@ import {
   deleteSelected,
   indentSelected,
   insertTaskAbove,
+  insertTaskBelow,
   linkSelected,
   outdentSelected,
   toggleMilestoneSelected,
@@ -96,7 +97,8 @@ export const buildMenuSpec = (hasProject: boolean, isMac: boolean): SubmenuSpec[
       sep,
       p({ id: 'edit.find', label: t('output:menu.find'), accelerator: 'CmdOrCtrl+F' }),
       sep,
-      p({ id: 'edit.insertTask', label: t('action.insertTask') }),
+      p({ id: 'edit.insertTask', label: t('action.insertTaskAbove') }),
+      p({ id: 'edit.insertTaskBelow', label: t('action.insertTaskBelow') }),
       p({ id: 'edit.deleteTask', label: t('action.deleteTask') }),
       p({ id: 'edit.indent', label: t('action.indent') }),
       p({ id: 'edit.outdent', label: t('action.outdent') }),
@@ -209,6 +211,9 @@ export const runMenuCommand = (id: string, ctx: MenuContext): void => {
       return;
     case 'edit.insertTask':
       insertTaskAbove();
+      return;
+    case 'edit.insertTaskBelow':
+      insertTaskBelow();
       return;
     case 'edit.deleteTask':
       deleteSelected();
