@@ -673,3 +673,7 @@ Nav pārbaudīts: divi netīri logi vienlaikus (ķēde caur `quit-requested`), W
 Īpašnieka apstiprinājums "Jā, 1.3.0": `tauri.conf.json` 1.3.0, tags `v1.3.0`. Kopš 1.2.2: pogu
 nosaukumi "Ievietot uzdevumu virs / zem", jautājums par nesaglabātām izmaiņām + "Atvērt nesenos",
 katrs projekts savā logā.
+
+Desktop #8 uz `v1.3.0` (`78f6d60`) zaļš visās platformās (12 min, Windows dūmu tests iekļauts);
+Release **OvoProject 1.3.0** publicēts kā `Latest` ar 8 pielikumiem:
+https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.3.0.
