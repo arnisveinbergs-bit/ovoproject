@@ -677,3 +677,5 @@ katrs projekts savā logā.
 Desktop #8 uz `v1.3.0` (`78f6d60`) zaļš visās platformās (12 min, Windows dūmu tests iekļauts);
 Release **OvoProject 1.3.0** publicēts kā `Latest` ar 8 pielikumiem:
 https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.3.0.
+
+Īpašnieka apstiprinājums (2026-12-03, Mac ar 1.3.0): "divi logi un saglabāšanas jautājums strādā".
