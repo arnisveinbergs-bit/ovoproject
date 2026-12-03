@@ -5,7 +5,9 @@ import { desktop } from '@/bridge/tauri';
 import { projectReader } from '@/bridge';
 import { i18next } from '@/lib/i18n';
 import { baseName, fileExtension, isTauri, readFileBytes, readFileText } from '@/lib/platform';
+import { addRecent, removeRecent } from './recent';
 import { applyViewSettings, session, setUi } from './store';
+import { ensureSaved } from './unsaved';
 
 const t = (key: string, opts?: Record<string, unknown>) => i18next.t(key, opts);
 
@@ -44,6 +46,7 @@ const install = (doc: ProjectDocument, name: string, path: string | null) => {
   if (doc.source.format === 'ovoproj') applyViewSettings(scheduled.views);
   const first = scheduled.tasks.find((x) => x.outlineLevel > 0 && !x.blank)?.uid ?? null;
   setUi({ fileName: name, filePath: path, hasProject: true, selectedUid: first, selectedUids: first === null ? [] : [first], anchorUid: first });
+  if (path) addRecent(path);
   announceOpened(name, scheduled);
   if (moved > 0) toast.message(t('msg.rescheduled', { count: moved }), { duration: 6000 });
 };
@@ -56,6 +59,7 @@ const fail = (name: string, err: unknown) => {
 
 /** Browser (and dropped `File` objects anywhere): read the bytes and hand them to the bridge. */
 export const openFileObject = async (file: File) => {
+  if (!(await ensureSaved())) return;
   const name = file.name;
   const ext = fileExtension(name);
   setUi({ busy: t('file.opening', { name }) });
@@ -81,6 +85,7 @@ export const openFileObject = async (file: File) => {
 
 /** Desktop: open by path (dialog result or a dropped path). */
 export const openPath = async (path: string) => {
+  if (!(await ensureSaved())) return;
   const name = baseName(path);
   const ext = fileExtension(name);
   setUi({ busy: t('file.opening', { name }) });
@@ -99,6 +104,8 @@ export const openPath = async (path: string) => {
     }
     install(await reader.readPath(path), name, path);
   } catch (err) {
+    // A recent entry whose file is gone (moved, deleted) is dropped from the list.
+    if (/no such file|not found|cannot find|os error 2\b/i.test(err instanceof Error ? err.message : String(err))) removeRecent(path);
     fail(name, err);
   } finally {
     setUi({ busy: null });
@@ -153,7 +160,14 @@ export const openDevPathFromUrl = async () => {
   }
 };
 
-export const newProject = () => {
+/** "New": asks about unsaved changes first. */
+export const newProject = async () => {
+  if (!(await ensureSaved())) return;
+  createNewProject();
+};
+
+/** Replaces the document with an empty plan at once (OvoTask import into a new project). */
+export const createNewProject = () => {
   const doc = parseProjectDocument({
     tasks: [
       { uid: 0, id: 0, name: '', outlineLevel: 0, summary: true },

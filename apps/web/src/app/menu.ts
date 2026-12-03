@@ -16,9 +16,11 @@ import {
   toggleMilestoneSelected,
   unlinkSelected,
 } from './actions';
-import { newProject, openWithDialog } from './files';
+import { newProject, openPath, openWithDialog } from './files';
+import { clearRecent, parentDir, type RecentFile } from './recent';
 import { saveCurrent } from './save';
 import { getUi, session, setUi, type OvoTaskDialog } from './store';
+import { requestQuit } from './unsaved';
 
 export interface MenuItemSpec {
   id?: string;
@@ -27,6 +29,8 @@ export interface MenuItemSpec {
   predefined?: string;
   separator?: boolean;
   enabled?: boolean;
+  /** Nested submenu entries (label is the submenu title). */
+  items?: MenuItemSpec[];
 }
 
 export interface SubmenuSpec {
@@ -50,9 +54,29 @@ const OVOTASK: OvoTaskDialog[] = ['connect', 'import', 'export', 'csvImport'];
 const t = (key: string, o?: Record<string, unknown>) => i18next.t(key, o) as string;
 const sep: MenuItemSpec = { separator: true };
 
+/** "Open recent" submenu: one entry per file (folder shown when two names are equal). */
+const recentItems = (recent: readonly RecentFile[]): MenuItemSpec[] => {
+  if (!recent.length) return [{ id: 'recent.none', label: t('menu.noRecent'), enabled: false }];
+  const dup = new Set(recent.map((x) => x.name).filter((n, i, a) => a.indexOf(n) !== i));
+  return [
+    ...recent.map((x, i) => ({
+      id: `recent.${i}`,
+      label: dup.has(x.name) ? `${x.name} — ${parentDir(x.path)}` : x.name,
+    })),
+    sep,
+    { id: 'recent.clear', label: t('menu.clearRecent') },
+  ];
+};
+
 /** The whole menu bar for the current language and project state. */
-export const buildMenuSpec = (hasProject: boolean, isMac: boolean): SubmenuSpec[] => {
+export const buildMenuSpec = (
+  hasProject: boolean,
+  isMac: boolean,
+  recent: readonly RecentFile[] = [],
+): SubmenuSpec[] => {
   const p = (item: MenuItemSpec): MenuItemSpec => ({ ...item, enabled: hasProject });
+  // Not the native quit item: that terminates at once, before the unsaved-changes question.
+  const quit: MenuItemSpec = { id: 'app.quit', label: t('menu.quit'), accelerator: 'CmdOrCtrl+Q' };
   const app: SubmenuSpec = {
     label: 'OvoProject',
     items: [
@@ -64,7 +88,7 @@ export const buildMenuSpec = (hasProject: boolean, isMac: boolean): SubmenuSpec[
       { predefined: 'hide_others', label: t('menu.hideOthers') },
       { predefined: 'show_all', label: t('menu.showAll') },
       sep,
-      { predefined: 'quit', label: t('menu.quit') },
+      quit,
     ],
   };
   const file: SubmenuSpec = {
@@ -72,6 +96,7 @@ export const buildMenuSpec = (hasProject: boolean, isMac: boolean): SubmenuSpec[
     items: [
       { id: 'file.new', label: t('action.new'), accelerator: 'CmdOrCtrl+N' },
       { id: 'file.open', label: t('action.open'), accelerator: 'CmdOrCtrl+O' },
+      { label: t('menu.openRecent'), items: recentItems(recent) },
       sep,
       p({ id: 'file.save', label: t('action.save'), accelerator: 'CmdOrCtrl+S' }),
       p({ id: 'file.saveAs', label: t('action.saveAs'), accelerator: 'CmdOrCtrl+Shift+S' }),
@@ -81,7 +106,7 @@ export const buildMenuSpec = (hasProject: boolean, isMac: boolean): SubmenuSpec[
       p({ id: 'file.exportCsv', label: t('output:menu.exportCsv') }),
       sep,
       { predefined: 'close_window', label: t('menu.closeWindow') },
-      ...(isMac ? [] : [sep, { predefined: 'quit', label: t('menu.quit') }]),
+      ...(isMac ? [] : [sep, quit]),
     ],
   };
   const edit: SubmenuSpec = {
@@ -175,9 +200,20 @@ export const runMenuCommand = (id: string, ctx: MenuContext): void => {
     setUi({ ovotaskDialog: id.slice(8) as OvoTaskDialog });
     return;
   }
+  if (id.startsWith('recent.')) {
+    if (id === 'recent.clear') clearRecent();
+    else {
+      const entry = ui.recent[Number(id.slice(7))];
+      if (entry) void openPath(entry.path);
+    }
+    return;
+  }
   switch (id) {
+    case 'app.quit':
+      void requestQuit();
+      return;
     case 'file.new':
-      newProject();
+      void newProject();
       return;
     case 'file.open':
       void openWithDialog();

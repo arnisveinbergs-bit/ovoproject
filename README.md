@@ -209,6 +209,15 @@ rebuilt when the language or the project state changes.
 - The Windows job also installs the NSIS setup silently and pings the bundled bridge, so a
   packaging error (missing runtime, a path the Java launcher cannot open) fails the build.
 
+## Unsaved changes and recent files
+
+- Closing the window, quitting, New, Open and dropped files ask "Save changes?" when the plan has
+  unsaved edits (Save / Don't save / Cancel). The desktop shell turns a close request of a dirty
+  window into a question; Quit is a custom menu item for the same reason (the native one would
+  terminate at once).
+- File → Open recent lists the last ten files opened on the desktop (also on the start page);
+  "Clear list" empties it. The list lives in the web view's localStorage.
+
 ## Conventions
 
 Code, comments, commits and docs are in English; reports to the owner are in Latvian.

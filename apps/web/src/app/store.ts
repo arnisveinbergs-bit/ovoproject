@@ -57,6 +57,10 @@ export interface UiState {
   taskFormats: Record<string, TaskFormat>;
   /** Focused row of the resource sheet. */
   selectedResourceUid: number | null;
+  /** Recently opened files (desktop only), newest first. */
+  recent: { path: string; name: string; at: number }[];
+  /** Pending "Save changes?" question, answered through `resolve`. */
+  unsavedPrompt: { resolve: (answer: 'save' | 'discard' | 'cancel') => void } | null;
 }
 
 let ui: UiState = {
@@ -69,6 +73,8 @@ let ui: UiState = {
   anchorUid: null,
   bridgeAvailable: null,
   bridgeError: null,
+  recent: [],
+  unsavedPrompt: null,
   zoomId: 'months-weeks',
   showGantt: true,
   tableWidth: 620,

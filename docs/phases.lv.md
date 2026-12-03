@@ -613,3 +613,31 @@ https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.2.2. Liekais me
 
 Īpašnieka apstiprinājums (2026-12-03): "Instalēju 1.2.2 uz Windows - .mpp atveras". Windows tilta
 labojums pārbaudīts uz īsta datora.
+
+## Nesaglabāto izmaiņu jautājums un "Atvērt nesenos" (2026-12-03)
+
+Īpašnieka ziņojums: aizverot failu nav brīdinājuma par saglabāšanu; nav "atvērt nesen lietoto";
+nevar atvērt vairākus projektus vienlaikus. Pirmie divi uzbūvēti; trešajam vajadzīgs lēmums par
+pieeju (atsevišķi logi pret cilnēm), skat. zemāk.
+
+### Kas uzbūvēts
+- `apps/web/src/app/unsaved.ts` + `components/UnsavedDialog.tsx`: "Saglabāt izmaiņas failā …?"
+  ar Saglabāt / Nesaglabāt / Atcelt (Radix dialogs, vienāds darbvirsmā un pārlūkā). `ensureSaved()`
+  sargā Jauns, Atvērt…, nesen atvērto, ievilktos un OS atvērtos failus; "Saglabāt" raksta esošajā
+  failā, ja formāts ir rakstāms, citādi prasa ceļu (.ovoproj).
+- Darbvirsma: tīmeklis sūta `set_window_dirty`; Rust `CloseRequested` netīram logam → `prevent_close`
+  + notikums `close-requested` → jautājums → `close_window` (destroy). Iebūvētais "Quit" macOS iet
+  tieši uz `terminate:` bez jautājuma, tāpēc izvēlnē ir savs ieraksts `app.quit` (⌘Q / File →
+  Aizvērt OvoProject) → jautājums → `quit_app`. Pārlūkā `beforeunload`.
+- Tilts tiek apturēts tikai tad, kad aizveras pēdējais logs (gatavojoties vairākiem logiem).
+- `apps/web/src/app/recent.ts`: pēdējie 10 ceļi `localStorage` (`ovoproject.recent`), tikai
+  darbvirsmā. Fails → "Atvērt nesenos" apakšizvēlne (vienādiem nosaukumiem pievienota mape) +
+  "Notīrīt sarakstu"; sākuma lapā saraksts ar ceļiem. Pazudis fails tiek izņemts no saraksta.
+  Rust `MenuItemSpec.items` → ligzdotas apakšizvēlnes (`fill_submenu` rekursīvi).
+- `newProject` tagad ir asinhrona ar jautājumu; `createNewProject` (sinhrona) OvoTask importam.
+
+### Vairāki projekti — lēmums
+Ieteikums: katrs projekts savā logā (kā MS Project / Project Plan 365): Atvērt…, kad logā jau ir
+projekts, atver jaunu logu; izvēlne Logs uzskaita logus; tilts kopīgs. Alternatīva — cilnes vienā
+logā — prasītu `session`/`ui` vienreizējo veikalu pārveidi par vairākiem dokumentiem (liela
+pārbūve). Gaida īpašnieka izvēli.

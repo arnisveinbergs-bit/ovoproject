@@ -23,7 +23,7 @@ export const Toolbar = () => {
   const title = ui.fileName ?? (ui.hasProject ? t('app.untitled') : APP_NAME);
   return (
     <header className="flex h-11 items-center gap-1 border-b bg-surface px-2" data-tauri-drag-region>
-      <Button onClick={newProject} title={`${t('action.new')} (${mod}N)`}>
+      <Button onClick={() => void newProject()} title={`${t('action.new')} (${mod}N)`}>
         <FilePlus2 className="h-4 w-4" />
         <span className="hidden sm:inline">{t('action.new')}</span>
       </Button>

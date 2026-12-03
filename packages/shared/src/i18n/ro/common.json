@@ -22,7 +22,10 @@
     "selectAll": "Selectează tot",
     "minimize": "Minimizează",
     "zoomWindow": "Redimensionează",
-    "fullscreen": "Ecran complet"
+    "fullscreen": "Ecran complet",
+    "openRecent": "Deschide recente",
+    "clearRecent": "Golește lista",
+    "noRecent": "(niciun fișier recent)"
   },
   "action": {
     "new": "Nou",
@@ -55,7 +58,8 @@
     "zoomFit": "Tot proiectul",
     "scrollToTask": "Derulează la activitate",
     "showGantt": "Afișează diagrama Gantt",
-    "recalculate": "Recalculează"
+    "recalculate": "Recalculează",
+    "dontSave": "Nu salva"
   },
   "settings": {
     "language": "Limbă",
@@ -98,7 +102,10 @@
     "exported": "{name} este gata de descărcare",
     "saveAsXml": "Salvează ca XML",
     "omitCosts": "Fără costuri (Project Plan 365 pentru Mac)",
-    "omitCostsHint": "Nu scrie costuri, tarife sau costuri ale planului de referință. Project Plan 365 pentru Mac respinge orice valoare de cost din XML când regiunea sistemului folosește virgula zecimală; datele, legăturile și resursele se păstrează."
+    "omitCostsHint": "Nu scrie costuri, tarife sau costuri ale planului de referință. Project Plan 365 pentru Mac respinge orice valoare de cost din XML când regiunea sistemului folosește virgula zecimală; datele, legăturile și resursele se păstrează.",
+    "unsavedTitle": "Salvezi modificările în „{name}”?",
+    "unsavedBody": "Dacă nu salvezi, modificările se vor pierde.",
+    "recentTitle": "Fișiere recente"
   },
   "status": {
     "tasks": "{count, plural, one {# activitate} few {# activități} other {# de activități}}",

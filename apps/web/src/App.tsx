@@ -3,14 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
 import { openDevPathFromUrl, openFileObject, openPath, openWithDialog, refreshBridgeState } from '@/app/files';
 import { buildMenuSpec, runMenuCommand, type MenuContext } from '@/app/menu';
+import { loadRecent } from '@/app/recent';
 import { saveCurrent } from '@/app/save';
-import { session, setUi, useUi } from '@/app/store';
+import { session, setUi, useSession, useUi } from '@/app/store';
+import { requestCloseWindow } from '@/app/unsaved';
 import { StatusBar } from '@/components/StatusBar';
 import { PlanView } from '@/components/PlanView';
 import { useTaskInfoDialog } from '@/components/task-info';
 import { useWorkingTimeDialog } from '@/components/calendars';
 import { useProjectInfoDialog } from '@/components/project-info';
 import { Toolbar } from '@/components/Toolbar';
+import { UnsavedDialog } from '@/components/UnsavedDialog';
 import { Welcome } from '@/components/Welcome';
 import { isMac, isTauri } from '@/lib/platform';
 import { cn } from '@/lib/cn';
@@ -66,8 +69,8 @@ const useNativeMenu = (ctx: MenuContext) => {
   ctxRef.current = ctx;
   useEffect(() => {
     if (!isTauri()) return;
-    void import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_app_menu', { spec: buildMenuSpec(ui.hasProject, isMac()) })).catch(() => undefined);
-  }, [ui.hasProject, i18n.resolvedLanguage]);
+    void import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_app_menu', { spec: buildMenuSpec(ui.hasProject, isMac(), ui.recent) })).catch(() => undefined);
+  }, [ui.hasProject, ui.recent, i18n.resolvedLanguage]);
   useEffect(() => {
     if (!isTauri()) return;
     let unlisten: (() => void) | undefined;
@@ -76,6 +79,35 @@ const useNativeMenu = (ctx: MenuContext) => {
     });
     return () => unlisten?.();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+};
+
+/**
+ * Unsaved changes: the desktop shell is told the flag (it then turns a close into a
+ * `close-requested` question); the browser gets the standard "leave page?" prompt.
+ */
+const useUnsavedGuard = () => {
+  const { dirty } = useSession();
+  useEffect(() => {
+    if (!isTauri()) return;
+    void import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_window_dirty', { dirty })).catch(() => undefined);
+  }, [dirty]);
+  useEffect(() => {
+    if (!isTauri()) return;
+    let unlisten: (() => void) | undefined;
+    void import('@tauri-apps/api/event').then(async ({ listen }) => {
+      unlisten = await listen('close-requested', () => void requestCloseWindow());
+    });
+    return () => unlisten?.();
+  }, []);
+  useEffect(() => {
+    if (isTauri()) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      if (!session.dirty) return;
+      e.preventDefault();
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, []);
 };
 
 /** Dropped files: paths inside Tauri, File objects in the browser. */
@@ -120,6 +152,7 @@ export const App = () => {
   const workingTime = useWorkingTimeDialog();
   const projectInfo = useProjectInfoDialog();
   useShortcuts();
+  useUnsavedGuard();
   useNativeMenu({ openTask: taskInfo.open, openWorkingTime: workingTime.open, openProjectInfo: projectInfo.open });
   const { dragging, browserProps } = useFileDrop();
   // Desktop: files passed by the OS (file associations, `open -a`), at launch and later.
@@ -143,6 +176,7 @@ export const App = () => {
     return () => unlisten?.();
   }, []);
   useEffect(() => {
+    loadRecent();
     void refreshBridgeState().then(openDevPathFromUrl);
     const id = setInterval(() => void refreshBridgeState(), 10_000);
     return () => clearInterval(id);
@@ -154,6 +188,7 @@ export const App = () => {
       {taskInfo.element}
       {workingTime.element}
       {projectInfo.element}
+      <UnsavedDialog />
       <StatusBar />
       <Toaster richColors position="bottom-right" />
     </div>

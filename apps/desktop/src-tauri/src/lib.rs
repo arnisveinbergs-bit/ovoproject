@@ -1,5 +1,6 @@
 mod bridge;
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -22,6 +23,8 @@ struct MenuItemSpec {
     predefined: Option<String>,
     separator: Option<bool>,
     enabled: Option<bool>,
+    /// Nested submenu (e.g. "Open recent"): its entries, with `label` as the submenu title.
+    items: Option<Vec<MenuItemSpec>>,
 }
 
 #[derive(serde::Deserialize)]
@@ -30,16 +33,21 @@ struct SubmenuSpec {
     items: Vec<MenuItemSpec>,
 }
 
-fn build_menu(app: &AppHandle, spec: &[SubmenuSpec]) -> tauri::Result<Menu<tauri::Wry>> {
-    let mut menu = MenuBuilder::new(app);
-    for sub in spec {
-        let mut sb = SubmenuBuilder::new(app, &sub.label);
-        for it in &sub.items {
+type Sub<'a> = SubmenuBuilder<'a, tauri::Wry, AppHandle>;
+
+fn fill_submenu<'a>(app: &'a AppHandle, mut sb: Sub<'a>, items: &[MenuItemSpec]) -> tauri::Result<Sub<'a>> {
+    {
+        for it in items {
             if it.separator.unwrap_or(false) {
                 sb = sb.separator();
                 continue;
             }
             let label = it.label.as_deref();
+            if let (Some(children), Some(text)) = (it.items.as_deref(), label) {
+                let inner = fill_submenu(app, SubmenuBuilder::new(app, text), children)?.build()?;
+                sb = sb.item(&inner);
+                continue;
+            }
             if let Some(kind) = it.predefined.as_deref() {
                 let item = match kind {
                     "about" => PredefinedMenuItem::about(app, label, None)?,
@@ -71,9 +79,42 @@ fn build_menu(app: &AppHandle, spec: &[SubmenuSpec]) -> tauri::Result<Menu<tauri
                 sb = sb.item(&b.build(app)?);
             }
         }
+    }
+    Ok(sb)
+}
+
+fn build_menu(app: &AppHandle, spec: &[SubmenuSpec]) -> tauri::Result<Menu<tauri::Wry>> {
+    let mut menu = MenuBuilder::new(app);
+    for sub in spec {
+        let sb = fill_submenu(app, SubmenuBuilder::new(app, &sub.label), &sub.items)?;
         menu = menu.item(&sb.build()?);
     }
     menu.build()
+}
+
+/// Per-window "has unsaved changes" flag, kept by the web app; a close request of a dirty
+/// window is turned into a `close-requested` event so the web app can ask first.
+#[derive(Default)]
+struct WindowDirty(Mutex<HashMap<String, bool>>);
+
+#[tauri::command]
+fn set_window_dirty(window: tauri::Window, state: State<'_, WindowDirty>, dirty: bool) {
+    if let Ok(mut map) = state.0.lock() {
+        map.insert(window.label().to_string(), dirty);
+    }
+}
+
+/// Close this window for good (after the unsaved-changes question was answered).
+#[tauri::command]
+fn close_window(window: tauri::Window) -> Result<(), String> {
+    window.destroy().map_err(|e| e.to_string())
+}
+
+/// Quit the app (after the unsaved-changes question was answered). The native "Quit" item
+/// would terminate at once, so the menu uses a custom item that ends up here.
+#[tauri::command]
+fn quit_app(app: AppHandle) {
+    app.exit(0);
 }
 
 /// The web app installs (and on a language change re-installs) the native menu bar.
@@ -202,6 +243,7 @@ pub fn run() {
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .manage(BridgeState::default())
         .manage(PendingOpen::default())
+        .manage(WindowDirty::default())
         .invoke_handler(tauri::generate_handler![
             bridge_available,
             bridge_status,
@@ -212,15 +254,37 @@ pub fn run() {
             write_binary_file_with_backup,
             write_temp_file,
             take_pending_open_files,
-            set_app_menu
+            set_app_menu,
+            set_window_dirty,
+            close_window,
+            quit_app
         ])
         .on_menu_event(|app, event| {
             let _ = app.emit("menu", event.id().0.clone());
         })
-        .on_window_event(|window, event| {
-            if let tauri::WindowEvent::Destroyed = event {
-                bridge::shutdown(window.state::<BridgeState>().inner());
+        .on_window_event(|window, event| match event {
+            tauri::WindowEvent::CloseRequested { api, .. } => {
+                let dirty = window
+                    .state::<WindowDirty>()
+                    .0
+                    .lock()
+                    .map(|m| m.get(window.label()).copied().unwrap_or(false))
+                    .unwrap_or(false);
+                if dirty {
+                    api.prevent_close();
+                    let _ = window.emit_to(window.label(), "close-requested", ());
+                }
             }
+            tauri::WindowEvent::Destroyed => {
+                if let Ok(mut map) = window.state::<WindowDirty>().0.lock() {
+                    map.remove(window.label());
+                }
+                let others = window.app_handle().webview_windows().keys().filter(|l| l.as_str() != window.label()).count();
+                if others == 0 {
+                    bridge::shutdown(window.state::<BridgeState>().inner());
+                }
+            }
+            _ => {}
         })
         .build(tauri::generate_context!())
         .expect("error while building OvoProject")

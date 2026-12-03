@@ -20,7 +20,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { selectedUids } from '@/app/actions';
-import { newProject } from '@/app/files';
+import { createNewProject } from '@/app/files';
 import { makeClient, readOvoTaskSettings, writeOvoTaskSettings } from '@/app/ovotask';
 import { session, useUi } from '@/app/store';
 import { cn } from '@/lib/cn';
@@ -150,7 +150,7 @@ export const SyncDialog = ({
         guidFieldId: fields.guidFieldId,
         projectId: pid,
       };
-      if (mode === 'import' && target === 'new') newProject();
+      if (mode === 'import' && target === 'new') createNewProject();
       const doc = session.doc;
       const localUids =
         mode === 'exportSelection'

@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { selectedUids } from '@/app/actions';
-import { newProject } from '@/app/files';
+import { createNewProject } from '@/app/files';
 import { readOvoTaskSettings, subscribeOvoTask, writeOvoTaskSettings } from '@/app/ovotask';
 import { download } from '@/app/save';
 import { getUi, session, setUi, useUi, type OvoTaskDialog } from '@/app/store';
@@ -68,7 +68,7 @@ export const OvoTaskMenu = () => {
       toast.error(t('csv.invalid'));
       return;
     }
-    if (!getUi().hasProject) newProject();
+    if (!getUi().hasProject) createNewProject();
     const under = getUi().selectedUid;
     const underTask = under !== null ? session.doc.tasks.find((x) => x.uid === under) : undefined;
     let count = 0;

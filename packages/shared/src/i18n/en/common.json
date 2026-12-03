@@ -22,7 +22,10 @@
     "selectAll": "Select All",
     "minimize": "Minimize",
     "zoomWindow": "Zoom",
-    "fullscreen": "Toggle Full Screen"
+    "fullscreen": "Toggle Full Screen",
+    "openRecent": "Open recent",
+    "clearRecent": "Clear list",
+    "noRecent": "(no recent files)"
   },
   "action": {
     "new": "New",
@@ -55,7 +58,8 @@
     "zoomFit": "Fit project",
     "scrollToTask": "Scroll to task",
     "showGantt": "Show Gantt chart",
-    "recalculate": "Recalculate"
+    "recalculate": "Recalculate",
+    "dontSave": "Don’t save"
   },
   "settings": {
     "language": "Language",
@@ -98,7 +102,10 @@
     "exported": "{name} is ready to download",
     "saveAsXml": "Save as XML",
     "omitCosts": "Leave costs out (Project Plan 365 for Mac)",
-    "omitCostsHint": "Writes no cost, rate or baseline-cost values. Project Plan 365 for Mac rejects any cost in XML when the system region uses a decimal comma; dates, links and resources are kept."
+    "omitCostsHint": "Writes no cost, rate or baseline-cost values. Project Plan 365 for Mac rejects any cost in XML when the system region uses a decimal comma; dates, links and resources are kept.",
+    "unsavedTitle": "Save changes to “{name}”?",
+    "unsavedBody": "Your changes will be lost if you don’t save them.",
+    "recentTitle": "Recent files"
   },
   "status": {
     "tasks": "{count, plural, one {# task} other {# tasks}}",
