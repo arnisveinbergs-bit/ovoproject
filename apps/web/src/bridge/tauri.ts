@@ -22,11 +22,15 @@ const request = async <T extends BridgeResponse>(body: Record<string, unknown>):
  */
 export class TauriProjectBridge implements ProjectBridge {
   readonly kind = 'tauri' as const;
+  lastError: { code: string; message: string } | null = null;
 
   async available(): Promise<boolean> {
     try {
-      return await invoke<boolean>('bridge_available');
-    } catch {
+      const status = await invoke<{ available: boolean; error: { code: string; message: string } | null }>('bridge_status');
+      this.lastError = status.error;
+      return status.available;
+    } catch (e) {
+      this.lastError = { code: 'invoke', message: String(e) };
       return false;
     }
   }

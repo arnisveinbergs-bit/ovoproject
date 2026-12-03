@@ -39,6 +39,29 @@ impl From<std::io::Error> for BridgeError {
     }
 }
 
+/// Drops the Windows verbatim prefix (`\\?\C:\…` → `C:\…`, `\\?\UNC\srv\share` → `\\srv\share`).
+/// Tauri canonicalizes the executable path, which on Windows yields such a path for the resource
+/// directory, and the Java launcher cannot open a `-jar` given that way.
+fn strip_verbatim(path: &str) -> String {
+    if let Some(rest) = path.strip_prefix(r"\\?\UNC\") {
+        format!(r"\\{rest}")
+    } else if let Some(rest) = path.strip_prefix(r"\\?\") {
+        rest.to_string()
+    } else {
+        path.to_string()
+    }
+}
+
+/// The app's resource directory as a plain path (see `strip_verbatim`).
+fn resource_dir(app: &AppHandle) -> Option<PathBuf> {
+    let dir = app.path().resource_dir().ok()?;
+    if cfg!(windows) {
+        Some(PathBuf::from(strip_verbatim(&dir.to_string_lossy())))
+    } else {
+        Some(dir)
+    }
+}
+
 /// `java` executable: OVOPROJECT_JAVA_HOME, JAVA_HOME, the bundled runtime, then PATH.
 fn java_executable(app: &AppHandle) -> PathBuf {
     let bin = if cfg!(windows) { "bin/java.exe" } else { "bin/java" };
@@ -50,7 +73,7 @@ fn java_executable(app: &AppHandle) -> PathBuf {
             }
         }
     }
-    if let Ok(resources) = app.path().resource_dir() {
+    if let Some(resources) = resource_dir(app) {
         let p = resources.join("runtime").join(bin);
         if p.exists() {
             return p;
@@ -61,7 +84,7 @@ fn java_executable(app: &AppHandle) -> PathBuf {
 
 /// `filebridge.jar`: the bundled resource in a packaged app, the Maven output in development.
 fn bridge_jar(app: &AppHandle) -> Result<PathBuf, BridgeError> {
-    if let Ok(resources) = app.path().resource_dir() {
+    if let Some(resources) = resource_dir(app) {
         let p = resources.join("filebridge.jar");
         if p.exists() {
             return Ok(p);
@@ -131,8 +154,13 @@ pub fn request(app: &AppHandle, state: &BridgeState, body: serde_json::Value) ->
         response.clear();
         let n = proc.stdout.read_line(&mut response)?;
         if n == 0 {
+            let status = guard.as_mut().and_then(|p| p.child.try_wait().ok().flatten());
             *guard = None;
-            return Err(BridgeError::new("bridge_exited", "the file bridge exited unexpectedly"));
+            let detail = match status {
+                Some(s) => format!("the file bridge exited unexpectedly ({s})"),
+                None => "the file bridge exited unexpectedly".to_string(),
+            };
+            return Err(BridgeError::new("bridge_exited", detail));
         }
         // Lines that are not our response (stray output) are skipped.
         if response.contains(&format!("\"id\":{id}")) || response.contains(&format!("\"id\": {id}")) {
@@ -146,5 +174,18 @@ pub fn shutdown(state: &BridgeState) {
         if let Some(mut p) = guard.take() {
             let _ = p.child.kill();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::strip_verbatim;
+
+    #[test]
+    fn strips_the_windows_verbatim_prefix() {
+        assert_eq!(strip_verbatim(r"\\?\C:\Users\a\OvoProject"), r"C:\Users\a\OvoProject");
+        assert_eq!(strip_verbatim(r"\\?\UNC\srv\share\x"), r"\\srv\share\x");
+        assert_eq!(strip_verbatim(r"C:\plain"), r"C:\plain");
+        assert_eq!(strip_verbatim("/Applications/OvoProject.app/Contents/Resources"), "/Applications/OvoProject.app/Contents/Resources");
     }
 }

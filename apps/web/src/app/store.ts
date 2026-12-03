@@ -20,6 +20,8 @@ export interface UiState {
   /** Anchor for shift-range selection. */
   anchorUid: number | null;
   bridgeAvailable: boolean | null;
+  /** Why the bridge is unavailable, as the desktop shell reported it (null in the browser). */
+  bridgeError: string | null;
   /** Gantt zoom level id and whether the chart pane is shown. */
   zoomId: string;
   showGantt: boolean;
@@ -66,6 +68,7 @@ let ui: UiState = {
   selectedUids: [],
   anchorUid: null,
   bridgeAvailable: null,
+  bridgeError: null,
   zoomId: 'months-weeks',
   showGantt: true,
   tableWidth: 620,

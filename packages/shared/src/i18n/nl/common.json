@@ -74,6 +74,7 @@
     "nativeOnly": "Bestanden worden opgeslagen als .ovoproj (zonder verlies) of Project XML; .mpp vereist de gelicentieerde Aspose-adapter.",
     "bridgeUnavailable": "De bestandsbrug draait niet. Microsoft Project-bestanden hebben die nodig; {appName}-bestanden (.ovoproj) openen ook zonder.",
     "bridgeDevHint": "Start deze met: pnpm dev:bridge",
+    "bridgeReason": "Reden: {message}",
     "readOnlySource": "Geopend vanuit {format}. Opslaan overschrijft dit bestand als de indeling schrijfbaar is; Opslaan als… biedt .ovoproj, Project XML en .mpp (met de Aspose-adapter).",
     "saveAsTitle": "Opslaan als",
     "saveAsHint": "Kies de bestandsindeling. Project XML opent in Microsoft Project en Project Plan 365.",

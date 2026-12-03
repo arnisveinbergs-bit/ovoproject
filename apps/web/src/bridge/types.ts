@@ -21,6 +21,8 @@ export interface ProjectBridge {
   readonly kind: 'http' | 'tauri';
   /** Cheap liveness check; false means Microsoft Project files cannot be opened or saved right now. */
   available(): Promise<boolean>;
+  /** Why the last `available()` returned false, when the bridge said (desktop only). */
+  readonly lastError?: { code: string; message: string } | null;
   capabilities(): Promise<BridgeCapabilities>;
   /** Read a file on disk by path (desktop). */
   readPath(path: string): Promise<ProjectDocument>;

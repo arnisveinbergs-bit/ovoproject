@@ -579,3 +579,23 @@ Krustbūve izgāja (Desktop #5 uz taga `v1.2.0` pie `40141ac`): arm64 binārs, a
 https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.2.0. Šajā Mac instalēta tieši CI
 būve no publicētā `.dmg` (/Applications/OvoProject.app).
 
+
+## Versija 1.2.1 — Windows: failu tilts nestartēja (2026-12-03)
+
+Īpašnieka ziņojums: Windows datorā sākuma lapa rāda "The file bridge is not running" un
+.mpp failus nevar atvērt (1.2.0). Cēlonis: Tauri `resource_dir()` ceļu veido no kanonizētā
+izpildfaila ceļa, kas uz Windows ir `\\?\C:\Users\…\OvoProject`; Java palaidējs tādu
+`-jar \\?\…\filebridge.jar` ceļu neatver, process tūlīt beidzas, un UI redz tikai "nav pieejams".
+
+- `apps/desktop/src-tauri/src/bridge.rs`: `strip_verbatim` noņem `\\?\` (un `\\?\UNC\`)
+  prefiksu resursu mapei (tikai uz Windows; vienības tests). Procesa beigu kods tiek pievienots
+  `bridge_exited` kļūdai.
+- Jauna komanda `bridge_status` → `{available, error}`; sākuma lapas paziņojums darbvirsmas
+  lietotnē rāda īsto iemeslu ("Iemesls: …", `common:file.bridgeReason` sešās valodās), bet
+  `pnpm dev:bridge` padomu tikai pārlūka režīmā. `ui.bridgeError` veikalā.
+- CI (`desktop.yml`), Windows darbs: pēc būves instalē NSIS klusi (`/S`), pārbauda, ka
+  `%LOCALAPPDATA%\OvoProject\runtime\bin\java.exe` un `filebridge.jar` ir vietā, un ka
+  iepakotais tilts atbild uz `ping`; informatīvi parāda, ko palaidējs saka par `\\?\` ceļu.
+
+Nav pārbaudīts uz īsta Windows datora (šajā darba vietā tāda nav): pārbaude ir CI dūmu tests
+un vienības tests; galīgo apstiprinājumu dod īpašnieks ar 1.2.1 instalāciju.

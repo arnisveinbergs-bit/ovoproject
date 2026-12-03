@@ -74,6 +74,7 @@
     "nativeOnly": "Fișierele se salvează ca .ovoproj (fără pierderi) sau Project XML; .mpp necesită adaptorul Aspose licențiat.",
     "bridgeUnavailable": "Puntea de fișiere nu rulează. Fișierele Microsoft Project au nevoie de ea; fișierele {appName} (.ovoproj) se deschid și fără ea.",
     "bridgeDevHint": "Pornește-o cu: pnpm dev:bridge",
+    "bridgeReason": "Motiv: {message}",
     "readOnlySource": "Deschis din {format}. Salvează suprascrie acest fișier când formatul poate fi scris; Salvează ca… oferă .ovoproj, Project XML și .mpp (cu adaptorul Aspose).",
     "saveAsTitle": "Salvează ca",
     "saveAsHint": "Alege formatul fișierului. Project XML se deschide în Microsoft Project și Project Plan 365.",

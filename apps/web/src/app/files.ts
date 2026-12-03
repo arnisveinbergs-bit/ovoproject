@@ -178,5 +178,7 @@ export const newProject = () => {
 };
 
 export const refreshBridgeState = async () => {
-  setUi({ bridgeAvailable: await projectReader().available() });
+  const bridge = projectReader();
+  const bridgeAvailable = await bridge.available();
+  setUi({ bridgeAvailable, bridgeError: bridgeAvailable ? null : (bridge.lastError?.message ?? null) });
 };

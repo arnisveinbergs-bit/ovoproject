@@ -99,14 +99,33 @@ fn take_pending_open_files(state: State<'_, PendingOpen>) -> Vec<String> {
     v
 }
 
+#[derive(serde::Serialize)]
+struct BridgeStatus {
+    available: bool,
+    /// Why the bridge is not available (start failure, crash), for the notice on the start page.
+    error: Option<BridgeError>,
+}
+
+/// Whether the bridge answers a ping (starting it if needed), and if not, why.
+#[tauri::command]
+async fn bridge_status(app: AppHandle, state: State<'_, BridgeState>) -> Result<BridgeStatus, String> {
+    let state_ref: &BridgeState = &state;
+    match bridge::request(&app, state_ref, serde_json::json!({ "op": "ping" })) {
+        Ok(line) if line.contains("\"pong\":true") || line.contains("\"pong\": true") => {
+            Ok(BridgeStatus { available: true, error: None })
+        }
+        Ok(line) => Ok(BridgeStatus {
+            available: false,
+            error: Some(BridgeError { code: "bad_pong".into(), message: line.trim().to_string() }),
+        }),
+        Err(e) => Ok(BridgeStatus { available: false, error: Some(e) }),
+    }
+}
+
 /// True when the bridge answers a ping (starting it if needed).
 #[tauri::command]
 async fn bridge_available(app: AppHandle, state: State<'_, BridgeState>) -> Result<bool, String> {
-    let state_ref: &BridgeState = &state;
-    match bridge::request(&app, state_ref, serde_json::json!({ "op": "ping" })) {
-        Ok(line) => Ok(line.contains("\"pong\":true") || line.contains("\"pong\": true")),
-        Err(_) => Ok(false),
-    }
+    bridge_status(app, state).await.map(|s| s.available)
 }
 
 /// Read a project file; returns the raw JSON response line (`{"id":..,"ok":..,"document":..}`).
@@ -185,6 +204,7 @@ pub fn run() {
         .manage(PendingOpen::default())
         .invoke_handler(tauri::generate_handler![
             bridge_available,
+            bridge_status,
             bridge_read,
             bridge_request,
             read_text_file,

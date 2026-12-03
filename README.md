@@ -206,6 +206,8 @@ rebuilt when the language or the project state changes.
   for macOS; `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_ENDPOINT`,
   `AZURE_CODE_SIGNING_NAME`, `AZURE_CERT_PROFILE_NAME` for Windows. Without them macOS builds
   are ad-hoc signed and Windows builds unsigned (fine for testing).
+- The Windows job also installs the NSIS setup silently and pings the bundled bridge, so a
+  packaging error (missing runtime, a path the Java launcher cannot open) fails the build.
 
 ## Conventions
 

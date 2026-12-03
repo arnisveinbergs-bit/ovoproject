@@ -145,6 +145,26 @@ jobs:
           releaseDraft: true
           prerelease: false
 
+      - name: Smoke-test the Windows bundle (silent install, ping the bundled bridge)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
+          $dir = Join-Path $env:LOCALAPPDATA 'OvoProject'
+          Write-Host "installed to $dir"
+          Get-ChildItem $dir | ForEach-Object { Write-Host "  $($_.Name)" }
+          $java = Join-Path $dir 'runtime\bin\java.exe'
+          $jar = Join-Path $dir 'filebridge.jar'
+          if (!(Test-Path $java)) { throw "bundled runtime missing: $java" }
+          if (!(Test-Path $jar)) { throw "filebridge.jar missing: $jar" }
+          & $java -version
+          $pong = '{"op":"ping","id":1}' | & $java -Xss4m -jar $jar stdio
+          Write-Host "bridge answered: $pong"
+          if ("$pong" -notmatch '"pong":\s*true') { throw "no pong from the bundled bridge" }
+          # Informative: Tauri hands the resource dir over as a \\?\ path; the launcher must get it plain.
+          try { $v = '{"op":"ping","id":2}' | & $java -jar "\\?\$jar" stdio 2>&1; Write-Host "with a \\?\ jar path: $v" } catch { Write-Host "with a \\?\ jar path: $_" }
+
       - uses: actions/upload-artifact@v5
         with:
           name: desktop-${{ matrix.platform }}

@@ -74,6 +74,7 @@
     "nativeOnly": "Faili tiek saglabāti kā .ovoproj (bezzudumu) vai Project XML; .mpp prasa licencēto Aspose adapteri.",
     "bridgeUnavailable": "Failu tilts nav palaists. Microsoft Project failiem tas ir vajadzīgs; {appName} faili (.ovoproj) atveras arī bez tā.",
     "bridgeDevHint": "Palaid to ar: pnpm dev:bridge",
+    "bridgeReason": "Iemesls: {message}",
     "readOnlySource": "Atvērts no {format}. Saglabāt pārraksta šo failu, ja formāts ir rakstāms; Saglabāt kā… piedāvā .ovoproj, Project XML un .mpp (ar Aspose adapteri).",
     "saveAsTitle": "Saglabāt kā",
     "saveAsHint": "Izvēlies faila formātu. Project XML atveras Microsoft Project un Project Plan 365.",

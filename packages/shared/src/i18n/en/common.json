@@ -74,6 +74,7 @@
     "nativeOnly": "Files are saved as .ovoproj (lossless) or Project XML; .mpp needs the licensed Aspose adapter.",
     "bridgeUnavailable": "The file bridge is not running. Microsoft Project files need it; {appName} files (.ovoproj) open without it.",
     "bridgeDevHint": "Start it with: pnpm dev:bridge",
+    "bridgeReason": "Reason: {message}",
     "readOnlySource": "Opened from {format}. Save keeps this file when its format is writable; Save as… offers .ovoproj, Project XML and .mpp (with the Aspose adapter).",
     "saveAsTitle": "Save as",
     "saveAsHint": "Choose the file format. Project XML opens in Microsoft Project and Project Plan 365.",
