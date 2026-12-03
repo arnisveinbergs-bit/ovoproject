@@ -599,3 +599,9 @@ izpildfaila ceļa, kas uz Windows ir `\\?\C:\Users\…\OvoProject`; Java palaid�
 
 Nav pārbaudīts uz īsta Windows datora (šajā darba vietā tāda nav): pārbaude ir CI dūmu tests
 un vienības tests; galīgo apstiprinājumu dod īpašnieks ar 1.2.1 instalāciju.
+
+Desktop #6 uz `v1.2.1`: dūmu tests apstiprināja cēloni (iepakotais tilts ar parasto ceļu atbild
+`pong`; ar `\\?\` ceļu Java saka "Could not find or load main class"), bet solis nokrita, jo šīs
+informatīvās pārbaudes izejas kods kļuva par soļa rezultātu. Labots (`$LASTEXITCODE = 0`); lai
+nepārvietotu tagu, versija ir **1.2.2**, tags `v1.2.2`. Melnraksts `v1.2.1` (tikai macOS pielikumi)
+paliek dzēšams.

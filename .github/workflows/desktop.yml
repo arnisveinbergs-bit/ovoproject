@@ -162,8 +162,10 @@ jobs:
           $pong = '{"op":"ping","id":1}' | & $java -Xss4m -jar $jar stdio
           Write-Host "bridge answered: $pong"
           if ("$pong" -notmatch '"pong":\s*true') { throw "no pong from the bundled bridge" }
-          # Informative: Tauri hands the resource dir over as a \\?\ path; the launcher must get it plain.
-          try { $v = '{"op":"ping","id":2}' | & $java -jar "\\?\$jar" stdio 2>&1; Write-Host "with a \\?\ jar path: $v" } catch { Write-Host "with a \\?\ jar path: $_" }
+          # Informative only: Tauri hands the resource dir over as a \\?\ path, which the launcher
+          # rejects (bridge.rs strips it). Its exit code must not become the step's.
+          try { $v = '{"op":"ping","id":2}' | & $java -jar "\\?\$jar" stdio 2>&1; Write-Host "with a \\?\ jar path the launcher says: $v" } catch { Write-Host "with a \\?\ jar path: $_" }
+          $global:LASTEXITCODE = 0
 
       - uses: actions/upload-artifact@v5
         with:
