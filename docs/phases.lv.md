@@ -610,3 +610,6 @@ paliek dzēšams.
 Windows dūmu tests 7 s; Release **OvoProject 1.2.2** publicēts kā `Latest` ar 8 pielikumiem:
 https://github.com/arnisveinbergs-bit/ovoproject/releases/tag/v1.2.2. Liekais melnraksts un tags
 `v1.2.1` dzēsti. Pārbaude uz īsta Windows datora paliek īpašniekam.
+
+Īpašnieka apstiprinājums (2026-12-03): "Instalēju 1.2.2 uz Windows - .mpp atveras". Windows tilta
+labojums pārbaudīts uz īsta datora.
