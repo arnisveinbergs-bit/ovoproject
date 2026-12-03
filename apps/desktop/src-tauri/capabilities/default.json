@@ -3,18 +3,20 @@
   "identifier": "default",
   "description": "What the OvoProject web app may call from the main window.",
   "windows": [
-    "main"
+    "main",
+    "main-*"
   ],
   "permissions": [
-    "core:default",
-    "core:app:allow-version",
     "core:app:allow-name",
+    "core:app:allow-version",
+    "core:default",
+    "core:webview:allow-internal-toggle-devtools",
+    "core:webview:allow-print",
+    "core:window:allow-set-focus",
     "core:window:allow-set-title",
     "core:window:allow-start-dragging",
-    "core:webview:allow-internal-toggle-devtools",
     "dialog:default",
     "opener:default",
-    "window-state:default",
-    "core:webview:allow-print"
+    "window-state:default"
   ]
 }

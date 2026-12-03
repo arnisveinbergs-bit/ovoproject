@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
-import { openDevPathFromUrl, openFileObject, openPath, openWithDialog, refreshBridgeState } from '@/app/files';
+import { openDevPathFromUrl, openFileObject, openPath, openPending, openWithDialog, refreshBridgeState } from '@/app/files';
 import { buildMenuSpec, runMenuCommand, type MenuContext } from '@/app/menu';
 import { loadRecent } from '@/app/recent';
 import { saveCurrent } from '@/app/save';
 import { session, setUi, useSession, useUi } from '@/app/store';
-import { requestCloseWindow } from '@/app/unsaved';
+import { requestCloseWindow, requestQuit } from '@/app/unsaved';
+import { APP_NAME } from '@ovoproject/shared';
 import { StatusBar } from '@/components/StatusBar';
 import { PlanView } from '@/components/PlanView';
 import { useTaskInfoDialog } from '@/components/task-info';
@@ -16,6 +17,7 @@ import { Toolbar } from '@/components/Toolbar';
 import { UnsavedDialog } from '@/components/UnsavedDialog';
 import { Welcome } from '@/components/Welcome';
 import { isMac, isTauri } from '@/lib/platform';
+import { listenHere } from '@/lib/tauri-events';
 import { cn } from '@/lib/cn';
 
 const useShortcuts = () => {
@@ -69,13 +71,22 @@ const useNativeMenu = (ctx: MenuContext) => {
   ctxRef.current = ctx;
   useEffect(() => {
     if (!isTauri()) return;
-    void import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_app_menu', { spec: buildMenuSpec(ui.hasProject, isMac(), ui.recent) })).catch(() => undefined);
-  }, [ui.hasProject, ui.recent, i18n.resolvedLanguage]);
+    const send = () =>
+      void import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_app_menu', { spec: buildMenuSpec(ui.hasProject, isMac(), ui.recent) })).catch(() => undefined);
+    // The title (file name) is part of the Window menu; let the shell apply it first.
+    const id = setTimeout(send, 50);
+    // The menu bar is shared by all windows: the one that gains focus installs its own state.
+    window.addEventListener('focus', send);
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener('focus', send);
+    };
+  }, [ui.hasProject, ui.recent, ui.fileName, i18n.resolvedLanguage]);
   useEffect(() => {
     if (!isTauri()) return;
     let unlisten: (() => void) | undefined;
-    void import('@tauri-apps/api/event').then(async ({ listen }) => {
-      unlisten = await listen<string>('menu', (e) => runMenuCommand(e.payload, ctxRef.current));
+    void listenHere<{ id: string }>('menu', (p) => runMenuCommand(p.id, ctxRef.current)).then((off) => {
+      unlisten = off;
     });
     return () => unlisten?.();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -93,12 +104,20 @@ const useUnsavedGuard = () => {
   }, [dirty]);
   useEffect(() => {
     if (!isTauri()) return;
-    let unlisten: (() => void) | undefined;
-    void import('@tauri-apps/api/event').then(async ({ listen }) => {
-      unlisten = await listen('close-requested', () => void requestCloseWindow());
-    });
-    return () => unlisten?.();
+    const offs: (() => void)[] = [];
+    void listenHere('close-requested', () => void requestCloseWindow()).then((off) => offs.push(off));
+    void listenHere('quit-requested', () => void requestQuit()).then((off) => offs.push(off));
+    return () => offs.forEach((off) => off());
   }, []);
+  // Window title: the file name, so the Window menu and the Dock tell the windows apart.
+  const ui = useUi();
+  useEffect(() => {
+    if (!isTauri()) return;
+    const name = ui.fileName;
+    void import('@tauri-apps/api/window')
+      .then(({ getCurrentWindow }) => getCurrentWindow().setTitle(name ? `${name} — ${APP_NAME}` : APP_NAME))
+      .catch(() => undefined);
+  }, [ui.fileName]);
   useEffect(() => {
     if (isTauri()) return;
     const handler = (e: BeforeUnloadEvent) => {
@@ -161,15 +180,13 @@ export const App = () => {
     let unlisten: (() => void) | undefined;
     void (async () => {
       const { invoke } = await import('@tauri-apps/api/core');
-      const { listen } = await import('@tauri-apps/api/event');
       const opened = new Set<string>();
       const handle = (paths: string[]) => {
-        const path = paths.find((p) => !opened.has(p));
-        if (!path) return;
-        opened.add(path);
-        void openPath(path);
+        const fresh = paths.filter((p) => !opened.has(p));
+        fresh.forEach((p) => opened.add(p));
+        if (fresh.length) openPending(fresh);
       };
-      unlisten = await listen<string[]>('open-files', (e) => handle(e.payload));
+      unlisten = await listenHere<{ paths: string[] }>('open-files', (p) => handle(p.paths));
       const pending = await invoke<string[]>('take_pending_open_files');
       if (pending.length) handle(pending);
     })();

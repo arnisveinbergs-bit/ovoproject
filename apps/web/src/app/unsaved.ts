@@ -43,9 +43,15 @@ export const requestCloseWindow = async () => {
   await invoke('close_window');
 };
 
-/** Quit (desktop menu item): asks, then exits the app. */
+/**
+ * Quit (desktop menu item): asks here, then hands over to the shell, which asks the other
+ * dirty windows one by one (`quit-requested`) and exits when none is left.
+ */
 export const requestQuit = async () => {
-  if (!(await ensureSaved())) return;
   const { invoke } = await import('@tauri-apps/api/core');
+  if (!(await ensureSaved())) {
+    await invoke('cancel_quit');
+    return;
+  }
   await invoke('quit_app');
 };

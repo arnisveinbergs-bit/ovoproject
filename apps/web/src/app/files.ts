@@ -8,6 +8,7 @@ import { baseName, fileExtension, isTauri, readFileBytes, readFileText } from '@
 import { addRecent, removeRecent } from './recent';
 import { applyViewSettings, session, setUi } from './store';
 import { ensureSaved } from './unsaved';
+import { NEW_PROJECT, openInNewWindow, shouldOpenHere } from './windows';
 
 const t = (key: string, opts?: Record<string, unknown>) => i18next.t(key, opts);
 
@@ -85,6 +86,10 @@ export const openFileObject = async (file: File) => {
 
 /** Desktop: open by path (dialog result or a dropped path). */
 export const openPath = async (path: string) => {
+  if (!shouldOpenHere()) {
+    await openInNewWindow(path);
+    return;
+  }
   if (!(await ensureSaved())) return;
   const name = baseName(path);
   const ext = fileExtension(name);
@@ -160,10 +165,22 @@ export const openDevPathFromUrl = async () => {
   }
 };
 
-/** "New": asks about unsaved changes first. */
+/** "New": another window on the desktop when this one has a project; else here, asking first. */
 export const newProject = async () => {
+  if (!shouldOpenHere()) {
+    await openInNewWindow(NEW_PROJECT);
+    return;
+  }
   if (!(await ensureSaved())) return;
   createNewProject();
+};
+
+/** What the shell queued for this window at start-up: a file path or the new-project marker. */
+export const openPending = (paths: string[]) => {
+  for (const p of paths) {
+    if (p === NEW_PROJECT) createNewProject();
+    else void openPath(p);
+  }
 };
 
 /** Replaces the document with an empty plan at once (OvoTask import into a new project). */

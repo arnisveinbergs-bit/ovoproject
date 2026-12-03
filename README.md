@@ -218,6 +218,14 @@ rebuilt when the language or the project state changes.
 - File → Open recent lists the last ten files opened on the desktop (also on the start page);
   "Clear list" empties it. The list lives in the web view's localStorage.
 
+## Several projects at once
+
+One project per window, as in Microsoft Project. Opening a file (Open…, recent, drop, Finder)
+or choosing New while the window already shows a project opens another window; a window with
+nothing in it, or an untouched new plan, takes the file itself. The Window menu lists the open
+windows by file name. All windows share one file-bridge process; Quit asks each window with
+unsaved changes in turn.
+
 ## Conventions
 
 Code, comments, commits and docs are in English; reports to the owner are in Latvian.

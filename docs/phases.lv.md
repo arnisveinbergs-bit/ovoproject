@@ -641,3 +641,29 @@ Ieteikums: katrs projekts savā logā (kā MS Project / Project Plan 365): Atvē
 projekts, atver jaunu logu; izvēlne Logs uzskaita logus; tilts kopīgs. Alternatīva — cilnes vienā
 logā — prasītu `session`/`ui` vienreizējo veikalu pārveidi par vairākiem dokumentiem (liela
 pārbūve). Gaida īpašnieka izvēli.
+
+## Vairāki projekti — katrs savā logā (2026-12-03)
+
+Īpašnieka izvēle: "Atsevišķos logos". Kā MS Project: viens projekts vienā logā.
+
+### Kas uzbūvēts
+- Rust `open_new_window(path)`: logs `main-N` (kaskādē +32 px no izsaucēja, tāds pats izmērs),
+  gaidāmais fails `PendingOpen.by_label`; `<new>` = tukšs projekts. `take_pending_open_files` tagad
+  ir katram logam; komandrindas argumentus ņem tikai `main`. Capabilities logi `main`, `main-*`.
+- Noteikums tīmeklī (`app/windows.ts` `shouldOpenHere`): fails nomaina loga saturu tikai tad, ja logā
+  nekā nav vai ir neaiztikts jauns projekts; citādi Atvērt…, nesenie, ievilktie un OS atvērtie faili
+  un Jauns iet uz jaunu logu. OS `Opened` notikumi iet tikai fokusētajam logam (vai pirmajam).
+- Notikumi vienam logam: visi tīmekļa skati saņem visus notikumus, tāpēc `emit_window` liek
+  mērķa `label` slodzē un `lib/tauri-events.ts` `listenHere` atmet svešos (`menu`, `open-files`,
+  `close-requested`, `quit-requested`). Bez tā izvēlnes komanda izpildījās abos logos (atrasts testā:
+  "Atvērt nesenos" radīja trešo logu).
+- Izvēlne Logs: Rust pievieno pa ierakstam katram atvērtajam logam (`window.focus.<label>`, virsraksts
+  = faila nosaukums); izvēlne tiek pārinstalēta, kad logs iegūst fokusu vai mainās nosaukums. Loga
+  virsraksts "fails — OvoProject" (`setTitle`).
+- Iziešana: `quit_app` fokusē nākamo netīro logu un sūta `quit-requested`; `QuitState` atceras, kuri
+  jau atbildējuši; `cancel_quit` pie Atcelt. Tilts apstājas, kad aizveras pēdējais logs.
+
+Pārbaudīts atkļūdošanas būvē (`eu.ovoproject.debug`): Jauns → otrs logs; Atvērt nesenos
+neaiztiktā jaunā logā → nomaina turpat (paliek 2 logi, 1 tilts); Logs izvēlne uzskaita abus un
+pārslēdz; izmaiņas 1. logā + Iziet → jautājums 1. logā, "Nesaglabāt" → lietotne un tilts beidzas.
+Nav pārbaudīts: divi netīri logi vienlaikus (ķēde caur `quit-requested`), Windows.

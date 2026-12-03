@@ -36,6 +36,8 @@ export interface MenuItemSpec {
 export interface SubmenuSpec {
   label: string;
   items: MenuItemSpec[];
+  /** "window": macOS lists the open windows under it. */
+  role?: 'window';
 }
 
 const VIEWS: ViewKind[] = [
@@ -166,6 +168,7 @@ export const buildMenuSpec = (
   };
   const window: SubmenuSpec = {
     label: t('menu.window'),
+    role: 'window',
     items: [
       { predefined: 'minimize', label: t('menu.minimize') },
       { predefined: 'maximize', label: t('menu.zoomWindow') },
